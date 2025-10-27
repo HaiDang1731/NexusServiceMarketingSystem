@@ -1,0 +1,41 @@
+@{
+ViewData["Title"] = "Quản lý chuỗi cửa hàng";
+}
+
+<div class="container">
+  <div class="page-inner">
+    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+      <div>
+        <h3 class="fw-bold mb-3">Store List</h3>
+        <p class="text-muted">Manage store list</p>
+      </div>
+      <div class="ms-auto py-2 py-md-0">
+        <a asp-controller="Admin" asp-action="CreateStore" class="btn btn-primary">Create Store</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle">
+            <thead>
+              <tr>
+                <th style="width:60px">#</th>
+                <th>Store Name</th>
+                <th>Address</th>
+                <th>Phone Number</th>
+                <th>Status</th>
+                <th style="width:180px">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="7" class="text-center">tính năng đang phát triển</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

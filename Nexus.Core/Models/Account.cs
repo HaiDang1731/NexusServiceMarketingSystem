@@ -13,6 +13,8 @@ public class Account
     public bool IsActive { get; set; }
     public DateTime CreatedDate { get; set; }
     public DateTime UpdatedDate { get; set; }
-    
 
+    // Navigation properties
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public ICollection<Connections> Connections { get; set; } = new List<Connections>();
 }
