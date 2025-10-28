@@ -46,7 +46,8 @@ public static class DbInitializer
             {
                 UserName = "admin@nexus.com",
                 Email = "admin@nexus.com",
-                FullName = "System Administrator",
+                FullName = "Bùi Hải Đăng",
+
                 EmailConfirmed = true,
                 IsActive = true,
                 CreatedDate = DateTime.Now
@@ -66,7 +67,7 @@ public static class DbInitializer
             {
                 UserName = "technician@nexus.com",
                 Email = "technician@nexus.com",
-                FullName = "John Technician",
+                FullName = "Hải Đăng",
                 EmailConfirmed = true,
                 IsActive = true,
                 CreatedDate = DateTime.Now
@@ -86,7 +87,7 @@ public static class DbInitializer
             {
                 UserName = "staff@nexus.com",
                 Email = "staff@nexus.com",
-                FullName = "Jane Staff",
+                FullName = "Hải Đăng",
                 EmailConfirmed = true,
                 IsActive = true,
                 CreatedDate = DateTime.Now
@@ -106,7 +107,7 @@ public static class DbInitializer
             {
                 UserName = "accountant@nexus.com",
                 Email = "accountant@nexus.com",
-                FullName = "Bob Accountant",
+                FullName = "Hải Đăng",
                 EmailConfirmed = true,
                 IsActive = true,
                 CreatedDate = DateTime.Now
