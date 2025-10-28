@@ -102,9 +102,6 @@ public class AuthController : Controller
     }
 
 
-
-
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
