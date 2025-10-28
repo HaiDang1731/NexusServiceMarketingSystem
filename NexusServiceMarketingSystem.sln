@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexus.Data", "Nexus.Data\Ne
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexus.Web", "Nexus.Web\Nexus.Web.csproj", "{0C5D31C2-BD51-44F8-994E-01ADDE54DDA2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexus.Admin", "Nexus.Admin\Nexus.Admin.csproj", "{9AF26B9D-4A2B-4318-A2D1-5B653C1C03C2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexus.SystemManage", "Nexus.SystemManage\Nexus.SystemManage.csproj", "{9AF26B9D-4A2B-4318-A2D1-5B653C1C03C2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
