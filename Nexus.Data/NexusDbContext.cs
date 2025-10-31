@@ -13,13 +13,24 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
     
     // Identity Users are managed by IdentityDbContext
     // public DbSet<Account> Accounts { get; set; } // Replaced by ApplicationUser (Identity)
-    public DbSet<Connections> Connections { get; set; }
-    public DbSet<Device> Devices { get; set; }
-    public DbSet<OrderDetail> OrderDetails { get; set; }
-    public DbSet<Order> Orders { get; set; }
-    public DbSet<Payment> Payments { get; set; }
-    public DbSet<Vendor> Vendors { get; set; }
+    
+    // Core Business Entities
     public DbSet<Store> Stores { get; set; }
+    public DbSet<Vendor> Vendors { get; set; }
+    public DbSet<Equipment> Equipment { get; set; }
+    public DbSet<Service> Services { get; set; }
+    public DbSet<Plans> Plans { get; set; }
+    public DbSet<Connections> Connections { get; set; }
+    
+    // New Business Entities
+    public DbSet<Customer> Customers { get; set; }
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<Invoice> Invoices { get; set; }
+    public DbSet<Payment> Payments { get; set; }
+    public DbSet<Feedback> Feedbacks { get; set; }
+    
+    // Legacy entities (to be migrated)
+    public DbSet<OrderDetail> OrderDetails { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -53,23 +64,23 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.Address).HasMaxLength(500);
         });
 
-        // Configure Device entity
-        modelBuilder.Entity<Device>(entity =>
+        // Configure Equipment entity
+        modelBuilder.Entity<Equipment>(entity =>
         {
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.DeviceName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
             entity.Property(e => e.SerialNumber).IsRequired().HasMaxLength(100);
             entity.HasIndex(e => e.SerialNumber).IsUnique();
             entity.Property(e => e.Model).HasMaxLength(100);
             entity.Property(e => e.Price).HasColumnType("decimal(18,2)");
 
             entity.HasOne(d => d.Vendor)
-                .WithMany(s => s.Devices)
+                .WithMany(s => s.Equipment)
                 .HasForeignKey(d => d.VendorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(d => d.Store)
-                .WithMany(s => s.Devices)
+                .WithMany(s => s.Equipment)
                 .HasForeignKey(d => d.StoreId)
                 .OnDelete(DeleteBehavior.SetNull);
         });
@@ -78,54 +89,48 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Order>(entity =>
         {
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.OrderNumber).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.OrderNumber).IsRequired().HasMaxLength(11);
             entity.HasIndex(e => e.OrderNumber).IsUnique();
-            entity.Property(e => e.TotalAmount).HasColumnType("decimal(18,2)");
-            entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.InstallationAddress).HasMaxLength(500);
             entity.Property(e => e.Notes).HasMaxLength(1000);
+            entity.Property(e => e.TotalAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.SecurityDeposit).HasColumnType("decimal(18,2)");
 
-            entity.HasOne(o => o.ApplicationUser)
-                .WithMany(a => a.Orders)
-                .HasForeignKey(o => o.UserId)
+            entity.HasOne(o => o.Customer)
+                .WithMany(c => c.Orders)
+                .HasForeignKey(o => o.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(o => o.Plans)
+                .WithMany(sp => sp.Orders)
+                .HasForeignKey(o => o.PlansId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(o => o.Store)
                 .WithMany(s => s.Orders)
                 .HasForeignKey(o => o.StoreId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(o => o.Technician)
+                .WithMany()
+                .HasForeignKey(o => o.TechnicianId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
-        // Configure OrderDetail entity
-        modelBuilder.Entity<OrderDetail>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UnitPrice).HasColumnType("decimal(18,2)");
-            entity.Property(e => e.Discount).HasColumnType("decimal(18,2)");
-            entity.Property(e => e.TotalPrice).HasColumnType("decimal(18,2)");
-
-            entity.HasOne(od => od.Order)
-                .WithMany(o => o.OrderDetails)
-                .HasForeignKey(od => od.OrderId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(od => od.Device)
-                .WithMany(d => d.OrderDetails)
-                .HasForeignKey(od => od.DeviceId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
 
         // Configure Payment entity
         modelBuilder.Entity<Payment>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.Property(e => e.PaymentNumber).IsRequired().HasMaxLength(20);
+            entity.HasIndex(e => e.PaymentNumber).IsUnique();
             entity.Property(e => e.Amount).HasColumnType("decimal(18,2)");
-            entity.Property(e => e.TransactionId).IsRequired().HasMaxLength(100);
-            entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.ReferenceNumber).HasMaxLength(100);
             entity.Property(e => e.Notes).HasMaxLength(1000);
 
-            entity.HasOne(p => p.Order)
-                .WithOne(o => o.Payment)
-                .HasForeignKey<Payment>(p => p.OrderId)
+            entity.HasOne(p => p.Invoice)
+                .WithMany(i => i.Payments)
+                .HasForeignKey(p => p.InvoiceId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

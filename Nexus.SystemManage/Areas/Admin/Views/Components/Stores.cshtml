@@ -1,41 +1,115 @@
-@{
-ViewData["Title"] = "Quản lý chuỗi cửa hàng";
-}
+@model IEnumerable<Nexus.Core.Models.Store>
+  @{
+  ViewData["Title"] = "Quản lý chuỗi cửa hàng";
+  }
 
-<div class="container">
-  <div class="page-inner">
-    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
-      <div>
-        <h3 class="fw-bold mb-3">Store List</h3>
-        <p class="text-muted">Manage store list</p>
-      </div>
-      <div class="ms-auto py-2 py-md-0">
-        <a asp-controller="Admin" asp-action="CreateStore" class="btn btn-primary">Create Store</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-body">
-        <div class="table-responsive">
-          <table class="table table-bordered table-hover align-middle">
-            <thead>
-              <tr>
-                <th style="width:60px">#</th>
-                <th>Store Name</th>
-                <th>Address</th>
-                <th>Phone Number</th>
-                <th>Status</th>
-                <th style="width:180px">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colspan="7" class="text-center">tính năng đang phát triển</td>
-              </tr>
-            </tbody>
-          </table>
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Danh sách cửa hàng</h3>
         </div>
+        <div class="ms-auto py-2 py-md-0">
+          <a asp-action="StoreCreate" class="btn btn-primary">Thêm cửa hàng</a>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @if (!ViewData.ModelState.IsValid)
+      {
+      <div class="alert alert-danger">
+        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+        <div>@err.ErrorMessage</div>
+        }
+      </div>
+      }
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tên cửa hàng</th>
+              <th>Địa chỉ</th>
+              <th>Số điện thoại</th>
+              <th>Email</th>
+              <th>Quản lý</th>
+              <th>Ngày tạo</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (Model != null && Model.Any())
+            {
+            var i = 1;
+            foreach (var store in Model)
+            {
+            <tr>
+              <td>@i</td>
+              <td>@store.Name</td>
+              <td>@store.Address</td>
+              <td>
+                <a href="tel:@store.PhoneNumber">@store.PhoneNumber</a>
+              </td>
+              <td>
+                @if (!string.IsNullOrEmpty(store.Email))
+                {
+                <a href="mailto:@store.Email">@store.Email</a>
+                }
+                else
+                {
+                <span class="text-muted">-</span>
+                }
+              </td>
+              <td>
+                @if (!string.IsNullOrEmpty(store.ManagerName))
+                {
+                @store.ManagerName
+                }
+                else
+                {
+                <span class="text-muted">-</span>
+                }
+              </td>
+              <td>@store.CreatedDate.ToString("dd/MM/yyyy")</td>
+              <td>
+                @if (store.IsActive)
+                {
+                <span class="badge bg-success">Hoạt động</span>
+                }
+                else
+                {
+                <span class="badge bg-danger">Ngừng hoạt động</span>
+                }
+              </td>
+              <td>
+                <a asp-action="StoreEdit" asp-route-id="@store.Id" class="btn btn-sm btn-warning">Sửa</a>
+                <form asp-action="StoreDelete" asp-route-id="@store.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa cửa hàng này?');">
+                  @Html.AntiForgeryToken()
+                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                </form>
+              </td>
+            </tr>
+            i++;
+            }
+            }
+            else
+            {
+            <tr>
+              <td colspan="9" class="text-center">Chưa có cửa hàng</td>
+            </tr>
+            }
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
-</div>
