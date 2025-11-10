@@ -80,8 +80,8 @@ public class DeviceController : Controller
             }
             
             // Add specific error messages to TempData for debugging
-            var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
-            TempData["ErrorMessage"] = "Có lỗi validation: " + string.Join(", ", errors);
+            var errorMessages = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
+            TempData["ErrorMessage"] = "Có lỗi validation: " + string.Join(", ", errorMessages);
         }
         else
         {
