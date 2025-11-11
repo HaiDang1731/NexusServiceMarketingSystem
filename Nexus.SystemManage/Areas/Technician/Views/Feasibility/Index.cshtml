@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Khảo sát";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="@Url.Content("~/css/technician.css")" />
+
+<div class="survey-page">
+    <header class="survey-header">
+        <h1>Khảo sát khả thi</h1>
+        <p>Danh sách hồ sơ cần khảo sát</p>
+    </header>
+
+    <section class="survey-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Khách hàng</th>
+                    <th>Địa chỉ</th>
+                    <th>Ngày khảo sát</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Nguyễn Văn A</td>
+                    <td>123 Đường A, Quận B</td>
+                    <td>11/11/2025</td>
+                    <td>
+                        <a href="/Technician/Feasibility/Check/1" class="btn btn-check">Check</a>
+                        <a href="/Technician/Feasibility/Approve/1" class="btn btn-approve">Approve</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Trần Thị B</td>
+                    <td>456 Đường C, Quận D</td>
+                    <td>12/11/2025</td>
+                    <td>
+                        <a href="/Technician/Feasibility/Check/2" class="btn btn-check">Check</a>
+                        <a href="/Technician/Feasibility/Approve/2" class="btn btn-approve">Approve</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</div>

@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Check Feasibility";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/technician.css" />
+<div class="survey-page">
+    <header class="survey-header">
+        <h1>Kiểm tra khả thi</h1>
+        <p>Nhập thông tin kiểm tra hạ tầng</p>
+    </header>
+
+    <form class="survey-form">
+        <div class="form-group">
+            <label for="customerName">Tên khách hàng</label>
+            <input type="text" id="customerName" value="Nguyễn Văn A" disabled>
+        </div>
+        <div class="form-group">
+            <label for="address">Địa chỉ</label>
+            <input type="text" id="address" value="123 Đường A, Quận B" disabled>
+        </div>
+        <div class="form-group">
+            <label for="infrastructure">Tình trạng hạ tầng</label>
+            <textarea id="infrastructure">Mô tả hiện trạng hạ tầng...</textarea>
+        </div>
+        <div class="form-group">
+            <label for="notes">Ghi chú thêm</label>
+            <textarea id="notes" placeholder="Nhập ghi chú..."></textarea>
+        </div>
+        <button type="submit"><i class="fa-solid fa-check"></i> Lưu kiểm tra</button>
+    </form>
+</div>

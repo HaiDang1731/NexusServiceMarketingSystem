@@ -1,0 +1,24 @@
+﻿
+<link rel="stylesheet" href="@Url.Content("~/css/technician.css")" />
+<div class="connection-test">
+    <header class="survey-header">
+        <h1>Kiểm tra kết nối</h1>
+        <p>Hồ sơ ID: 1</p>
+    </header>
+
+    <form method="post">
+        <div class="form-group">
+            <label>Trạng thái kết nối</label>
+            <select>
+                <option value="pending">Chưa kết nối</option>
+                <option value="success">Đã kết nối</option>
+                <option value="failed">Thất bại</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Ghi chú kiểm tra</label>
+            <textarea>Ghi chú tạm thời</textarea>
+        </div>
+        <button type="submit" class="btn btn-approve">Xác nhận</button>
+    </form>
+</div>
