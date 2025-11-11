@@ -1,0 +1,27 @@
+﻿
+<div class="installation-details">
+    <header class="survey-header">
+        <h1>Chi tiết lắp đặt</h1>
+        <p>Thông tin chi tiết hồ sơ ID: @Model.Id</p>
+    </header>
+
+    <form method="post">
+        <div class="form-group">
+            <label>Khách hàng</label>
+            <input type="text" value="@Model.CustomerName" disabled />
+        </div>
+        <div class="form-group">
+            <label>Địa chỉ</label>
+            <input type="text" value="@Model.Address" disabled />
+        </div>
+        <div class="form-group">
+            <label>Ngày hẹn</label>
+            <input type="text" value="@Model.ScheduleDate.ToString("dd/MM/yyyy")" disabled />
+        </div>
+        <div class="form-group">
+            <label>Ghi chú lắp đặt</label>
+            <textarea>@Model.Notes</textarea>
+        </div>
+        <button type="submit" class="btn btn-approve">Lưu thay đổi</button>
+    </form>
+</div>

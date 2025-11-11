@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Kết nối dịch vụ";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="@Url.Content("~/css/technician.css")" />
+
+<div class="connection-page">
+    <header class="survey-header">
+        <h1>Kết nối dịch vụ</h1>
+        <p>Danh sách các hồ sơ cần kết nối</p>
+    </header>
+
+    <section class="connection-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Khách hàng</th>
+                    <th>Địa chỉ</th>
+                    <th>Ngày yêu cầu</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Nguyễn Văn A</td>
+                    <td>123 Đường A, Quận B</td>
+                    <td>15/11/2025</td>
+                    <td>
+                        <a href="/Technician/Connection/Manage/1" class="btn btn-check">Quản lý</a>
+                        <a href="/Technician/Connection/Test/1" class="btn btn-approve">Kiểm tra</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Trần Thị B</td>
+                    <td>456 Đường C, Quận D</td>
+                    <td>16/11/2025</td>
+                    <td>
+                        <a href="/Technician/Connection/Manage/2" class="btn btn-check">Quản lý</a>
+                        <a href="/Technician/Connection/Test/2" class="btn btn-approve">Kiểm tra</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
