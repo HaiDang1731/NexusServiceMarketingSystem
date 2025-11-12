@@ -380,56 +380,6 @@ namespace Nexus.Data.Migrations
                     b.ToTable("Customers");
                 });
 
-            modelBuilder.Entity("Nexus.Core.Models.Device", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DeviceName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Model")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("SerialNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("StockQuantity")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("StoreId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("UpdatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("VendorId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StoreId");
-
-                    b.HasIndex("VendorId");
-
-                    b.ToTable("Device");
-                });
-
             modelBuilder.Entity("Nexus.Core.Models.Equipment", b =>
                 {
                     b.Property<int>("Id")
@@ -437,6 +387,9 @@ namespace Nexus.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ConnectionId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -459,6 +412,9 @@ namespace Nexus.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
@@ -466,6 +422,9 @@ namespace Nexus.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<int?>("StoreId")
                         .HasColumnType("int");
@@ -483,6 +442,10 @@ namespace Nexus.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId");
+
+                    b.HasIndex("OrderId");
 
                     b.HasIndex("SerialNumber")
                         .IsUnique();
@@ -691,44 +654,6 @@ namespace Nexus.Data.Migrations
                     b.HasIndex("TechnicianId");
 
                     b.ToTable("Orders");
-                });
-
-            modelBuilder.Entity("Nexus.Core.Models.OrderDetail", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("DeviceId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Discount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("TotalPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DeviceId");
-
-                    b.HasIndex("OrderId");
-
-                    b.ToTable("OrderDetails");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Payment", b =>
@@ -1031,25 +956,18 @@ namespace Nexus.Data.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
-            modelBuilder.Entity("Nexus.Core.Models.Device", b =>
-                {
-                    b.HasOne("Nexus.Core.Models.Store", "Store")
-                        .WithMany()
-                        .HasForeignKey("StoreId");
-
-                    b.HasOne("Nexus.Core.Models.Vendor", "Vendor")
-                        .WithMany()
-                        .HasForeignKey("VendorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Store");
-
-                    b.Navigation("Vendor");
-                });
-
             modelBuilder.Entity("Nexus.Core.Models.Equipment", b =>
                 {
+                    b.HasOne("Nexus.Core.Models.Connections", "Connection")
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Nexus.Core.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Nexus.Core.Models.Store", "Store")
                         .WithMany("Equipment")
                         .HasForeignKey("StoreId")
@@ -1060,6 +978,10 @@ namespace Nexus.Data.Migrations
                         .HasForeignKey("VendorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Connection");
+
+                    b.Navigation("Order");
 
                     b.Navigation("Store");
 
@@ -1146,25 +1068,6 @@ namespace Nexus.Data.Migrations
                     b.Navigation("Technician");
                 });
 
-            modelBuilder.Entity("Nexus.Core.Models.OrderDetail", b =>
-                {
-                    b.HasOne("Nexus.Core.Models.Device", "Device")
-                        .WithMany("OrderDetails")
-                        .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Nexus.Core.Models.Order", "Order")
-                        .WithMany()
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Device");
-
-                    b.Navigation("Order");
-                });
-
             modelBuilder.Entity("Nexus.Core.Models.Payment", b =>
                 {
                     b.HasOne("Nexus.Core.Models.Invoice", "Invoice")
@@ -1199,11 +1102,6 @@ namespace Nexus.Data.Migrations
                     b.Navigation("Invoices");
 
                     b.Navigation("Orders");
-                });
-
-            modelBuilder.Entity("Nexus.Core.Models.Device", b =>
-                {
-                    b.Navigation("OrderDetails");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Invoice", b =>

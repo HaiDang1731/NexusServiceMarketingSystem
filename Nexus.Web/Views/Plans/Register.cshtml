@@ -1,0 +1,160 @@
+@model Nexus.Core.Models.Plans
+@{
+ViewData["Title"] = "Đăng ký " + Model.Name;
+}
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body p-4">
+          <h3 class="mb-4">
+            <i class="fas fa-file-signature"></i> Đăng ký dịch vụ
+          </h3>
+
+          <div class="alert alert-info">
+            <strong>Gói dịch vụ đã chọn:</strong> @Model.Name - @Model.Price.ToString("N0")đ/tháng
+          </div>
+
+          <form action="#" method="post" class="order-form">
+            <input type="hidden" name="PlanId" value="@Model.Id" />
+
+            <h5 class="mt-4 mb-3">Thông tin khách hàng</h5>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                <input type="text" name="CustomerName" class="form-control" placeholder="Nguyễn Văn A" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                <input type="tel" name="Phone" class="form-control" placeholder="0912345678" required />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Email <span class="text-danger">*</span></label>
+                <input type="email" name="Email" class="form-control" placeholder="email@example.com" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">CMND/CCCD <span class="text-danger">*</span></label>
+                <input type="text" name="IdCard" class="form-control" placeholder="0123456789" required />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Địa chỉ lắp đặt <span class="text-danger">*</span></label>
+              <textarea name="Address" class="form-control" rows="3" placeholder="Nhập địa chỉ chi tiết để lắp đặt dịch vụ" required></textarea>
+            </div>
+
+            <h5 class="mt-4 mb-3">Thông tin dịch vụ</h5>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Cửa hàng gần nhất <span class="text-danger">*</span></label>
+                <select name="StoreId" class="form-select" required>
+                  <option value="">-- Chọn cửa hàng --</option>
+                  @if (ViewBag.Stores != null)
+                  {
+                  foreach (var store in ViewBag.Stores)
+                  {
+                  <option value="@store.Id">@store.Name - @store.Address</option>
+                  }
+                  }
+                </select>
+                <small class="text-muted">Chọn cửa hàng gần bạn nhất để được hỗ trợ nhanh chóng</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Ngày mong muốn lắp đặt <span class="text-danger">*</span></label>
+                <input type="date" name="PreferredDate" class="form-control" min="@DateTime.Now.AddDays(1).ToString(" yyyy-MM-dd")" required />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Ghi chú thêm</label>
+              <textarea name="Notes" class="form-control" rows="3" placeholder="Ghi chú đặc biệt (nếu có)"></textarea>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+              <label class="form-check-label" for="agreeTerms">
+                Tôi đã đọc và đồng ý với <a href="#" class="text-primary">điều khoản sử dụng</a> và <a href="#" class="text-primary">chính sách bảo mật</a> <span class="text-danger">*</span>
+              </label>
+            </div>
+
+            <div class="alert alert-warning">
+              <i class="fas fa-exclamation-triangle"></i>
+              <strong>Lưu ý:</strong> Đây là form đăng ký demo. Chức năng xử lý đơn hàng sẽ được hoàn thiện trong phiên bản tiếp theo.
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg" disabled>
+                <i class="fas fa-check-circle"></i> Xác nhận đăng ký (Đang phát triển)
+              </button>
+              <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card order-summary sticky-top" style="top: 20px;">
+        <div class="card-body">
+          <h5 class="mb-3"><i class="fas fa-shopping-cart"></i> Đơn hàng của bạn</h5>
+
+          <div class="mb-3 pb-3 border-bottom">
+            <strong>@Model.Name</strong>
+            @if (!string.IsNullOrEmpty(Model.Speed))
+            {
+            <p class="text-muted small mb-0">@Model.Speed</p>
+            }
+          </div>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span>Phí hàng tháng:</span>
+            <strong>@Model.Price.ToString("N0")đ</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Thời hạn:</span>
+            <strong>@Model.DurationMonths tháng</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Phí đặt cọc:</span>
+            <strong>@Model.SecurityDeposit.ToString("N0")đ</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2 text-success">
+            <span>Phí lắp đặt:</span>
+            <strong>Miễn phí</strong>
+          </div>
+
+          <hr />
+
+          <div class="d-flex justify-content-between mb-2">
+            <span><strong>Thanh toán lần đầu:</strong></span>
+            <h5 class="text-primary mb-0">
+              @((Model.Price + Model.SecurityDeposit).ToString("N0"))đ
+            </h5>
+          </div>
+
+          <small class="text-muted d-block mt-2">
+            * Bao gồm phí tháng đầu + đặt cọc<br />
+            * Đặt cọc được hoàn lại khi kết thúc hợp đồng
+          </small>
+
+          <div class="mt-4 p-3 bg-light rounded">
+            <h6 class="mb-2"><i class="fas fa-gift"></i> Ưu đãi đặc biệt</h6>
+            <ul class="list-unstyled small mb-0">
+              <li><i class="fas fa-check text-success"></i> Tặng Router WiFi</li>
+              <li><i class="fas fa-check text-success"></i> Miễn phí lắp đặt</li>
+              <li><i class="fas fa-check text-success"></i> Hỗ trợ 24/7</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

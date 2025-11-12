@@ -39,7 +39,7 @@ public class Plans
     public int ServiceId { get; set; }
 
     // Navigation properties
-    public virtual Service Service { get; set; } = null!;
+    public virtual Service? Service { get; set; }
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 }
 

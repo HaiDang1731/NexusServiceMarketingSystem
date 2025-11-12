@@ -132,16 +132,34 @@
 
                 <!-- quản lý thiết bị -->
                 <li class="nav-item">
-                  <a data-bs-toggle="collapse" href="#device">
+                  <a data-bs-toggle="collapse" href="#equipment">
                     <i class="fas fa-laptop"></i>
                     <p>Quản lý thiết bị</p>
                     <span class="caret"></span>
                   </a>
-                  <div class="collapse" id="device">
+                  <div class="collapse" id="equipment">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Device" asp-action="DeviceList">
+                        <a asp-area="Admin" asp-controller="Equipment" asp-action="EquipmentList">
                           <span class="sub-item">Danh sách thiết bị</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- quản lý danh mục dịch vụ -->
+                <li class="nav-item">
+                  <a data-bs-toggle="collapse" href="#service">
+                    <i class="fas fa-list"></i>
+                    <p>Quản lý danh mục dịch vụ</p>
+                    <span class="caret"></span>
+                  </a>
+                  <div class="collapse" id="service">
+                    <ul class="nav nav-collapse">
+                      <li>
+                        <a asp-area="Admin" asp-controller="Service" asp-action="ServiceList">
+                          <span class="sub-item">Danh sách danh mục</span>
                         </a>
                       </li>
                     </ul>

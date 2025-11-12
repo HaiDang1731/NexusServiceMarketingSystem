@@ -31,6 +31,9 @@ public class Equipment
     
     public int WarrantyPeriodMonths { get; set; } = 12;
     
+    [Required]
+    public EquipmentStatus Status { get; set; } = EquipmentStatus.InStock;
+    
     public bool IsActive { get; set; } = true;
     public DateTime CreatedDate { get; set; } = DateTime.Now;
     public DateTime UpdatedDate { get; set; } = DateTime.Now;
@@ -39,10 +42,14 @@ public class Equipment
     [Required(ErrorMessage = "Vui lòng chọn nhà cung cấp")]
     public int VendorId { get; set; }
     public int? StoreId { get; set; }
+    public int? OrderId { get; set; } // Link với Order nếu đã bán/cho thuê
+    public int? ConnectionId { get; set; } // Link với Connection nếu đang sử dụng
     
     // Navigation properties
-    public virtual Vendor Vendor { get; set; } = null!;
+    public virtual Vendor? Vendor { get; set; }
     public virtual Store? Store { get; set; }
+    public virtual Order? Order { get; set; }
+    public virtual Connections? Connection { get; set; }
 }
 
 public enum DeviceType
@@ -53,4 +60,14 @@ public enum DeviceType
     Cable = 4,
     Phone = 5,
     Other = 6
+}
+
+public enum EquipmentStatus
+{
+    InStock = 1,        // Đang trong kho (chưa phân phối hoặc đã phân phối nhưng chưa dùng)
+    Assigned = 2,      // Đã gán cho đơn hàng (đang chờ lắp đặt)
+    Installed = 3,     // Đã lắp đặt (đang sử dụng)
+    Sold = 4,          // Đã bán cho khách hàng
+    Returned = 5,      // Đã trả lại (từ khách hàng hoặc cửa hàng)
+    Maintenance = 6    // Đang bảo trì/sửa chữa
 }

@@ -28,9 +28,6 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Invoice> Invoices { get; set; }
     public DbSet<Payment> Payments { get; set; }
     public DbSet<Feedback> Feedbacks { get; set; }
-    
-    // Legacy entities (to be migrated)
-    public DbSet<OrderDetail> OrderDetails { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -82,6 +79,16 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(d => d.Store)
                 .WithMany(s => s.Equipment)
                 .HasForeignKey(d => d.StoreId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(d => d.Order)
+                .WithMany()
+                .HasForeignKey(d => d.OrderId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(d => d.Connection)
+                .WithMany()
+                .HasForeignKey(d => d.ConnectionId)
                 .OnDelete(DeleteBehavior.SetNull);
         });
 

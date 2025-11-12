@@ -42,6 +42,9 @@ public class PlansController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PlansCreate([Bind("Name,Type,Speed,Description,Price,DurationMonths,HoursLimit,SecurityDeposit,ServiceId,IsActive")] Plans plan)
     {
+        // Remove navigation property validation errors
+        ModelState.Remove("Service");
+        
         if (ModelState.IsValid)
         {
             plan.CreatedDate = DateTime.Now;
@@ -87,6 +90,9 @@ public class PlansController : Controller
             return NotFound();
         }
 
+        // Remove navigation property validation errors
+        ModelState.Remove("Service");
+        
         if (ModelState.IsValid)
         {
             try

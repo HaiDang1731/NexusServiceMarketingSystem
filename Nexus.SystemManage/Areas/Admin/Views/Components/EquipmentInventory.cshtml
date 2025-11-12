@@ -1,0 +1,201 @@
+@model IEnumerable<Nexus.Core.Models.Equipment>
+  @{
+  ViewData["Title"] = "Tồn kho thiết bị";
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Báo cáo tồn kho thiết bị</h3>
+          <p class="text-muted">Thống kê thiết bị theo trạng thái và cửa hàng</p>
+        </div>
+        <div class="ms-auto py-2 py-md-0">
+          <a asp-action="EquipmentList" class="btn btn-secondary">Quay lại</a>
+        </div>
+      </div>
+
+      <!-- Filter by store -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <form method="get" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label"><strong>Lọc theo cửa hàng:</strong></label>
+              <select name="storeId" class="form-select" onchange="this.form.submit()">
+                <option value="">Tất cả cửa hàng</option>
+                @if (ViewBag.Stores != null)
+                {
+                @foreach (var store in ViewBag.Stores)
+                {
+                <option value="@store.Id" selected="@(ViewBag.SelectedStoreId != null && ViewBag.SelectedStoreId == store.Id)">
+                  @store.Name
+                </option>
+                }
+                }
+              </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <a asp-action="EquipmentInventory" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Statistics -->
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Thống kê theo trạng thái</h5>
+            </div>
+            <div class="card-body">
+              @if (ViewBag.StatusStats != null)
+              {
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Số lượng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var stat in ViewBag.StatusStats)
+                  {
+                  var statusText = ((Nexus.Core.Models.EquipmentStatus)stat.Status) switch
+                  {
+                  Nexus.Core.Models.EquipmentStatus.InStock => "Trong kho",
+                  Nexus.Core.Models.EquipmentStatus.Assigned => "Đã gán",
+                  Nexus.Core.Models.EquipmentStatus.Installed => "Đã lắp đặt",
+                  Nexus.Core.Models.EquipmentStatus.Sold => "Đã bán",
+                  Nexus.Core.Models.EquipmentStatus.Returned => "Đã trả lại",
+                  Nexus.Core.Models.EquipmentStatus.Maintenance => "Bảo trì",
+                  _ => stat.Status.ToString()
+                  };
+                  <tr>
+                    <td>@statusText</td>
+                    <td class="text-end"><strong>@stat.Count</strong></td>
+                  </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr class="table-primary">
+                    <td><strong>Tổng cộng</strong></td>
+                    <td class="text-end"><strong>@Model.Count()</strong></td>
+                  </tr>
+                </tfoot>
+              </table>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Thống kê theo cửa hàng</h5>
+            </div>
+            <div class="card-body">
+              @if (ViewBag.StoreStats != null && ((IEnumerable<dynamic>)ViewBag.StoreStats).Any())
+                {
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Cửa hàng</th>
+                      <th class="text-end">Số lượng</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var stat in ViewBag.StoreStats)
+                    {
+                    <tr>
+                      <td>@stat.StoreName</td>
+                      <td class="text-end"><strong>@stat.Count</strong></td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+                }
+                else
+                {
+                <p class="text-muted mb-0">Chưa có dữ liệu</p>
+                }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Device List -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tên thiết bị</th>
+              <th>Số serial</th>
+              <th>Loại</th>
+              <th>Model</th>
+              <th>Nhà cung cấp</th>
+              <th>Cửa hàng</th>
+              <th>Giá</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (Model != null && Model.Any())
+            {
+            var i = 1;
+            foreach (var device in Model)
+            {
+            var statusBadgeClass = device.Status switch
+            {
+            Nexus.Core.Models.EquipmentStatus.InStock => "bg-primary",
+            Nexus.Core.Models.EquipmentStatus.Assigned => "bg-warning",
+            Nexus.Core.Models.EquipmentStatus.Installed => "bg-success",
+            Nexus.Core.Models.EquipmentStatus.Sold => "bg-info",
+            Nexus.Core.Models.EquipmentStatus.Returned => "bg-secondary",
+            Nexus.Core.Models.EquipmentStatus.Maintenance => "bg-danger",
+            _ => "bg-secondary"
+            };
+            var statusText = device.Status switch
+            {
+            Nexus.Core.Models.EquipmentStatus.InStock => "Trong kho",
+            Nexus.Core.Models.EquipmentStatus.Assigned => "Đã gán",
+            Nexus.Core.Models.EquipmentStatus.Installed => "Đã lắp đặt",
+            Nexus.Core.Models.EquipmentStatus.Sold => "Đã bán",
+            Nexus.Core.Models.EquipmentStatus.Returned => "Đã trả lại",
+            Nexus.Core.Models.EquipmentStatus.Maintenance => "Bảo trì",
+            _ => device.Status.ToString()
+            };
+            <tr>
+              <td>@i</td>
+              <td>@device.Name</td>
+              <td><code>@device.SerialNumber</code></td>
+              <td><span class="badge bg-info">@device.Type.ToString()</span></td>
+              <td>@(device.Model ?? "-")</td>
+              <td>@device.Vendor?.Name</td>
+              <td>
+                @if (device.Store != null)
+                {
+                <span class="badge bg-primary">@device.Store.Name</span>
+                }
+                else
+                {
+                <span class="text-muted">Chưa phân bổ</span>
+                }
+              </td>
+              <td><strong>@device.Price.ToString("C")</strong></td>
+              <td><span class="badge @statusBadgeClass">@statusText</span></td>
+            </tr>
+            i++;
+            }
+            }
+            else
+            {
+            <tr>
+              <td colspan="9" class="text-center text-muted">Không có dữ liệu</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
