@@ -1,48 +1,73 @@
 ﻿@{
-    ViewData["Title"] = "Kết nối dịch vụ";
+    ViewData["Title"] = ViewData["Title"] ?? "Kết nối dịch vụ";
+    var items = ViewBag.Connections as System.Collections.IEnumerable;
+
+    string GetProp(object? o, string name)
+    {
+        if (o == null) return "-";
+        var prop = o.GetType().GetProperty(name);
+        var val = prop?.GetValue(o);
+        return val?.ToString() ?? "-";
+    }
 }
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="@Url.Content("~/css/technician.css")" />
+<link rel="stylesheet" href="~/css/technician.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
 <div class="connection-page">
-    <header class="survey-header">
-        <h1>Kết nối dịch vụ</h1>
-        <p>Danh sách các hồ sơ cần kết nối</p>
+    <header class="survey-header mb-3">
+        <h1>@ViewData["Title"]</h1>
+        <p>Danh sách các kết nối dịch vụ</p>
     </header>
 
-    <section class="connection-list">
-        <table>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="mb-3">
+        <a asp-area="Technician" asp-controller="Connection" asp-action="Index" class="btn btn-primary"><i class="fas fa-sync"></i> Làm mới</a>
+        <a asp-area="Technician" asp-controller="Connection" asp-action="Manage" asp-route-id="0" class="btn btn-success ms-2"><i class="fas fa-plus"></i> Tạo mới</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Khách hàng</th>
-                    <th>Địa chỉ</th>
-                    <th>Ngày yêu cầu</th>
+                    <th>#</th>
+                    <th>Tên dịch vụ</th>
+                    <th>Loại</th>
+                    <th>Mã kết nối</th>
+                    <th>Phí/tháng</th>
+                    <th>Trạng thái</th>
                     <th>Hành động</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>Nguyễn Văn A</td>
-                    <td>123 Đường A, Quận B</td>
-                    <td>15/11/2025</td>
-                    <td>
-                        <a href="/Technician/Connection/Manage/1" class="btn btn-check">Quản lý</a>
-                        <a href="/Technician/Connection/Test/1" class="btn btn-approve">Kiểm tra</a>
-                    </td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>Trần Thị B</td>
-                    <td>456 Đường C, Quận D</td>
-                    <td>16/11/2025</td>
-                    <td>
-                        <a href="/Technician/Connection/Manage/2" class="btn btn-check">Quản lý</a>
-                        <a href="/Technician/Connection/Test/2" class="btn btn-approve">Kiểm tra</a>
-                    </td>
-                </tr>
+                @if (items != null)
+                {
+                    var i = 1;
+                    foreach (var it in items)
+                    {
+                        <tr>
+                            <td>@i</td>
+                            <td>@GetProp(it, "ServiceName")</td>
+                            <td>@GetProp(it, "ServiceType")</td>
+                            <td>@GetProp(it, "ConnectionId")</td>
+                            <td>@GetProp(it, "MonthlyFee")</td>
+                            <td>@GetProp(it, "Status")</td>
+                            <td>
+                                <a asp-area="Technician" asp-controller="Connection" asp-action="Manage" asp-route-id="@GetProp(it, "Id")" class="btn btn-sm btn-warning me-1"><i class="fas fa-edit"></i> Quản lý</a>
+                                <a asp-area="Technician" asp-controller="Connection" asp-action="Test" asp-route-id="@GetProp(it, "Id")" class="btn btn-sm btn-primary"><i class="fas fa-plug"></i> Kiểm tra</a>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="7" class="text-center">Chưa có kết nối nào</td></tr>
+                }
             </tbody>
         </table>
-    </section>
+    </div>
 </div>

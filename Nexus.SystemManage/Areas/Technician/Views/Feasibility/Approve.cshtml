@@ -1,23 +1,38 @@
 ﻿@{
-    ViewData["Title"] = "Approve Feasibility";
+    ViewData["Title"] = "Phê duyệt khảo sát";
+    var id = ViewBag.TaskId ?? 0;
 }
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="~/css/technician.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
 <div class="survey-page">
-    <header class="survey-header">
-        <h1>Phê duyệt khả thi</h1>
-        <p>Xem thông tin và phê duyệt hồ sơ</p>
+    <header class="survey-header mb-3">
+        <h1>@ViewData["Title"]</h1>
+        <p>Phê duyệt / cập nhật trạng thái khảo sát</p>
     </header>
 
-    <div class="approval-info">
-        <p><strong>Tên khách hàng:</strong> Nguyễn Văn A</p>
-        <p><strong>Địa chỉ:</strong> 123 Đường A, Quận B</p>
-        <p><strong>Tình trạng hạ tầng:</strong> Đường dây đã có sẵn, cần kiểm tra thiết bị đầu cuối</p>
-        <p><strong>Ghi chú kỹ thuật viên:</strong> Chưa phát hiện vấn đề gì</p>
-    </div>
+    <form asp-area="Technician" asp-controller="Feasibility" asp-action="Approve" method="post" class="survey-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@id" />
 
-    <div class="approval-actions">
-        <button class="btn btn-approve"><i class="fa-solid fa-check"></i> Phê duyệt</button>
-        <button class="btn btn-reject"><i class="fa-solid fa-xmark"></i> Từ chối</button>
-    </div>
+        <div class="form-group">
+            <label>Trạng thái</label>
+            <select name="status" class="form-select" required>
+                <option value="">-- Chọn --</option>
+                <option value="Đã phê duyệt">Đã phê duyệt</option>
+                <option value="Từ chối">Từ chối</option>
+                <option value="Cần bổ sung">Cần bổ sung</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Ghi chú phê duyệt</label>
+            <textarea name="approvalNotes" class="form-control" rows="3" placeholder="Ghi chú..."></textarea>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Cập nhật</button>
+            <a asp-area="Technician" asp-controller="Feasibility" asp-action="Index" class="btn btn-secondary ms-2">Quay lại</a>
+        </div>
+    </form>
 </div>

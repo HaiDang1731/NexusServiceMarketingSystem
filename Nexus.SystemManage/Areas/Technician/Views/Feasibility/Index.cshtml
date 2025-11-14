@@ -1,48 +1,62 @@
 ﻿@{
     ViewData["Title"] = "Khảo sát";
+    var tasks = ViewBag.Tasks as System.Collections.IEnumerable;
 }
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="@Url.Content("~/css/technician.css")" />
+<link rel="stylesheet" href="~/css/technician.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
 <div class="survey-page">
-    <header class="survey-header">
-        <h1>Khảo sát khả thi</h1>
+    <header class="survey-header mb-3">
+        <h1>@ViewData["Title"]</h1>
         <p>Danh sách hồ sơ cần khảo sát</p>
     </header>
 
-    <section class="survey-list">
-        <table>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="mb-3">
+        <a asp-area="Technician" asp-controller="Feasibility" asp-action="Check" asp-route-id="0" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm / Kiểm tra nhanh</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>Khách hàng</th>
                     <th>Địa chỉ</th>
-                    <th>Ngày khảo sát</th>
+                    <th>Ngày yêu cầu</th>
+                    <th>Trạng thái</th>
                     <th>Hành động</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>Nguyễn Văn A</td>
-                    <td>123 Đường A, Quận B</td>
-                    <td>11/11/2025</td>
-                    <td>
-                        <a href="/Technician/Feasibility/Check/1" class="btn btn-check">Check</a>
-                        <a href="/Technician/Feasibility/Approve/1" class="btn btn-approve">Approve</a>
-                    </td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>Trần Thị B</td>
-                    <td>456 Đường C, Quận D</td>
-                    <td>12/11/2025</td>
-                    <td>
-                        <a href="/Technician/Feasibility/Check/2" class="btn btn-check">Check</a>
-                        <a href="/Technician/Feasibility/Approve/2" class="btn btn-approve">Approve</a>
-                    </td>
-                </tr>
+                @if (tasks != null)
+                {
+                    int i = 0;
+                    foreach (dynamic t in tasks)
+                    {
+                        <tr>
+                            <td>@t.Id</td>
+                            <td>@(t.Customer ?? "-")</td>
+                            <td>@(t.Address ?? "-")</td>
+                            <td>@(t.RequestDate ?? "-")</td>
+                            <td>@(t.Status ?? "-")</td>
+                            <td>
+                                <a asp-area="Technician" asp-controller="Feasibility" asp-action="Check" asp-route-id="@t.Id" class="btn btn-sm btn-primary me-1"><i class="fas fa-clipboard-check"></i> Kiểm tra</a>
+                                <a asp-area="Technician" asp-controller="Feasibility" asp-action="Approve" asp-route-id="@t.Id" class="btn btn-sm btn-success"><i class="fas fa-check-circle"></i> Phê duyệt</a>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6" class="text-center">Chưa có hồ sơ khảo sát</td></tr>
+                }
             </tbody>
         </table>
-    </section>
+    </div>
 </div>
