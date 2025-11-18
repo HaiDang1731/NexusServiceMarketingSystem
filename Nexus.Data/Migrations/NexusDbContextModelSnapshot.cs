@@ -590,6 +590,10 @@ namespace Nexus.Data.Migrations
                     b.Property<string>("ApplicationUserId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -810,6 +814,11 @@ namespace Nexus.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("CityCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -841,6 +850,156 @@ namespace Nexus.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Stores");
+                });
+
+            modelBuilder.Entity("Nexus.Core.Models.TechnicianProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AverageRating")
+                        .HasColumnType("decimal(4,2)");
+
+                    b.Property<string>("Certifications")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("CoverageArea")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DailyCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmployeeCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsOnCall")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastAssignedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PrimaryStoreId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SkillSet")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("TotalCompletedTasks")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeCode")
+                        .IsUnique();
+
+                    b.HasIndex("PrimaryStoreId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("TechnicianProfiles");
+                });
+
+            modelBuilder.Entity("Nexus.Core.Models.TechnicianTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomerContact")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RequiredEquipment")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ScheduledEnd")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ScheduledStart")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TaskType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TechnicianProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("TechnicianProfileId");
+
+                    b.ToTable("TechnicianTasks");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Vendor", b =>
@@ -1090,11 +1249,50 @@ namespace Nexus.Data.Migrations
                     b.Navigation("Service");
                 });
 
+            modelBuilder.Entity("Nexus.Core.Models.TechnicianProfile", b =>
+                {
+                    b.HasOne("Nexus.Core.Models.Store", "PrimaryStore")
+                        .WithMany("Technicians")
+                        .HasForeignKey("PrimaryStoreId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Nexus.Core.Models.ApplicationUser", "User")
+                        .WithOne("TechnicianProfile")
+                        .HasForeignKey("Nexus.Core.Models.TechnicianProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PrimaryStore");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Nexus.Core.Models.TechnicianTask", b =>
+                {
+                    b.HasOne("Nexus.Core.Models.Order", "Order")
+                        .WithMany("TechnicianTasks")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Nexus.Core.Models.TechnicianProfile", "Technician")
+                        .WithMany("Tasks")
+                        .HasForeignKey("TechnicianProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Technician");
+                });
+
             modelBuilder.Entity("Nexus.Core.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Connections");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("TechnicianProfile");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Customer", b =>
@@ -1114,6 +1312,8 @@ namespace Nexus.Data.Migrations
                     b.Navigation("Connections");
 
                     b.Navigation("Invoices");
+
+                    b.Navigation("TechnicianTasks");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Plans", b =>
@@ -1131,6 +1331,13 @@ namespace Nexus.Data.Migrations
                     b.Navigation("Equipment");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("Technicians");
+                });
+
+            modelBuilder.Entity("Nexus.Core.Models.TechnicianProfile", b =>
+                {
+                    b.Navigation("Tasks");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Vendor", b =>

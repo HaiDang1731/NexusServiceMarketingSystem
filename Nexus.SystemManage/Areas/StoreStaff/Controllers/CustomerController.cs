@@ -7,12 +7,12 @@ namespace Nexus.SystemManage.Areas.StoreStaff.Controllers;
 [Authorize(Roles = "StoreStaff")]
 public class CustomerController : Controller
 {
-    public IActionResult Index()
+    public IActionResult CustomerList()
     {
-        return View();
+        return View("~/Areas/StoreStaff/Views/Components/Customers.cshtml");
     }
 
-    public IActionResult Details(int id)
+    public IActionResult Details()
     {
         return View();
     }

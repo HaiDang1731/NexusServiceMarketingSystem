@@ -38,6 +38,7 @@
             <tr>
               <th>#</th>
               <th>Tên cửa hàng</th>
+              <th>Mã TP</th>
               <th>Địa chỉ</th>
               <th>Số điện thoại</th>
               <th>Email</th>
@@ -56,6 +57,7 @@
             <tr>
               <td>@i</td>
               <td>@store.Name</td>
+              <td>@(string.IsNullOrWhiteSpace(store.CityCode) ? "-" : store.CityCode.ToUpper())</td>
               <td>@store.Address</td>
               <td>
                 <a href="tel:@store.PhoneNumber">@store.PhoneNumber</a>

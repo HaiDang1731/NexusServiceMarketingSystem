@@ -21,6 +21,8 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Service> Services { get; set; }
     public DbSet<Plans> Plans { get; set; }
     public DbSet<Connections> Connections { get; set; }
+    public DbSet<TechnicianProfile> TechnicianProfiles { get; set; }
+    public DbSet<TechnicianTask> TechnicianTasks { get; set; }
     
     // New Business Entities
     public DbSet<Customer> Customers { get; set; }
@@ -156,6 +158,49 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany(a => a.Connections)
                 .HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Configure TechnicianProfile entity
+        modelBuilder.Entity<TechnicianProfile>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.EmployeeCode).IsRequired().HasMaxLength(20);
+            entity.HasIndex(e => e.EmployeeCode).IsUnique();
+            entity.Property(e => e.Title).HasMaxLength(100);
+            entity.Property(e => e.CoverageArea).HasMaxLength(300);
+            entity.Property(e => e.SkillSet).HasMaxLength(500);
+            entity.Property(e => e.Certifications).HasMaxLength(500);
+            entity.Property(e => e.AverageRating).HasColumnType("decimal(4,2)");
+
+            entity.HasOne(tp => tp.User)
+                .WithOne(u => u.TechnicianProfile)
+                .HasForeignKey<TechnicianProfile>(tp => tp.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(tp => tp.PrimaryStore)
+                .WithMany(s => s.Technicians)
+                .HasForeignKey(tp => tp.PrimaryStoreId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // Configure TechnicianTask entity
+        modelBuilder.Entity<TechnicianTask>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Location).HasMaxLength(300);
+            entity.Property(e => e.CustomerContact).HasMaxLength(100);
+            entity.Property(e => e.Notes).HasMaxLength(1000);
+            entity.Property(e => e.RequiredEquipment).HasMaxLength(500);
+
+            entity.HasOne(tt => tt.Technician)
+                .WithMany(tp => tp.Tasks)
+                .HasForeignKey(tt => tt.TechnicianProfileId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(tt => tt.Order)
+                .WithMany(o => o.TechnicianTasks)
+                .HasForeignKey(tt => tt.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

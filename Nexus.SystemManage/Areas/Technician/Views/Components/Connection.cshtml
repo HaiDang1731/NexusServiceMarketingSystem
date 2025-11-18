@@ -1,0 +1,129 @@
+﻿@model IEnumerable<Nexus.Core.Models.Connections>
+  @using Nexus.Core.Models
+
+  @{
+  var statusOptions = new List<SelectListItem>
+    {
+    new("Tất cả", "", ViewBag.Status == null)
+    };
+    statusOptions.AddRange(Enum.GetValues(typeof(ConnectionStatus))
+    .Cast<ConnectionStatus>()
+      .Select(v => new SelectListItem(v.ToString(), ((int)v).ToString(), ViewBag.Status != null && (int)ViewBag.Status == (int)v)));
+      }
+
+      <div class="container page-inner">
+        <div class="d-flex align-items-center justify-content-between flex-wrap mb-4">
+          <div>
+            <h2 class="fw-bold mb-1">Kết nối dịch vụ</h2>
+            <p class="text-muted mb-0">Quản lý các đường truyền được gán cho kỹ thuật viên</p>
+          </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+
+        <div class="card mb-4">
+          <div class="card-body">
+            <form method="get" class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Trạng thái</label>
+                @Html.DropDownList("status", statusOptions, new { @class = "form-select" })
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Từ khóa</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tên dịch vụ / Connection Id" />
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2"><i class="fas fa-search me-1"></i>Lọc</button>
+                <a asp-area="Technician" asp-controller="Connection" asp-action="Index" class="btn btn-light">Đặt lại</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Dịch vụ</th>
+                  <th>Connection Id</th>
+                  <th>Loại</th>
+                  <th>Phí/tháng</th>
+                  <th>Thời gian</th>
+                  <th>Trạng thái</th>
+                  <th class="text-end">Hành động</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (Model.Any())
+                {
+                var index = 1;
+                foreach (var item in Model)
+                {
+                <tr>
+                  <td>@index</td>
+                  <td>
+                    <div class="fw-semibold">@item.ServiceName</div>
+                    <small class="text-muted">@item.Notes</small>
+                  </td>
+                  <td>
+                    <code>@item.ConnectionId</code>
+                  </td>
+                  <td>
+                    <span class="badge bg-info">@item.ServiceType</span>
+                  </td>
+                  <td>@item.MonthlyFee.ToString("C0")</td>
+                  <td>
+                    <div>@item.StartDate.ToString("dd/MM/yyyy")</div>
+                    <small class="text-muted">
+                      @(item.EndDate?.ToString("dd/MM/yyyy") ?? "Đang hoạt động")
+                    </small>
+                  </td>
+                  <td>
+                    @{
+                    var connectionStatusClass = item.Status switch
+                    {
+                    ConnectionStatus.Active => "bg-success",
+                    ConnectionStatus.Pending => "bg-warning text-dark",
+                    ConnectionStatus.Suspended => "bg-secondary",
+                    ConnectionStatus.Terminated => "bg-dark",
+                    _ => "bg-info"
+                    };
+                    }
+                    <span class="badge @connectionStatusClass">@item.Status</span>
+                  </td>
+                  <td class="text-end">
+                    <a asp-area="Technician" asp-controller="Connection" asp-action="Manage" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    <a asp-area="Technician" asp-controller="Connection" asp-action="Test" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary me-1">
+                      <i class="fas fa-plug"></i>
+                    </a>
+                    <form asp-area="Technician" asp-controller="Connection" asp-action="ChangeStatus" method="post" class="d-inline">
+                      @Html.AntiForgeryToken()
+                      <input type="hidden" name="id" value="@item.Id" />
+                      <input type="hidden" name="status" value="@((int)(item.Status == ConnectionStatus.Active ? ConnectionStatus.Suspended : ConnectionStatus.Active))" />
+                      <button type="submit" class="btn btn-sm btn-success">
+                        @(item.Status == ConnectionStatus.Active ? "Tạm ngưng" : "Kích hoạt")
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                index++;
+                }
+                }
+                else
+                {
+                <tr>
+                  <td colspan="8" class="text-center py-4 text-muted">Chưa có kết nối nào.</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>

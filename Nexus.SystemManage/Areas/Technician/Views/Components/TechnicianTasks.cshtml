@@ -1,0 +1,206 @@
+@model IEnumerable<Nexus.Core.Models.TechnicianTask>
+  @using Nexus.Core.Models
+
+  <link rel="stylesheet" href="~/css/technician.css" />
+  <div class="container page-inner">
+    <div class="d-flex align-items-center justify-content-between flex-wrap mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Công việc kỹ thuật</h2>
+        <p class="text-muted mb-0">Theo dõi, cập nhật trạng thái và tạo mới task</p>
+      </div>
+      <div>
+        <a asp-area="Technician" asp-controller="Task" asp-action="Create" class="btn btn-primary">
+          <i class="fas fa-plus me-2"></i>Tạo công việc
+        </a>
+      </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @{
+    var statusCounts = ViewBag.StatusCounts as IDictionary<TechnicianTaskStatus, int> ?? new Dictionary<TechnicianTaskStatus, int>();
+        TechnicianTaskType? selectedTaskType = ViewBag.SelectedTaskType as TechnicianTaskType?;
+        TechnicianTaskStatus? selectedStatus = ViewBag.SelectedStatus as TechnicianTaskStatus?;
+        TechnicianTaskPriority? selectedPriority = ViewBag.SelectedPriority as TechnicianTaskPriority?;
+
+        var taskTypeOptions = new List<SelectListItem>
+          {
+          new("Tất cả", "", selectedTaskType == null)
+          };
+          taskTypeOptions.AddRange(Enum.GetValues(typeof(TechnicianTaskType))
+          .Cast<TechnicianTaskType>()
+            .Select(v => new SelectListItem(v.ToString(), ((int)v).ToString(), selectedTaskType == v)));
+
+            var statusOptions = new List<SelectListItem>
+              {
+              new("Tất cả", "", selectedStatus == null)
+              };
+              statusOptions.AddRange(Enum.GetValues(typeof(TechnicianTaskStatus))
+              .Cast<TechnicianTaskStatus>()
+                .Select(v => new SelectListItem(v.ToString(), ((int)v).ToString(), selectedStatus == v)));
+
+                var priorityOptions = new List<SelectListItem>
+                  {
+                  new("Tất cả", "", selectedPriority == null)
+                  };
+                  priorityOptions.AddRange(Enum.GetValues(typeof(TechnicianTaskPriority))
+                  .Cast<TechnicianTaskPriority>()
+                    .Select(v => new SelectListItem(v.ToString(), ((int)v).ToString(), selectedPriority == v)));
+                    }
+                    <div class="row g-3 mb-4">
+                      @foreach (var status in Enum.GetValues(typeof(TechnicianTaskStatus)).Cast<TechnicianTaskStatus>())
+                        {
+                        var count = statusCounts.TryGetValue(status, out var value) ? value : 0;
+                        <div class="col-md-3 col-sm-6">
+                          <div class="card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                              <div>
+                                <span class="text-muted text-uppercase small">@status</span>
+                                <h4 class="mb-0">@count</h4>
+                              </div>
+                              <i class="fas fa-tasks text-primary"></i>
+                            </div>
+                          </div>
+                        </div>
+                        }
+                    </div>
+
+                    <div class="card mb-4">
+                      <div class="card-body">
+                        <form method="get" class="row g-3">
+                          <div class="col-md-3">
+                            <label class="form-label">Loại công việc</label>
+                            @Html.DropDownList("taskType", taskTypeOptions, new { @class = "form-select" })
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Trạng thái</label>
+                            @Html.DropDownList("status", statusOptions, new { @class = "form-select" })
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Mức ưu tiên</label>
+                            @Html.DropDownList("priority", priorityOptions, new { @class = "form-select" })
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Từ khóa</label>
+                            <div class="input-group">
+                              <input type="text" name="search" value="@ViewBag.SearchKeyword" class="form-control" placeholder="Khách hàng / đơn hàng" />
+                              <button type="submit" class="btn btn-outline-secondary"><i class="fas fa-search"></i></button>
+                            </div>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+
+                    <div class="card">
+                      <div class="card-body table-responsive">
+                        <table class="table table-hover">
+                          <thead>
+                            <tr>
+                              <th>#</th>
+                              <th>Đơn hàng</th>
+                              <th>Khách hàng</th>
+                              <th>Loại</th>
+                              <th>Ưu tiên</th>
+                              <th>Thời gian</th>
+                              <th>Trạng thái</th>
+                              <th class="text-end">Hành động</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @if (Model.Any())
+                            {
+                            var index = 1;
+                            foreach (var task in Model)
+                            {
+                            <tr>
+                              <td>@index</td>
+                              <td>
+                                <div class="fw-semibold">@task.Order?.OrderNumber</div>
+                                <small class="text-muted">@task.Order?.Plans?.Name</small>
+                              </td>
+                              <td>
+                                <div class="fw-semibold">@task.Order?.Customer?.FullName</div>
+                                <small class="text-muted">@task.Location</small>
+                              </td>
+                              <td>
+                                <span class="badge bg-info">@task.TaskType</span>
+                              </td>
+                              <td>
+                                @{
+                                var priorityClass = task.Priority switch
+                                {
+                                TechnicianTaskPriority.Critical => "bg-danger",
+                                TechnicianTaskPriority.High => "bg-warning text-dark",
+                                TechnicianTaskPriority.Normal => "bg-primary",
+                                _ => "bg-secondary"
+                                };
+                                }
+                                <span class="badge @priorityClass">@task.Priority</span>
+                              </td>
+                              <td>
+                                <div>@task.ScheduledStart.ToString("dd/MM/yyyy HH:mm")</div>
+                                <small class="text-muted">
+                                  @(task.ScheduledEnd.HasValue
+                                  ? task.ScheduledEnd.Value.ToString("dd/MM/yyyy HH:mm")
+                                  : "-")
+                                </small>
+                              </td>
+                              <td>
+                                @{
+                                var statusClass = task.Status switch
+                                {
+                                TechnicianTaskStatus.Completed => "bg-success",
+                                TechnicianTaskStatus.InProgress => "bg-primary",
+                                TechnicianTaskStatus.Pending => "bg-secondary",
+                                TechnicianTaskStatus.Failed => "bg-danger",
+                                TechnicianTaskStatus.Cancelled => "bg-dark",
+                                _ => "bg-warning text-dark"
+                                };
+                                }
+                                <span class="badge @statusClass">@task.Status</span>
+                              </td>
+                              <td class="text-end">
+                                <a asp-area="Technician" asp-controller="Task" asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary me-1">
+                                  <i class="fas fa-eye"></i>
+                                </a>
+                                <a asp-area="Technician" asp-controller="Task" asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-outline-primary me-1">
+                                  <i class="fas fa-edit"></i>
+                                </a>
+                                <form asp-area="Technician" asp-controller="Task" asp-action="UpdateStatus" method="post" class="d-inline">
+                                  @Html.AntiForgeryToken()
+                                  <input type="hidden" name="id" value="@task.Id" />
+                                  <input type="hidden" name="status" value="@((int)TechnicianTaskStatus.Completed)" />
+                                  <button type="submit" class="btn btn-sm btn-success me-1" title="Hoàn thành">
+                                    <i class="fas fa-check"></i>
+                                  </button>
+                                </form>
+                                <form asp-area="Technician" asp-controller="Task" asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Xóa công việc này?');">
+                                  @Html.AntiForgeryToken()
+                                  <input type="hidden" name="id" value="@task.Id" />
+                                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                  </button>
+                                </form>
+                              </td>
+                            </tr>
+                            index++;
+                            }
+                            }
+                            else
+                            {
+                            <tr>
+                              <td colspan="8" class="text-center py-4 text-muted">Chưa có công việc nào phù hợp bộ lọc.</td>
+                            </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+  </div>

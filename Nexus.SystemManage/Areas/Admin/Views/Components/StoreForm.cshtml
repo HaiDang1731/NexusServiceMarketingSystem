@@ -50,6 +50,13 @@ ViewData["Title"] = isEdit ? "Sửa Cửa hàng" : "Thêm Cửa hàng";
           </div>
 
           <div class="col-md-6">
+            <label asp-for="CityCode" class="form-label">
+              <strong>Mã thành phố (3 ký tự) <span class="text-danger">*</span></strong>
+            </label>
+            <input asp-for="CityCode" class="form-control" placeholder="VD: HCM" maxlength="3" required />
+            <span asp-validation-for="CityCode" class="text-danger"></span>
+          </div>
+          <div class="col-md-6">
             <label asp-for="ManagerName" class="form-label">
               <strong>Tên quản lý</strong>
             </label>

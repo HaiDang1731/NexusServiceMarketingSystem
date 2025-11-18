@@ -1,0 +1,172 @@
+@model PlanRegistrationInput
+@{
+var plan = ViewBag.Plan as Plans;
+var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
+    ViewData["Title"] = plan != null ? $"Đăng ký {plan.Name}" : "Đăng ký dịch vụ";
+    }
+
+    <div class="container my-5">
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-body p-4">
+              <h3 class="mb-4">
+                <i class="fas fa-file-signature"></i> Đăng ký dịch vụ
+              </h3>
+
+              @if (plan != null)
+              {
+              <div class="alert alert-info">
+                <strong>Gói dịch vụ đã chọn:</strong> @plan.Name - @plan.Price.ToString("N0")đ/tháng
+              </div>
+              }
+
+              <form asp-action="OrderService" method="post" class="order-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="PlanId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <h5 class="mt-4 mb-3">Thông tin khách hàng</h5>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="CustomerName" class="form-label"></label>
+                    <input asp-for="CustomerName" class="form-control" placeholder="Nguyễn Văn A" />
+                    <span asp-validation-for="CustomerName" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" placeholder="0912345678" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="NationalId" class="form-label"></label>
+                    <input asp-for="NationalId" class="form-control" placeholder="0123456789" />
+                    <span asp-validation-for="NationalId" class="text-danger"></span>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label asp-for="Address" class="form-label"></label>
+                  <textarea asp-for="Address" class="form-control" rows="3" placeholder="Nhập địa chỉ chi tiết để lắp đặt dịch vụ"></textarea>
+                  <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <h5 class="mt-4 mb-3">Thông tin dịch vụ</h5>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="StoreId" class="form-label"></label>
+                    <select asp-for="StoreId" class="form-select">
+                      <option value="">-- Chọn cửa hàng --</option>
+                      @foreach (var store in stores)
+                      {
+                      <option value="@store.Id">@store.Name - @(string.IsNullOrEmpty(store.CityCode) ? "" : store.CityCode.ToUpper())</option>
+                      }
+                    </select>
+                    <span asp-validation-for="StoreId" class="text-danger"></span>
+                    <small class="text-muted">Chọn cửa hàng gần bạn nhất để được hỗ trợ nhanh chóng</small>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="PreferredDate" class="form-label"></label>
+                    <input asp-for="PreferredDate" class="form-control" min="@DateTime.Today.AddDays(1).ToString(" yyyy-MM-dd")" />
+                    <span asp-validation-for="PreferredDate" class="text-danger"></span>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label asp-for="Notes" class="form-label"></label>
+                  <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Ghi chú đặc biệt (nếu có)"></textarea>
+                </div>
+
+                <div class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+                  <label class="form-check-label" for="agreeTerms">
+                    Tôi đã đọc và đồng ý với <a href="#" class="text-primary">điều khoản sử dụng</a> và <a href="#" class="text-primary">chính sách bảo mật</a> <span class="text-danger">*</span>
+                  </label>
+                </div>
+
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-check-circle"></i> Xác nhận đăng ký
+                  </button>
+                  <a asp-action="Details" asp-route-id="@plan?.Id" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card order-summary sticky-top" style="top: 20px;">
+            <div class="card-body">
+              <h5 class="mb-3"><i class="fas fa-shopping-cart"></i> Đơn hàng của bạn</h5>
+
+              @if (plan != null)
+              {
+              <div class="mb-3 pb-3 border-bottom">
+                <strong>@plan.Name</strong>
+                @if (!string.IsNullOrEmpty(plan.Speed))
+                {
+                <p class="text-muted small mb-0">@plan.Speed</p>
+                }
+              </div>
+
+              <div class="d-flex justify-content-between mb-2">
+                <span>Phí hàng tháng:</span>
+                <strong>@plan.Price.ToString("N0")đ</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Thời hạn:</span>
+                <strong>@plan.DurationMonths tháng</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Phí đặt cọc:</span>
+                <strong>@plan.SecurityDeposit.ToString("N0")đ</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2 text-success">
+                <span>Phí lắp đặt:</span>
+                <strong>Miễn phí</strong>
+              </div>
+
+              <hr />
+
+              <div class="d-flex justify-content-between mb-2">
+                <span><strong>Thanh toán lần đầu:</strong></span>
+                <h5 class="text-primary mb-0">
+                  @((plan.Price + plan.SecurityDeposit).ToString("N0"))đ
+                </h5>
+              </div>
+              }
+
+              <small class="text-muted d-block mt-2">
+                * Bao gồm phí tháng đầu + đặt cọc<br />
+                * Đặt cọc được hoàn lại khi kết thúc hợp đồng
+              </small>
+
+              <div class="mt-4 p-3 bg-light rounded">
+                <h6 class="mb-2"><i class="fas fa-gift"></i> Ưu đãi đặc biệt</h6>
+                <ul class="list-unstyled small mb-0">
+                  <li><i class="fas fa-check text-success"></i> Tặng Router WiFi</li>
+                  <li><i class="fas fa-check text-success"></i> Miễn phí lắp đặt</li>
+                  <li><i class="fas fa-check text-success"></i> Hỗ trợ 24/7</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />

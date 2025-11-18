@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Nexus.Core.Models;
 
 namespace Nexus.SystemManage.Areas.Technician.Controllers;
 
@@ -7,49 +8,25 @@ namespace Nexus.SystemManage.Areas.Technician.Controllers;
 [Authorize(Roles = "Technician")]
 public class FeasibilityController : Controller
 {
-    // GET: Technician/Feasibility
-    public IActionResult Index()
+    [HttpGet]
+    public IActionResult FeasibilityList()
     {
-        // Optionally populate ViewBag.Tasks from your repository/DB.
-        // ViewBag.Tasks = repo.GetPendingFeasibility();
-        return View();
+        return RedirectToAction("Index", "Task", new
+        {
+            area = "Technician",
+            taskType = TechnicianTaskType.FeasibilitySurvey
+        });
     }
 
-    // GET: Technician/Feasibility/Check/5
+    [HttpGet]
+    public IActionResult Details(int id)
+    {
+        return RedirectToAction("Details", "Task", new { area = "Technician", id });
+    }
+
+    [HttpGet]
     public IActionResult Check(int id)
     {
-        // Optionally load a task model and pass to the view:
-        // var model = repo.GetById(id);
-        // return View(model);
-        ViewBag.TaskId = id;
-        return View();
-    }
-
-    // POST: Technician/Feasibility/Check/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Check(int id, string infrastructure, string notes)
-    {
-        // TODO: save infrastructure & notes to DB/repository
-        TempData["SuccessMessage"] = $"Kiểm tra #{id} đã được lưu.";
-        return RedirectToAction(nameof(Index));
-    }
-
-    // GET: Technician/Feasibility/Approve/5
-    public IActionResult Approve(int id)
-    {
-        // Optionally load a model for review/approval
-        ViewBag.TaskId = id;
-        return View();
-    }
-
-    // POST: Technician/Feasibility/Approve/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Approve(int id, string status, string approvalNotes)
-    {
-        // TODO: update task status in DB/repository
-        TempData["SuccessMessage"] = $"Khảo sát #{id} cập nhật trạng thái: {status}";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Details", "Task", new { area = "Technician", id });
     }
 }

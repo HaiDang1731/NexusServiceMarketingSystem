@@ -15,12 +15,21 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
-        return View();
+        return View("~/Views/Components/Index.cshtml");
+    }
+
+    public IActionResult Contact()
+    {
+        return View("~/Views/Components/Contact.cshtml");
+    }
+    public IActionResult About()
+    {
+        return View("~/Views/Components/About.cshtml");
     }
 
     public IActionResult Privacy()
     {
-        return View();
+        return View("~/Views/Components/Privacy.cshtml");
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

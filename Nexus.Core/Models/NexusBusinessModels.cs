@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -73,6 +75,9 @@ public class Order
     [Column(TypeName = "decimal(18,2)")]
     public decimal SecurityDeposit { get; set; }
     
+    [StringLength(1000)]
+    public string? CancellationReason { get; set; }
+    
     public DateTime OrderDate { get; set; } = DateTime.Now;
     public DateTime? InstallationDate { get; set; }
     public DateTime? ActivationDate { get; set; }
@@ -87,6 +92,7 @@ public class Order
     public virtual ApplicationUser? Technician { get; set; }
     public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
     public virtual ICollection<Connections> Connections { get; set; } = new List<Connections>();
+    public virtual ICollection<TechnicianTask> TechnicianTasks { get; set; } = new List<TechnicianTask>();
 }
 
 // Invoice - Hóa đơn
@@ -205,12 +211,12 @@ public class Feedback
 public enum OrderStatus
 {
     Pending = 1,        // Chờ xử lý
-    Approved = 2,       // Đã duyệt
+    Confirmed = 2,      // Đã tiếp nhận
     Installation = 3,   // Đang lắp đặt
     Activated = 4,      // Đã kích hoạt
     Suspended = 5,      // Tạm ngưng
-    Terminated = 6,     // Đã hủy
-    Completed = 7      // Hoàn thành
+    Cancelled = 6,      // Đã hủy
+    Completed = 7       // Hoàn thành
 }
 
 public enum InvoiceStatus
@@ -252,4 +258,92 @@ public enum FeedbackStatus
     InProgress = 2,   // Đang xử lý
     Resolved = 3,     // Đã giải quyết
     Closed = 4        // Đã đóng
+}
+
+public class PlanRegistrationInput
+{
+    [Required]
+    public int PlanId { get; set; }
+
+    [Required]
+    [StringLength(100)]
+    public string CustomerName { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(20)]
+    public string Phone { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(100)]
+    [EmailAddress]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(20)]
+    public string NationalId { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(500)]
+    public string Address { get; set; } = string.Empty;
+
+    [Required]
+    public int StoreId { get; set; }
+
+    [DataType(DataType.Date)]
+    public DateTime PreferredDate { get; set; } = DateTime.Today.AddDays(1);
+
+    [StringLength(1000)]
+    public string Notes { get; set; } = string.Empty;
+}
+
+public class OrderLookupInput
+{
+    [Required(ErrorMessage = "Vui lòng nhập mã đơn hàng.")]
+    [StringLength(20)]
+    public string OrderNumber { get; set; } = string.Empty;
+
+    [StringLength(100)]
+    [EmailAddress(ErrorMessage = "Email không hợp lệ.")]
+    public string? Email { get; set; }
+
+    [StringLength(20)]
+    public string? Phone { get; set; }
+}
+
+public class OrderConfirmationModel
+{
+    public string OrderNumber { get; set; } = string.Empty;
+    public string PlanName { get; set; } = string.Empty;
+    public decimal MonthlyFee { get; set; }
+    public decimal SecurityDeposit { get; set; }
+    public decimal TotalAmount { get; set; }
+    public DateTime PreferredDate { get; set; }
+    public string StoreName { get; set; } = string.Empty;
+    public string StoreAddress { get; set; } = string.Empty;
+}
+
+public static class OrderNumberGenerator
+{
+    /// <summary>
+    /// Sinh mã đơn hàng theo chuẩn 11 ký tự (D/T/B + 10 chữ số).
+    /// </summary>
+    /// <param name="serviceType">Loại dịch vụ của đơn</param>
+    /// <param name="sequenceNumber">Số thứ tự tăng dần lấy từ DB (ví dụ tổng số đơn + 1)</param>
+    public static string Generate(ServiceType serviceType, long sequenceNumber)
+    {
+        if (sequenceNumber < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sequenceNumber));
+        }
+
+        var prefix = serviceType switch
+        {
+            ServiceType.DialUp => "D",
+            ServiceType.Broadband => "B",
+            ServiceType.Landline => "T",
+            _ => "X"
+        };
+
+        return $"{prefix}{sequenceNumber.ToString().PadLeft(10, '0')}";
+    }
 }

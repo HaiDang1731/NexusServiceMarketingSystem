@@ -1,0 +1,135 @@
+@model PlanRegistrationInput
+@{
+ViewData["Title"] = "Tạo đơn trực tiếp";
+var planOptions = ViewBag.PlanOptions as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    var storeOptions = ViewBag.StoreOptions as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+        }
+
+        <div class="page-inner">
+          <div class="page-header">
+            <h3 class="fw-bold mb-3">Tạo đơn hàng trực tiếp</h3>
+            <ul class="breadcrumbs mb-3">
+              <li class="nav-home">
+                <a asp-area="StoreStaff" asp-controller="Dashboard" asp-action="Index">
+                  <i class="fas fa-home"></i>
+                </a>
+              </li>
+              <li class="separator">
+                <i class="fas fa-angle-right"></i>
+              </li>
+              <li class="nav-item">
+                <a asp-action="OrderList">Đơn hàng</a>
+              </li>
+              <li class="separator">
+                <i class="fas fa-angle-right"></i>
+              </li>
+              <li class="nav-item">
+                <a>Tạo mới</a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-8">
+              <div class="card">
+                <div class="card-header">
+                  <h4 class="mb-0">Thông tin khách hàng</h4>
+                </div>
+                <div class="card-body">
+                  <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                      <label asp-for="CustomerName" class="form-label"></label>
+                      <input asp-for="CustomerName" class="form-control" />
+                      <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <label asp-for="NationalId" class="form-label"></label>
+                        <input asp-for="NationalId" class="form-control" />
+                        <span asp-validation-for="NationalId" class="text-danger"></span>
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label asp-for="PreferredDate" class="form-label">Ngày lắp đặt dự kiến</label>
+                        <input asp-for="PreferredDate" type="date" class="form-control" />
+                        <span asp-validation-for="PreferredDate" class="text-danger"></span>
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label asp-for="Address" class="form-label"></label>
+                      <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+                      <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                      <label asp-for="Notes" class="form-label">Ghi chú</label>
+                      <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Yêu cầu thiết bị, khuyến mại..."></textarea>
+                      <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <div class="card mt-4">
+                      <div class="card-header">
+                        <h5 class="mb-0">Chọn gói dịch vụ & cửa hàng</h5>
+                      </div>
+                      <div class="card-body">
+                        <div class="mb-3">
+                          <label asp-for="PlanId" class="form-label">Gói dịch vụ</label>
+                          <select asp-for="PlanId" class="form-select" asp-items="planOptions">
+                            <option value="">-- Chọn gói --</option>
+                          </select>
+                          <span asp-validation-for="PlanId" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                          <label asp-for="StoreId" class="form-label">Cửa hàng phụ trách</label>
+                          <select asp-for="StoreId" class="form-select" asp-items="storeOptions">
+                            <option value="">-- Chọn cửa hàng --</option>
+                          </select>
+                          <span asp-validation-for="StoreId" class="text-danger"></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                      <a asp-action="OrderList" class="btn btn-light">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                      </a>
+                      <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu đơn hàng
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="alert alert-info">
+                <h5 class="fw-bold"><i class="fas fa-info-circle me-2"></i>Gợi ý</h5>
+                <ul class="mb-0">
+                  <li>Đảm bảo thông tin liên hệ chính xác để kỹ thuật viên liên hệ khách.</li>
+                  <li>Hệ thống sẽ tự sinh mã đơn theo loại dịch vụ của gói đã chọn.</li>
+                  <li>Trạng thái mặc định là <strong>Đã tiếp nhận</strong> vì đơn được tạo trực tiếp tại cửa hàng.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />

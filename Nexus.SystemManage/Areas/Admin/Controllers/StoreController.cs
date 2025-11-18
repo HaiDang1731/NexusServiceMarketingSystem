@@ -37,7 +37,7 @@ public class StoreController : Controller
     // POST: Admin/Store/StoreCreate
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> StoreCreate([Bind("Name,Address,PhoneNumber,Email,ManagerName,IsActive")] Store store)
+    public async Task<IActionResult> StoreCreate([Bind("Name,Address,PhoneNumber,Email,ManagerName,CityCode,IsActive")] Store store)
     {
         if (ModelState.IsValid)
         {
@@ -74,7 +74,7 @@ public class StoreController : Controller
     // POST: Admin/Store/StoreEdit/id
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> StoreEdit(int id, [Bind("Id,Name,Address,PhoneNumber,Email,ManagerName,IsActive,CreatedDate")] Store store)
+    public async Task<IActionResult> StoreEdit(int id, [Bind("Id,Name,Address,PhoneNumber,Email,ManagerName,CityCode,IsActive,CreatedDate")] Store store)
     {
         if (id != store.Id)
         {

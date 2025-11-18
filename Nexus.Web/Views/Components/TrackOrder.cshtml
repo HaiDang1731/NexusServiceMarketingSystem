@@ -1,0 +1,116 @@
+@model Nexus.Core.Models.OrderLookupInput
+@{
+ViewData["Title"] = "Tra cứu đơn hàng";
+var order = ViewBag.Order as Nexus.Core.Models.Order;
+}
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="fw-bold mb-3 text-primary">Tra cứu & hủy đơn hàng</h2>
+          <p class="text-muted">Nhập mã đơn hàng cùng email hoặc số điện thoại để kiểm tra trạng thái.</p>
+
+          @if (TempData["Success"] != null)
+          {
+          <div class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+          </div>
+          }
+
+          @if (TempData["Error"] != null)
+          {
+          <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+          </div>
+          }
+
+          <form asp-action="TrackOrder" method="post" class="row g-3">
+            @Html.AntiForgeryToken()
+            <div class="col-md-6">
+              <label asp-for="OrderNumber" class="form-label"></label>
+              <input asp-for="OrderNumber" class="form-control" placeholder="VD: B0000000001" />
+              <span asp-validation-for="OrderNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="Email" class="form-label">Email (hoặc)</label>
+              <input asp-for="Email" class="form-control" placeholder="example@nexus.com" />
+              <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="Phone" class="form-label">Số điện thoại</label>
+              <input asp-for="Phone" class="form-control" placeholder="0901234567" />
+              <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search me-1"></i> Tra cứu
+              </button>
+            </div>
+          </form>
+
+          <hr class="my-4" />
+
+          @if (order != null)
+          {
+          <div class="alert alert-light border">
+            <h5 class="fw-bold">Thông tin đơn hàng</h5>
+            <p class="mb-1"><strong>Mã đơn:</strong> @order.OrderNumber</p>
+            <p class="mb-1"><strong>Khách hàng:</strong> @order.Customer.FullName</p>
+            <p class="mb-1"><strong>Trạng thái:</strong>
+              @switch (order.Status)
+              {
+              case OrderStatus.Pending:
+              <span class="badge bg-warning text-dark">Chờ tiếp nhận</span>
+              break;
+              case OrderStatus.Confirmed:
+              <span class="badge bg-success">Đã tiếp nhận</span>
+              break;
+              case OrderStatus.Cancelled:
+              <span class="badge bg-danger">Đã hủy</span>
+              break;
+              default:
+              <span class="badge bg-secondary">@order.Status</span>
+              break;
+              }
+            </p>
+            <p class="mb-1"><strong>Ngày lắp đặt dự kiến:</strong> @(order.InstallationDate?.ToString("dd/MM/yyyy") ?? "--")</p>
+            <p class="mb-1"><strong>Gói dịch vụ:</strong> @order.Plans.Name</p>
+            <p class="mb-0"><strong>Cửa hàng phụ trách:</strong> @order.Store.Name</p>
+
+            @if (order.Status == OrderStatus.Cancelled && !string.IsNullOrWhiteSpace(order.CancellationReason))
+            {
+            <div class="alert alert-warning mt-3 mb-0">
+              <strong>Lý do hủy:</strong> @order.CancellationReason
+            </div>
+            }
+          </div>
+
+          @if (order.Status == OrderStatus.Pending || order.Status == OrderStatus.Confirmed)
+          {
+          <div class="alert alert-danger mt-3">
+            <h5 class="fw-bold">
+              <i class="fas fa-exclamation-triangle me-2"></i> Hủy đơn hàng
+            </h5>
+            <p class="mb-3">Nếu bạn muốn hủy đơn, vui lòng xác nhận bên dưới. Sau khi hủy, đơn sẽ chuyển về trạng thái <strong>Đã hủy</strong> và cần đăng ký lại nếu muốn sử dụng.</p>
+            <form asp-action="CancelOrder" method="post" class="d-flex gap-2">
+              @Html.AntiForgeryToken()
+              <input type="hidden" name="id" value="@order.Id" />
+              <input type="hidden" name="email" value="@Model.Email" />
+              <input type="hidden" name="phone" value="@Model.Phone" />
+              <button type="submit" class="btn btn-danger">
+                <i class="fas fa-times-circle me-1"></i> Hủy đơn
+              </button>
+              <a asp-controller="Plans" asp-action="Index" class="btn btn-outline-secondary">Chọn gói khác</a>
+            </form>
+          </div>
+          }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />

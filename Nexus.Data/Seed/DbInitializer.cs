@@ -21,6 +21,9 @@ public static class DbInitializer
 
         // Seed Users
         await SeedUsers(userManager);
+
+        // Seed Technician Profiles
+        await SeedTechnicianProfiles(context, userManager);
     }
 
     private static async Task SeedRoles(RoleManager<IdentityRole> roleManager)
@@ -119,6 +122,44 @@ public static class DbInitializer
                 await userManager.AddToRoleAsync(accountantUser, "Accountant");
             }
         }
+    }
+
+    private static async Task SeedTechnicianProfiles(NexusDbContext context, UserManager<ApplicationUser> userManager)
+    {
+        var technicianUser = await userManager.FindByEmailAsync("technician@nexus.com");
+        if (technicianUser == null)
+        {
+            return;
+        }
+
+        var hasProfile = await context.TechnicianProfiles.AnyAsync(tp => tp.UserId == technicianUser.Id);
+        if (hasProfile)
+        {
+            return;
+        }
+
+        var profile = new TechnicianProfile
+        {
+            UserId = technicianUser.Id,
+            EmployeeCode = "TECH0001",
+            Title = "Kỹ thuật viên",
+            CoverageArea = "Hồ Chí Minh",
+            SkillSet = "Installation, Survey",
+            Certifications = "Default",
+            Level = TechnicianLevel.FieldEngineer,
+            Status = TechnicianStatus.Available,
+            IsOnCall = true,
+            DailyCapacity = 5,
+            PrimaryStoreId = await context.Stores.Select(s => (int?)s.Id).FirstOrDefaultAsync(),
+            AverageRating = 0,
+            TotalCompletedTasks = 0,
+            LastAssignedDate = DateTime.Now,
+            CreatedDate = DateTime.Now,
+            UpdatedDate = DateTime.Now
+        };
+
+        context.TechnicianProfiles.Add(profile);
+        await context.SaveChangesAsync();
     }
 }
 
