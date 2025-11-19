@@ -1,0 +1,126 @@
+﻿@using Nexus.Core.Models
+@{
+    ViewData["Title"] = "Lắp đặt - Danh sách công việc";
+    var installations = ViewBag.Installations as System.Collections.IList;
+}
+
+<div class="container">
+    <div class="page-inner">
+        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+            <div>
+                <h3 class="fw-bold mb-3">Danh sách công việc lắp đặt</h3>
+                
+            </div>
+            <div class="ms-auto py-2 py-md-0">
+                <a asp-action="Create" asp-controller="Installation" class="btn btn-primary">Tạo công việc mới</a>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th style="width:48px;">#</th>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Địa chỉ</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày hẹn</th>
+                        <th>Kỹ thuật viên</th>
+                        <th style="width:170px;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (installations != null && installations.Count > 0)
+                    {
+                        var i = 1;
+                        foreach (dynamic item in installations)
+                        {
+                            // Expect item to expose: Id, OrderNumber, CustomerName, Address, Status, ScheduledDate, TechnicianName
+                            var inst = item;
+                            <tr>
+                                <td>@i</td>
+                                <td>@(inst?.OrderNumber ?? "-")</td>
+                                <td>@(inst?.CustomerName ?? "-")</td>
+                                <td style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@(inst?.Address ?? "-")</td>
+                                <td>
+                                    @{
+                                        var status = (inst?.Status ?? "").ToString();
+                                        if (string.Equals(status, "Pending", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-secondary">Chờ xử lý</span>
+                                            ;
+                                        }
+                                        else if (string.Equals(status, "Assigned", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-warning">Đã phân công</span>
+                                            ;
+                                        }
+                                        else if (string.Equals(status, "InProgress", StringComparison.OrdinalIgnoreCase) || string.Equals(status, "In Progress", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-info">Đang tiến hành</span>
+                                            ;
+                                        }
+                                        else if (string.Equals(status, "Completed", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-success">Hoàn thành</span>
+                                            ;
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">@(status == "" ? "-" : status)</span>
+                                            ;
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (inst?.ScheduledDate != null)
+                                    {
+                                        @(((DateTime)inst.ScheduledDate).ToString("dd/MM/yyyy HH:mm"))
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa có</span>
+                                    }
+                                </td>
+                                <td>@(inst?.TechnicianName ?? "<span class=\"text-muted\">Chưa phân công</span>")</td>
+                                <td>
+                                    <a asp-action="Details" asp-controller="Installation" asp-route-id="@(inst?.Id)" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                                    <a asp-action="Assign" asp-controller="Installation" asp-route-id="@(inst?.Id)" class="btn btn-sm btn-warning">Phân công</a>
+
+                                    <form asp-action="Complete" asp-controller="Installation" asp-route-id="@(inst?.Id)" method="post" class="d-inline" onsubmit="return confirm('Đánh dấu công việc là hoàn thành?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-success">Hoàn thành</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">Chưa có công việc lắp đặt nào</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

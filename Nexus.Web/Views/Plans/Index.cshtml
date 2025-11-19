@@ -1,0 +1,134 @@
+@model IEnumerable<Nexus.Core.Models.Plans>
+  @{
+  ViewData["Title"] = "Gói dịch vụ";
+  }
+
+  <div class="container my-5">
+    <div class="row">
+      <div class="col-12 text-center mb-5">
+        <h1 class="fw-bold">Gói dịch vụ của chúng tôi</h1>
+        <p class="text-muted">Chọn gói dịch vụ phù hợp với nhu cầu của bạn</p>
+      </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <form method="get" class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Phân loại:</label>
+                <select name="category" class="form-select" onchange="this.form.submit()">
+                  <option value="">Tất cả</option>
+                  @if (ViewBag.Categories != null)
+                  {
+                  foreach (var cat in ViewBag.Categories)
+                  {
+                  <option value="@cat" selected="@(ViewBag.SelectedCategory == cat)">@cat</option>
+                  }
+                  }
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Loại dịch vụ:</label>
+                <select name="type" class="form-select" onchange="this.form.submit()">
+                  <option value="">Tất cả</option>
+                  <option value="1" selected="@(ViewBag.SelectedType != null && (int)ViewBag.SelectedType == 1)">Dial-Up</option>
+                  <option value="2" selected="@(ViewBag.SelectedType != null && (int)ViewBag.SelectedType == 2)">Broadband</option>
+                  <option value="3" selected="@(ViewBag.SelectedType != null && (int)ViewBag.SelectedType == 3)">Landline</option>
+                </select>
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">Xóa bộ lọc</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plans Grid -->
+    <div class="row">
+      @if (Model != null && Model.Any())
+      {
+      @foreach (var plan in Model)
+      {
+      <div class="col-md-4 mb-4">
+        <div class="card plan-card h-100">
+          @if (plan.Service != null)
+          {
+          <span class="badge badge-type">@plan.Service.Category</span>
+          }
+          <span class="badge badge-speed mt-2">
+            @switch (plan.Type)
+            {
+            case Nexus.Core.Models.ServiceType.DialUp:
+            <span>Dial-Up</span>
+            break;
+            case Nexus.Core.Models.ServiceType.Broadband:
+            <span>Broadband</span>
+            break;
+            case Nexus.Core.Models.ServiceType.Landline:
+            <span>Landline</span>
+            break;
+            }
+          </span>
+
+          <h3 class="mt-3 mb-0">@plan.Name</h3>
+
+          @if (!string.IsNullOrEmpty(plan.Speed))
+          {
+          <p class="text-muted mb-2">
+            <i class="fas fa-tachometer-alt"></i> @plan.Speed
+          </p>
+          }
+
+          <div class="plan-price">
+            @plan.Price.ToString("N0")đ
+            <small>/tháng</small>
+          </div>
+
+          @if (!string.IsNullOrEmpty(plan.Description))
+          {
+          <p class="text-muted small mt-3">@plan.Description</p>
+          }
+
+          <ul class="feature-list text-start mt-3">
+            <li><i class="fas fa-check"></i> Thời hạn: @plan.DurationMonths tháng</li>
+            @if (plan.HoursLimit.HasValue)
+            {
+            <li><i class="fas fa-check"></i> Giới hạn: @plan.HoursLimit giờ/tháng</li>
+            }
+            else
+            {
+            <li><i class="fas fa-check"></i> Không giới hạn thời gian</li>
+            }
+            <li><i class="fas fa-check"></i> Đặt cọc: @plan.SecurityDeposit.ToString("N0")đ</li>
+          </ul>
+
+          <div class="mt-auto">
+            <a asp-action="Details" asp-route-id="@plan.Id" class="btn btn-outline-primary w-100 mb-2">
+              <i class="fas fa-info-circle"></i> Xem chi tiết
+            </a>
+            <a asp-action="Register" asp-route-id="@plan.Id" class="btn btn-primary w-100">
+              <i class="fas fa-check-circle"></i> Đăng ký ngay
+            </a>
+          </div>
+        </div>
+      </div>
+      }
+      }
+      else
+      {
+      <div class="col-12">
+        <div class="alert alert-info text-center">
+          <i class="fas fa-info-circle fa-3x mb-3"></i>
+          <h4>Chưa có gói dịch vụ nào</h4>
+          <p>Hiện tại chưa có gói dịch vụ phù hợp với bộ lọc của bạn.</p>
+          <a asp-action="Index" class="btn btn-primary">Xem tất cả gói dịch vụ</a>
+        </div>
+      </div>
+      }
+    </div>
+  </div>

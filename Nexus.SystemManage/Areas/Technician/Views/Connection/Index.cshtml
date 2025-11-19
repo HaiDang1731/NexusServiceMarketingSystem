@@ -1,0 +1,137 @@
+﻿@using Nexus.Core.Models
+@{
+    ViewData["Title"] = "Kết nối dịch vụ - Danh sách công việc";
+    var connections = ViewBag.Connections as System.Collections.IList;
+}
+
+<div class="container">
+    <div class="page-inner">
+        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+            <div>
+                <h3 class="fw-bold mb-3">Danh sách công việc kết nối dịch vụ</h3>
+                
+            </div>
+            <div class="ms-auto py-2 py-md-0">
+                <a asp-action="Create" asp-controller="Connection" class="btn btn-primary">Tạo yêu cầu mới</a>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th style="width:48px;">#</th>
+                        <th>Mã/Yêu cầu</th>
+                        <th>Khách hàng</th>
+                        <th>Địa chỉ</th>
+                        <th>Loại Dịch vụ</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày hẹn</th>
+                        <th>Kỹ thuật viên</th>
+                        <th style="width:190px;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (connections != null && connections.Count > 0)
+                    {
+                        var i = 1;
+                        foreach (dynamic item in connections)
+                        {
+                            // expected properties: Id, RequestNumber, CustomerName, Address, ServiceType, Status, ScheduledDate, TechnicianName, ContactPhone
+                            var conn = item;
+                            <tr>
+                                <td>@i</td>
+                                <td>@(conn?.RequestNumber ?? "-")</td>
+                                <td>@(conn?.CustomerName ?? "-")</td>
+                                <td style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@(conn?.Address ?? "-")</td>
+                                <td>@(conn?.ServiceType ?? "-")</td>
+                                <td>
+                                    @{
+                                        var status = (conn?.Status ?? "").ToString();
+                                        if (string.Equals(status, "Pending", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-secondary">Chờ xử lý</span>
+                                            ;
+                                        }
+                                        else if (string.Equals(status, "Assigned", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-warning">Đã phân công</span>
+                                            ;
+                                        }
+                                        else if (string.Equals(status, "InProgress", StringComparison.OrdinalIgnoreCase) || string.Equals(status, "In Progress", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-info">Đang tiến hành</span>
+                                            ;
+                                        }
+                                        else if (string.Equals(status, "Connected", StringComparison.OrdinalIgnoreCase) || string.Equals(status, "Completed", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-success">Hoàn thành</span>
+                                            ;
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">@(status == "" ? "-" : status)</span>
+                                            ;
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (conn?.ScheduledDate != null)
+                                    {
+                                        @(((DateTime)conn.ScheduledDate).ToString("dd/MM/yyyy HH:mm"))
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa có</span>
+                                    }
+                                </td>
+                                <td>@(conn?.TechnicianName ?? "<span class=\"text-muted\">Chưa phân công</span>")</td>
+                                <td>
+                                    <a asp-action="Details" asp-controller="Connection" asp-route-id="@(conn?.Id)" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                                    <a asp-action="Assign" asp-controller="Connection" asp-route-id="@(conn?.Id)" class="btn btn-sm btn-warning">Phân công</a>
+
+                                    @if (!string.Equals((conn?.Status ?? "").ToString(), "Connected", StringComparison.OrdinalIgnoreCase) &&
+                                                                !string.Equals((conn?.Status ?? "").ToString(), "Completed", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <form asp-action="Start" asp-controller="Connection" asp-route-id="@(conn?.Id)" method="post" class="d-inline" onsubmit="return confirm('Bắt đầu công việc này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-info">Bắt đầu</button>
+                                        </form>
+
+                                        <form asp-action="Complete" asp-controller="Connection" asp-route-id="@(conn?.Id)" method="post" class="d-inline" onsubmit="return confirm('Đánh dấu là đã kết nối/xong?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-success">Hoàn thành</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">Chưa có yêu cầu kết nối dịch vụ nào</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
