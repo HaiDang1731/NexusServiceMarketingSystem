@@ -1,3 +1,4 @@
+@using System.Linq
 @model IEnumerable<Nexus.Core.Models.Order>
   @{
   ViewData["Title"] = "Đơn hàng chờ xử lý";
@@ -9,6 +10,8 @@
           DateTime? fromDate = ViewBag.FromDate as DateTime?;
           DateTime? toDate = ViewBag.ToDate as DateTime?;
           var statusKey = ViewBag.StatusKey as string ?? "pending";
+          int? userStoreId = ViewBag.UserStoreId as int?;
+          bool lockStoreFilter = userStoreId.HasValue;
 
           int GetCount(OrderStatus status) => statusCounts.TryGetValue(status, out var value) ? value : 0;
           string FormatDate(DateTime? date) => date.HasValue ? date.Value.ToString("yyyy-MM-dd") : string.Empty;
@@ -64,6 +67,23 @@
                   </div>
                   <div class="col-md-3">
                     <label class="form-label">Cửa hàng</label>
+                    @if (lockStoreFilter)
+                    {
+                    var lockedOption = storeOptions.FirstOrDefault();
+                    <select class="form-select" disabled>
+                      @if (lockedOption != null)
+                      {
+                      <option selected>@lockedOption.Text</option>
+                      }
+                      else
+                      {
+                      <option selected>Cửa hàng của bạn</option>
+                      }
+                    </select>
+                    <input type="hidden" name="storeId" value="@userStoreId" />
+                    }
+                    else
+                    {
                     <select name="storeId" class="form-select">
                       <option value="">Tất cả</option>
                       @foreach (var option in storeOptions)
@@ -79,6 +99,7 @@
                       }
                       }
                     </select>
+                    }
                   </div>
                   <div class="col-md-2">
                     <label class="form-label">Từ ngày</label>

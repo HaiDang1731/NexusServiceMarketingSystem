@@ -217,6 +217,9 @@ namespace Nexus.Data.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("StoreId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
@@ -233,6 +236,8 @@ namespace Nexus.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("StoreId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -1134,6 +1139,16 @@ namespace Nexus.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Nexus.Core.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("Nexus.Core.Models.Store", "Store")
+                        .WithMany("StaffMembers")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("Nexus.Core.Models.Connections", b =>
                 {
                     b.HasOne("Nexus.Core.Models.Order", "Order")
@@ -1382,6 +1397,8 @@ namespace Nexus.Data.Migrations
                     b.Navigation("Equipment");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("StaffMembers");
 
                     b.Navigation("Technicians");
                 });

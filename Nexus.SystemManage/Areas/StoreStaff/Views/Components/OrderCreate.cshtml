@@ -1,8 +1,12 @@
+@using System.Linq
 @model PlanRegistrationInput
 @{
 ViewData["Title"] = "Tạo đơn trực tiếp";
 var planOptions = ViewBag.PlanOptions as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
     var storeOptions = ViewBag.StoreOptions as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+        bool lockStoreSelection = ViewBag.LockStoreSelection as bool? ?? false;
+        int? forcedStoreId = ViewBag.ForcedStoreId as int?;
+        var forcedStoreOption = storeOptions.FirstOrDefault();
         }
 
         <div class="page-inner">
@@ -98,9 +102,26 @@ var planOptions = ViewBag.PlanOptions as IEnumerable<SelectListItem> ?? Enumerab
                         </div>
                         <div class="mb-3">
                           <label asp-for="StoreId" class="form-label">Cửa hàng phụ trách</label>
+                          @if (lockStoreSelection && forcedStoreId.HasValue)
+                          {
+                          <select class="form-select" disabled>
+                            @if (forcedStoreOption != null)
+                            {
+                            <option selected>@forcedStoreOption.Text</option>
+                            }
+                            else
+                            {
+                            <option selected>Cửa hàng của bạn</option>
+                            }
+                          </select>
+                          <input type="hidden" asp-for="StoreId" value="@forcedStoreId" />
+                          }
+                          else
+                          {
                           <select asp-for="StoreId" class="form-select" asp-items="storeOptions">
                             <option value="">-- Chọn cửa hàng --</option>
                           </select>
+                          }
                           <span asp-validation-for="StoreId" class="text-danger"></span>
                         </div>
                       </div>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Nexus.Core.Models;
+using Nexus.Data;
 
 namespace Nexus.SystemManage.Areas.Admin.Controllers;
 
@@ -12,19 +13,43 @@ public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly NexusDbContext _context;
 
-    public AccountController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    public AccountController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, NexusDbContext context)
     {
         _userManager = userManager;
         _roleManager = roleManager;
+        _context = context;
     }
 
     // GET: Admin/Account/AccountList
-    public async Task<IActionResult> AccountList()
+    public async Task<IActionResult> AccountList(string? keyword, int? storeId)
     {
         try
         {
-            var users = await _userManager.Users
+            var usersQuery = _userManager.Users
+                .Include(u => u.Store)
+                .Include(u => u.TechnicianProfile)
+                    .ThenInclude(tp => tp.PrimaryStore)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                var normalized = keyword.Trim();
+                usersQuery = usersQuery.Where(u =>
+                    (!string.IsNullOrEmpty(u.FullName) && EF.Functions.Like(u.FullName, $"%{normalized}%")) ||
+                    EF.Functions.Like(u.Email, $"%{normalized}%"));
+            }
+
+            if (storeId.HasValue)
+            {
+                var targetStore = storeId.Value;
+                usersQuery = usersQuery.Where(u =>
+                    u.StoreId == targetStore ||
+                    (u.TechnicianProfile != null && u.TechnicianProfile.PrimaryStoreId == targetStore));
+            }
+
+            var users = await usersQuery
                 .OrderBy(u => u.FullName ?? u.UserName)
                 .ToListAsync();
 
@@ -37,6 +62,12 @@ public class AccountController : Controller
             }
 
             ViewBag.UsersWithRoles = usersWithRoles;
+            ViewBag.Stores = await _context.Stores
+                .Where(s => s.IsActive)
+                .OrderBy(s => s.Name)
+                .ToListAsync();
+            ViewBag.FilterKeyword = keyword ?? string.Empty;
+            ViewBag.FilterStoreId = storeId;
             return View("~/Areas/Admin/Views/Components/Account.cshtml");
         }
         catch (Exception ex)
@@ -51,7 +82,8 @@ public class AccountController : Controller
     // GET: Admin/Account/AccountCreate
     public async Task<IActionResult> AccountCreate()
     {
-        ViewBag.Roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
+        await LoadFormLookupsAsync();
+        ViewBag.TechnicianProfile = null;
         var user = new ApplicationUser { IsActive = true, EmailConfirmed = true };
         return View("~/Areas/Admin/Views/Components/AccountForm.cshtml", user);
     }
@@ -59,8 +91,46 @@ public class AccountController : Controller
     // POST: Admin/Account/AccountCreate
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AccountCreate([Bind("UserName,Email,FullName,IsActive")] ApplicationUser user, string password, string role)
+    public async Task<IActionResult> AccountCreate(
+        [Bind("UserName,Email,FullName,IsActive")] ApplicationUser user,
+        string password,
+        string role,
+        int? storeId,
+        string? technicianEmployeeCode,
+        int? technicianStoreId)
     {
+        if (string.IsNullOrWhiteSpace(role))
+        {
+            ModelState.AddModelError("Role", "Vui lòng chọn vai trò.");
+        }
+
+        if (string.Equals(role, "StoreStaff", StringComparison.OrdinalIgnoreCase) && !storeId.HasValue)
+        {
+            ModelState.AddModelError("StoreId", "Vui lòng chọn cửa hàng phụ trách.");
+        }
+
+        if (string.Equals(role, "Technician", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.IsNullOrWhiteSpace(technicianEmployeeCode))
+            {
+                ModelState.AddModelError("TechnicianEmployeeCode", "Vui lòng nhập mã nhân viên kỹ thuật.");
+            }
+            if (!technicianStoreId.HasValue)
+            {
+                ModelState.AddModelError("TechnicianStoreId", "Vui lòng chọn cửa hàng chính.");
+            }
+            if (!string.IsNullOrWhiteSpace(technicianEmployeeCode))
+            {
+                technicianEmployeeCode = technicianEmployeeCode.Trim();
+                var duplicateCode = await _context.TechnicianProfiles
+                    .AnyAsync(tp => tp.EmployeeCode == technicianEmployeeCode);
+                if (duplicateCode)
+                {
+                    ModelState.AddModelError("TechnicianEmployeeCode", "Mã nhân viên đã được tạo, vui lòng chọn mã khác.");
+                }
+            }
+        }
+
         if (ModelState.IsValid)
         {
             if (string.IsNullOrWhiteSpace(password))
@@ -77,6 +147,7 @@ public class AccountController : Controller
                 user.EmailConfirmed = true;
                 user.CreatedDate = DateTime.Now;
                 user.UserName = user.Email; // Use email as username
+                user.StoreId = storeId;
 
                 var result = await _userManager.CreateAsync(user, password);
                 if (result.Succeeded)
@@ -90,6 +161,7 @@ public class AccountController : Controller
                             await _userManager.AddToRoleAsync(user, role);
                         }
                     }
+                    await ApplyRoleMetadataAsync(user, role, storeId, technicianEmployeeCode, technicianStoreId);
 
                     TempData["SuccessMessage"] = "Tài khoản đã được tạo thành công!";
                     return RedirectToAction(nameof(AccountList));
@@ -104,7 +176,12 @@ public class AccountController : Controller
             }
         }
 
-        ViewBag.Roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
+        await LoadFormLookupsAsync(role);
+        ViewBag.TechnicianProfile = new TechnicianProfile
+        {
+            EmployeeCode = technicianEmployeeCode,
+            PrimaryStoreId = technicianStoreId
+        };
         return View("~/Areas/Admin/Views/Components/AccountForm.cshtml", user);
     }
 
@@ -124,16 +201,23 @@ public class AccountController : Controller
 
         // Get user's current role
         var userRoles = await _userManager.GetRolesAsync(user);
-        ViewBag.CurrentRole = userRoles.FirstOrDefault();
-        ViewBag.Roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
-
+        var currentRole = userRoles.FirstOrDefault();
+        await LoadFormLookupsAsync(currentRole);
+        ViewBag.TechnicianProfile = await _context.TechnicianProfiles.FirstOrDefaultAsync(tp => tp.UserId == user.Id);
         return View("~/Areas/Admin/Views/Components/AccountForm.cshtml", user);
     }
 
     // POST: Admin/Account/AccountEdit/id
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AccountEdit(string id, [Bind("Id,UserName,Email,FullName,IsActive,CreatedDate")] ApplicationUser user, string? password, string? role)
+    public async Task<IActionResult> AccountEdit(
+        string id,
+        [Bind("Id,UserName,Email,FullName,IsActive,CreatedDate,StoreId")] ApplicationUser user,
+        string? password,
+        string? role,
+        int? storeId,
+        string? technicianEmployeeCode,
+        int? technicianStoreId)
     {
         if (id != user.Id)
         {
@@ -148,6 +232,49 @@ public class AccountController : Controller
                 if (existingUser == null)
                 {
                     return NotFound();
+                }
+
+                var currentRoles = await _userManager.GetRolesAsync(existingUser);
+                var targetRole = !string.IsNullOrWhiteSpace(role) ? role : currentRoles.FirstOrDefault();
+
+                if (string.IsNullOrWhiteSpace(targetRole))
+                {
+                    ModelState.AddModelError("Role", "Vui lòng chọn vai trò.");
+                }
+
+                if (string.Equals(targetRole, "StoreStaff", StringComparison.OrdinalIgnoreCase) && !storeId.HasValue)
+                {
+                    ModelState.AddModelError("StoreId", "Vui lòng chọn cửa hàng phụ trách.");
+                }
+
+                if (string.Equals(targetRole, "Technician", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (string.IsNullOrWhiteSpace(technicianEmployeeCode))
+                    {
+                        ModelState.AddModelError("TechnicianEmployeeCode", "Vui lòng nhập mã nhân viên kỹ thuật.");
+                    }
+                    if (!technicianStoreId.HasValue)
+                    {
+                        ModelState.AddModelError("TechnicianStoreId", "Vui lòng chọn cửa hàng chính.");
+                    }
+                    if (!string.IsNullOrWhiteSpace(technicianEmployeeCode))
+                    {
+                        technicianEmployeeCode = technicianEmployeeCode.Trim();
+                        var duplicateCode = await _context.TechnicianProfiles
+                            .AnyAsync(tp => tp.EmployeeCode == technicianEmployeeCode && tp.UserId != existingUser.Id);
+                        if (duplicateCode)
+                        {
+                            ModelState.AddModelError("TechnicianEmployeeCode", "Mã nhân viên đã được tạo, vui lòng chọn mã khác.");
+                        }
+                    }
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    await LoadFormLookupsAsync(targetRole);
+                    ViewBag.TechnicianProfile = await _context.TechnicianProfiles.FirstOrDefaultAsync(tp => tp.UserId == existingUser.Id)
+                        ?? new TechnicianProfile { EmployeeCode = technicianEmployeeCode, PrimaryStoreId = technicianStoreId };
+                    return View("~/Areas/Admin/Views/Components/AccountForm.cshtml", user);
                 }
 
                 // Update user properties
@@ -187,7 +314,6 @@ public class AccountController : Controller
                     // Update role if provided
                     if (!string.IsNullOrWhiteSpace(role))
                     {
-                        var currentRoles = await _userManager.GetRolesAsync(existingUser);
                         if (currentRoles.Any())
                         {
                             await _userManager.RemoveFromRolesAsync(existingUser, currentRoles);
@@ -199,6 +325,8 @@ public class AccountController : Controller
                             await _userManager.AddToRoleAsync(existingUser, role);
                         }
                     }
+
+                    await ApplyRoleMetadataAsync(existingUser, role ?? targetRole, storeId, technicianEmployeeCode, technicianStoreId);
 
                     TempData["SuccessMessage"] = "Tài khoản đã được cập nhật thành công!";
                     return RedirectToAction(nameof(AccountList));
@@ -217,8 +345,10 @@ public class AccountController : Controller
             }
         }
 
-        ViewBag.CurrentRole = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
-        ViewBag.Roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
+        var fallbackRole = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
+        await LoadFormLookupsAsync(fallbackRole);
+        ViewBag.TechnicianProfile = await _context.TechnicianProfiles.FirstOrDefaultAsync(tp => tp.UserId == user.Id)
+            ?? new TechnicianProfile { EmployeeCode = technicianEmployeeCode, PrimaryStoreId = technicianStoreId };
         return View("~/Areas/Admin/Views/Components/AccountForm.cshtml", user);
     }
 
@@ -250,6 +380,64 @@ public class AccountController : Controller
         }
 
         return RedirectToAction(nameof(AccountList));
+    }
+
+    private async Task LoadFormLookupsAsync(string? currentRole = null)
+    {
+        ViewBag.Roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
+        ViewBag.Stores = await _context.Stores
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+        ViewBag.CurrentRole = currentRole;
+    }
+
+    private async Task ApplyRoleMetadataAsync(ApplicationUser user, string? role, int? storeId, string? technicianEmployeeCode, int? technicianStoreId)
+    {
+        if (string.Equals(role, "StoreStaff", StringComparison.OrdinalIgnoreCase))
+        {
+            if (storeId.HasValue)
+            {
+                user.StoreId = storeId.Value;
+                await _userManager.UpdateAsync(user);
+            }
+        }
+        else if (user.StoreId.HasValue)
+        {
+            user.StoreId = null;
+            await _userManager.UpdateAsync(user);
+        }
+
+        if (string.Equals(role, "Technician", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.IsNullOrWhiteSpace(technicianEmployeeCode))
+            {
+                technicianEmployeeCode = $"TECH-{user.Id[..4]}";
+            }
+
+            var profile = await _context.TechnicianProfiles.FirstOrDefaultAsync(tp => tp.UserId == user.Id);
+            if (profile == null)
+            {
+                profile = new TechnicianProfile
+                {
+                    UserId = user.Id,
+                    EmployeeCode = technicianEmployeeCode,
+                    PrimaryStoreId = technicianStoreId,
+                    Status = TechnicianStatus.Available,
+                    CreatedDate = DateTime.Now,
+                    UpdatedDate = DateTime.Now
+                };
+                _context.TechnicianProfiles.Add(profile);
+            }
+            else
+            {
+                profile.EmployeeCode = technicianEmployeeCode;
+                profile.PrimaryStoreId = technicianStoreId;
+                profile.UpdatedDate = DateTime.Now;
+            }
+
+            await _context.SaveChangesAsync();
+        }
     }
 }
 

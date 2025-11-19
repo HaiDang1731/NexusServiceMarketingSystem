@@ -23,4 +23,5 @@ public class Store
     public ICollection<Order> Orders { get; set; } = new List<Order>();
     public ICollection<Equipment> Equipment { get; set; } = new List<Equipment>();
     public ICollection<TechnicianProfile> Technicians { get; set; } = new List<TechnicianProfile>();
+    public ICollection<ApplicationUser> StaffMembers { get; set; } = new List<ApplicationUser>();
 }

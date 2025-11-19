@@ -41,6 +41,10 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.Property(e => e.FullName).HasMaxLength(200);
             entity.Property(e => e.Image).HasMaxLength(500);
+            entity.HasOne(e => e.Store)
+                .WithMany(s => s.StaffMembers)
+                .HasForeignKey(e => e.StoreId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         // Configure Store entity

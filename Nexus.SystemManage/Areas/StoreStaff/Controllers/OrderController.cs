@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -15,11 +16,13 @@ public class OrderController : Controller
 {
     private readonly NexusDbContext _context;
     private readonly ILogger<OrderController> _logger;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public OrderController(NexusDbContext context, ILogger<OrderController> logger)
+    public OrderController(NexusDbContext context, ILogger<OrderController> logger, UserManager<ApplicationUser> userManager)
     {
         _context = context;
         _logger = logger;
+        _userManager = userManager;
     }
 
     public IActionResult Index()
@@ -35,6 +38,12 @@ public class OrderController : Controller
         DateTime? toDate = null)
     {
         var parsedStatus = ParseStatus(status) ?? OrderStatus.Pending;
+        var staffStoreId = await GetCurrentStoreIdAsync();
+
+        if (staffStoreId.HasValue)
+        {
+            storeId = staffStoreId;
+        }
 
         var query = _context.Orders
             .Include(o => o.Customer)
@@ -75,10 +84,17 @@ public class OrderController : Controller
             .OrderByDescending(o => o.CreatedDate)
             .ToListAsync();
 
-        var counts = await _context.Orders
+        var countsQuery = _context.Orders
             .Where(o => o.Status == OrderStatus.Pending
                         || o.Status == OrderStatus.Confirmed
-                        || o.Status == OrderStatus.Cancelled)
+                        || o.Status == OrderStatus.Cancelled);
+
+        if (staffStoreId.HasValue)
+        {
+            countsQuery = countsQuery.Where(o => o.StoreId == staffStoreId.Value);
+        }
+
+        var counts = await countsQuery
             .GroupBy(o => o.Status)
             .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToListAsync();
@@ -90,8 +106,13 @@ public class OrderController : Controller
         ViewBag.SelectedStore = storeId;
         ViewBag.FromDate = fromDate;
         ViewBag.ToDate = toDate;
-        ViewBag.StoreOptions = await _context.Stores
-            .Where(s => s.IsActive)
+        ViewBag.UserStoreId = staffStoreId;
+        var storeQuery = _context.Stores.Where(s => s.IsActive);
+        if (staffStoreId.HasValue)
+        {
+            storeQuery = storeQuery.Where(s => s.Id == staffStoreId.Value);
+        }
+        ViewBag.StoreOptions = await storeQuery
             .OrderBy(s => s.Name)
             .Select(s => new SelectListItem
             {
@@ -121,7 +142,7 @@ public class OrderController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateDetails(int id, string installationAddress, DateTime? installationDate, string? notes)
     {
-        var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+        var order = await GetOrderForEditingAsync(id);
         if (order == null)
         {
             return NotFound();
@@ -143,7 +164,7 @@ public class OrderController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Accept(int id)
     {
-        var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+        var order = await GetOrderForEditingAsync(id);
         if (order == null)
         {
             return NotFound();
@@ -175,7 +196,7 @@ public class OrderController : Controller
             return RedirectToAction(nameof(Review), new { id });
         }
 
-        var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+        var order = await GetOrderForEditingAsync(id);
         if (order == null)
         {
             return NotFound();
@@ -207,7 +228,7 @@ public class OrderController : Controller
             return RedirectToAction(nameof(Review), new { id });
         }
 
-        var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+        var order = await GetOrderForEditingAsync(id);
         if (order == null)
         {
             return NotFound();
@@ -253,10 +274,18 @@ public class OrderController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AssignTechnician(int id, int technicianProfileId, DateTime? scheduledStart, TechnicianTaskPriority priority, string? notes)
     {
-        var order = await _context.Orders
+        var staffStoreId = await GetCurrentStoreIdAsync();
+        var orderQuery = _context.Orders
             .Include(o => o.Customer)
             .Include(o => o.TechnicianTasks)
-            .FirstOrDefaultAsync(o => o.Id == id);
+            .AsQueryable();
+
+        if (staffStoreId.HasValue)
+        {
+            orderQuery = orderQuery.Where(o => o.StoreId == staffStoreId.Value);
+        }
+
+        var order = await orderQuery.FirstOrDefaultAsync(o => o.Id == id);
 
         if (order == null)
         {
@@ -270,6 +299,12 @@ public class OrderController : Controller
         if (technician == null)
         {
             TempData["Error"] = "Không tìm thấy kỹ thuật viên.";
+            return RedirectToAction(nameof(Review), new { id });
+        }
+
+        if (technician.PrimaryStoreId.HasValue && technician.PrimaryStoreId != order.StoreId)
+        {
+            TempData["Error"] = "Kỹ thuật viên được chọn không thuộc cửa hàng xử lý đơn.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
@@ -335,10 +370,15 @@ public class OrderController : Controller
 
     public async Task<IActionResult> Create()
     {
-        await LoadDropdownsAsync();
+        var staffStoreId = await GetCurrentStoreIdAsync();
+        await LoadDropdownsAsync(staffStoreId);
+        ViewBag.LockStoreSelection = staffStoreId.HasValue;
+        ViewBag.ForcedStoreId = staffStoreId;
+
         var model = new PlanRegistrationInput
         {
-            PreferredDate = DateTime.Today.AddDays(1)
+            PreferredDate = DateTime.Today.AddDays(1),
+            StoreId = staffStoreId ?? 0
         };
 
         return View("~/Areas/StoreStaff/Views/Components/OrderCreate.cshtml", model);
@@ -348,6 +388,12 @@ public class OrderController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(PlanRegistrationInput input)
     {
+        var staffStoreId = await GetCurrentStoreIdAsync();
+        if (staffStoreId.HasValue)
+        {
+            input.StoreId = staffStoreId.Value;
+        }
+
         var plan = await _context.Plans.FirstOrDefaultAsync(p => p.Id == input.PlanId && p.IsActive);
         if (plan == null)
         {
@@ -360,9 +406,16 @@ public class OrderController : Controller
             ModelState.AddModelError(nameof(input.StoreId), "Cửa hàng không hợp lệ.");
         }
 
+        if (staffStoreId.HasValue && input.StoreId != staffStoreId.Value)
+        {
+            ModelState.AddModelError(nameof(input.StoreId), "Bạn không được phép tạo đơn cho cửa hàng khác.");
+        }
+
         if (!ModelState.IsValid)
         {
-            await LoadDropdownsAsync();
+            await LoadDropdownsAsync(staffStoreId);
+            ViewBag.LockStoreSelection = staffStoreId.HasValue;
+            ViewBag.ForcedStoreId = staffStoreId;
             return View("~/Areas/StoreStaff/Views/Components/OrderCreate.cshtml", input);
         }
 
@@ -418,7 +471,9 @@ public class OrderController : Controller
             await transaction.RollbackAsync();
             _logger.LogError(ex, "Lỗi khi tạo đơn hàng trực tiếp.");
             ModelState.AddModelError(string.Empty, "Có lỗi xảy ra, vui lòng thử lại.");
-            await LoadDropdownsAsync();
+            await LoadDropdownsAsync(staffStoreId);
+            ViewBag.LockStoreSelection = staffStoreId.HasValue;
+            ViewBag.ForcedStoreId = staffStoreId;
             return View("~/Areas/StoreStaff/Views/Components/OrderCreate.cshtml", input);
         }
     }
@@ -427,9 +482,17 @@ public class OrderController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdatePlan(int id, int newPlanId)
     {
-        var order = await _context.Orders
+        var staffStoreId = await GetCurrentStoreIdAsync();
+        var orderQuery = _context.Orders
             .Include(o => o.Plans)
-            .FirstOrDefaultAsync(o => o.Id == id);
+            .Where(o => o.Id == id);
+
+        if (staffStoreId.HasValue)
+        {
+            orderQuery = orderQuery.Where(o => o.StoreId == staffStoreId.Value);
+        }
+
+        var order = await orderQuery.FirstOrDefaultAsync();
 
         if (order == null)
         {
@@ -471,7 +534,8 @@ public class OrderController : Controller
 
     private async Task<Order?> GetOrderDetailsAsync(int id)
     {
-        return await _context.Orders
+        var staffStoreId = await GetCurrentStoreIdAsync();
+        var query = _context.Orders
             .Include(o => o.Customer)
             .Include(o => o.Plans)
                 .ThenInclude(p => p.Service)
@@ -479,7 +543,25 @@ public class OrderController : Controller
             .Include(o => o.Technician)
             .Include(o => o.TechnicianTasks)
             .Include(o => o.Activities)
-            .FirstOrDefaultAsync(o => o.Id == id);
+            .AsQueryable();
+
+        if (staffStoreId.HasValue)
+        {
+            query = query.Where(o => o.StoreId == staffStoreId.Value);
+        }
+
+        return await query.FirstOrDefaultAsync(o => o.Id == id);
+    }
+
+    private async Task<Order?> GetOrderForEditingAsync(int id)
+    {
+        var staffStoreId = await GetCurrentStoreIdAsync();
+        var query = _context.Orders.AsQueryable();
+        if (staffStoreId.HasValue)
+        {
+            query = query.Where(o => o.StoreId == staffStoreId.Value);
+        }
+        return await query.FirstOrDefaultAsync(o => o.Id == id);
     }
 
     private async Task<IEnumerable<OrderActivity>> LoadActivitiesAsync(int orderId)
@@ -507,12 +589,19 @@ public class OrderController : Controller
         };
     }
 
-    private async Task LoadDropdownsAsync()
+    private async Task LoadDropdownsAsync(int? storeFilter = null)
     {
         ViewBag.PlanOptions = await BuildPlanSelectListAsync();
 
-        var storeList = await _context.Stores
-            .Where(s => s.IsActive)
+        var storeQuery = _context.Stores
+            .Where(s => s.IsActive);
+
+        if (storeFilter.HasValue)
+        {
+            storeQuery = storeQuery.Where(s => s.Id == storeFilter.Value);
+        }
+
+        var storeList = await storeQuery
             .OrderBy(s => s.Name)
             .ToListAsync();
 
@@ -542,6 +631,20 @@ public class OrderController : Controller
             .ToList();
     }
 
+    private async Task<int?> GetCurrentStoreIdAsync()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            return null;
+        }
+
+        return await _userManager.Users
+            .Where(u => u.Id == userId)
+            .Select(u => (int?)u.StoreId)
+            .FirstOrDefaultAsync();
+    }
+
     private async Task LoadAssignmentDataAsync(Order order)
     {
         ViewBag.AssignedEquipment = await _context.Equipment
@@ -561,7 +664,9 @@ public class OrderController : Controller
         var technicians = await _context.TechnicianProfiles
             .Include(t => t.User)
             .Include(t => t.PrimaryStore)
-            .Where(t => t.Status == TechnicianStatus.Available || t.Status == TechnicianStatus.Busy)
+            .Where(t =>
+                (t.Status == TechnicianStatus.Available || t.Status == TechnicianStatus.Busy) &&
+                (t.PrimaryStoreId == order.StoreId || t.PrimaryStoreId == null))
             .OrderByDescending(t => t.PrimaryStoreId == order.StoreId)
             .ThenBy(t => t.EmployeeCode)
             .Select(t => new
