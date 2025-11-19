@@ -75,10 +75,10 @@
                 }
               </td>
               <td>
-                <strong>@plan.Price.ToString("C")</strong>
+                <strong>@CurrencyFormatter.Format(plan.Price)</strong>
               </td>
               <td>
-                <strong>@plan.SecurityDeposit.ToString("C")</strong>
+                <strong>@CurrencyFormatter.Format(plan.SecurityDeposit)</strong>
               </td>
               <td>
                 @plan.DurationMonths tháng

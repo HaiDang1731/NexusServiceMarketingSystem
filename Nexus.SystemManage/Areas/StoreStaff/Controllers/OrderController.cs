@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Nexus.Core.Models;
 using Nexus.Data;
+using System.Globalization;
+using System.Security.Claims;
 
 namespace Nexus.SystemManage.Areas.StoreStaff.Controllers;
 
@@ -25,7 +27,12 @@ public class OrderController : Controller
         return RedirectToAction(nameof(OrderList));
     }
 
-    public async Task<IActionResult> OrderList(string status = "pending")
+    public async Task<IActionResult> OrderList(
+        string status = "pending",
+        string? keyword = null,
+        int? storeId = null,
+        DateTime? fromDate = null,
+        DateTime? toDate = null)
     {
         var parsedStatus = ParseStatus(status) ?? OrderStatus.Pending;
 
@@ -36,17 +43,32 @@ public class OrderController : Controller
             .Include(o => o.Store)
             .AsQueryable();
 
-        if (parsedStatus == OrderStatus.Cancelled)
+        query = query.Where(o => o.Status == parsedStatus);
+
+        if (!string.IsNullOrWhiteSpace(keyword))
         {
-            query = query.Where(o => o.Status == OrderStatus.Cancelled);
+            keyword = keyword.Trim();
+            query = query.Where(o =>
+                o.OrderNumber.Contains(keyword) ||
+                o.Customer.FullName.Contains(keyword) ||
+                o.Customer.PhoneNumber.Contains(keyword));
         }
-        else if (parsedStatus == OrderStatus.Confirmed)
+
+        if (storeId.HasValue)
         {
-            query = query.Where(o => o.Status == OrderStatus.Confirmed);
+            query = query.Where(o => o.StoreId == storeId.Value);
         }
-        else
+
+        if (fromDate.HasValue)
         {
-            query = query.Where(o => o.Status == OrderStatus.Pending);
+            var start = fromDate.Value.Date;
+            query = query.Where(o => o.OrderDate >= start);
+        }
+
+        if (toDate.HasValue)
+        {
+            var end = toDate.Value.Date.AddDays(1).AddTicks(-1);
+            query = query.Where(o => o.OrderDate <= end);
         }
 
         var orders = await query
@@ -63,6 +85,19 @@ public class OrderController : Controller
 
         ViewBag.StatusCounts = counts.ToDictionary(k => k.Status, v => v.Count);
         ViewBag.SelectedStatus = parsedStatus;
+        ViewBag.StatusKey = status;
+        ViewBag.Keyword = keyword ?? string.Empty;
+        ViewBag.SelectedStore = storeId;
+        ViewBag.FromDate = fromDate;
+        ViewBag.ToDate = toDate;
+        ViewBag.StoreOptions = await _context.Stores
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Name)
+            .Select(s => new SelectListItem
+            {
+                Value = s.Id.ToString(),
+                Text = $"{s.Name} ({s.CityCode})"
+            }).ToListAsync();
 
         return View("~/Areas/StoreStaff/Views/Components/Orders.cshtml", orders);
     }
@@ -77,6 +112,8 @@ public class OrderController : Controller
 
         ViewBag.CanModify = order.Status == OrderStatus.Pending;
         await LoadAssignmentDataAsync(order);
+        ViewBag.PlanOptions = await BuildPlanSelectListAsync(order.PlansId);
+        ViewBag.Activities = await LoadActivitiesAsync(order.Id);
         return View("~/Areas/StoreStaff/Views/Components/OrderReview.cshtml", order);
     }
 
@@ -94,6 +131,8 @@ public class OrderController : Controller
         order.InstallationDate = installationDate;
         order.Notes = notes?.Trim() ?? string.Empty;
         order.UpdatedDate = DateTime.Now;
+
+        AddOrderActivity(order, "Cập nhật", "Đã cập nhật thông tin lắp đặt/ghi chú.");
 
         await _context.SaveChangesAsync();
         TempData["Success"] = "Đã cập nhật thông tin đơn hàng.";
@@ -119,6 +158,7 @@ public class OrderController : Controller
         order.Status = OrderStatus.Confirmed;
         order.CancellationReason = null;
         order.UpdatedDate = DateTime.Now;
+        AddOrderActivity(order, "Tiếp nhận", "Đơn hàng đã được tiếp nhận để xử lý.");
 
         await _context.SaveChangesAsync();
         TempData["Success"] = "Đã tiếp nhận đơn hàng. Vui lòng gán kỹ thuật viên.";
@@ -150,6 +190,7 @@ public class OrderController : Controller
         order.Status = OrderStatus.Cancelled;
         order.CancellationReason = reason.Trim();
         order.UpdatedDate = DateTime.Now;
+        AddOrderActivity(order, "Từ chối", $"Đơn hàng bị từ chối: {reason.Trim()}");
 
         await _context.SaveChangesAsync();
         TempData["Success"] = "Đã từ chối đơn hàng và ghi nhận lý do.";
@@ -182,6 +223,8 @@ public class OrderController : Controller
             return RedirectToAction(nameof(Review), new { id });
         }
 
+        var assignedNames = new List<string>();
+
         foreach (var equipment in equipments)
         {
             if (equipment.Status != EquipmentStatus.InStock && equipment.Status != EquipmentStatus.Assigned)
@@ -192,6 +235,13 @@ public class OrderController : Controller
             equipment.OrderId = id;
             equipment.Status = EquipmentStatus.Assigned;
             equipment.UpdatedDate = DateTime.Now;
+            assignedNames.Add(equipment.Name);
+        }
+
+        if (assignedNames.Any())
+        {
+            var names = string.Join(", ", assignedNames);
+            AddOrderActivity(order, "Gán thiết bị", $"Đã gán thiết bị: {names}");
         }
 
         await _context.SaveChangesAsync();
@@ -276,6 +326,8 @@ public class OrderController : Controller
         technician.Status = TechnicianStatus.Busy;
         technician.LastAssignedDate = DateTime.Now;
 
+        AddOrderActivity(order, "Gán kỹ thuật", $"Đã gán kỹ thuật viên {technician.EmployeeCode} cho đơn.");
+
         await _context.SaveChangesAsync();
         TempData["Success"] = "Đã gán kỹ thuật viên cho đơn hàng.";
         return RedirectToAction(nameof(Review), new { id });
@@ -354,6 +406,8 @@ public class OrderController : Controller
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
+            AddOrderActivity(order, "Tạo đơn", $"Đơn được tạo tại cửa hàng {store!.Name}.");
+            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
             TempData["Success"] = $"Đã tạo đơn hàng {orderNumber}.";
@@ -369,6 +423,52 @@ public class OrderController : Controller
         }
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdatePlan(int id, int newPlanId)
+    {
+        var order = await _context.Orders
+            .Include(o => o.Plans)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null)
+        {
+            return NotFound();
+        }
+
+        if (order.Status == OrderStatus.Cancelled)
+        {
+            TempData["Error"] = "Đơn đã bị hủy, không thể điều chỉnh gói.";
+            return RedirectToAction(nameof(Review), new { id });
+        }
+
+        var plan = await _context.Plans
+            .FirstOrDefaultAsync(p => p.Id == newPlanId && p.IsActive);
+
+        if (plan == null)
+        {
+            TempData["Error"] = "Gói dịch vụ không hợp lệ.";
+            return RedirectToAction(nameof(Review), new { id });
+        }
+
+        if (plan.Id == order.PlansId)
+        {
+            TempData["Info"] = "Đơn hàng đã sử dụng gói này.";
+            return RedirectToAction(nameof(Review), new { id });
+        }
+
+        order.PlansId = plan.Id;
+        order.TotalAmount = plan.Price + plan.SecurityDeposit;
+        order.SecurityDeposit = plan.SecurityDeposit;
+        order.UpdatedDate = DateTime.Now;
+
+        AddOrderActivity(order, "Đổi gói", $"Đổi sang gói {plan.Name}.");
+
+        await _context.SaveChangesAsync();
+        TempData["Success"] = "Đã cập nhật gói dịch vụ cho đơn hàng.";
+        return RedirectToAction(nameof(Review), new { id });
+    }
+
     private async Task<Order?> GetOrderDetailsAsync(int id)
     {
         return await _context.Orders
@@ -378,7 +478,17 @@ public class OrderController : Controller
             .Include(o => o.Store)
             .Include(o => o.Technician)
             .Include(o => o.TechnicianTasks)
+            .Include(o => o.Activities)
             .FirstOrDefaultAsync(o => o.Id == id);
+    }
+
+    private async Task<IEnumerable<OrderActivity>> LoadActivitiesAsync(int orderId)
+    {
+        return await _context.OrderActivities
+            .Where(a => a.OrderId == orderId)
+            .OrderByDescending(a => a.CreatedDate)
+            .Take(20)
+            .ToListAsync();
     }
 
     private static OrderStatus? ParseStatus(string status)
@@ -399,25 +509,37 @@ public class OrderController : Controller
 
     private async Task LoadDropdownsAsync()
     {
-        ViewBag.PlanOptions = await _context.Plans
-            .Where(p => p.IsActive)
-            .OrderBy(p => p.Name)
-            .Select(p => new SelectListItem
-            {
-                Value = p.Id.ToString(),
-                Text = $"{p.Name} - {p.Price.ToString("N0")}đ"
-            })
-            .ToListAsync();
+        ViewBag.PlanOptions = await BuildPlanSelectListAsync();
 
-        ViewBag.StoreOptions = await _context.Stores
+        var storeList = await _context.Stores
             .Where(s => s.IsActive)
             .OrderBy(s => s.Name)
+            .ToListAsync();
+
+        ViewBag.StoreOptions = storeList
             .Select(s => new SelectListItem
             {
                 Value = s.Id.ToString(),
                 Text = $"{s.Name} ({s.CityCode})"
             })
+            .ToList();
+    }
+
+    private async Task<List<SelectListItem>> BuildPlanSelectListAsync(int? selectedPlanId = null)
+    {
+        var plans = await _context.Plans
+            .Where(p => p.IsActive)
+            .OrderBy(p => p.Name)
             .ToListAsync();
+
+        return plans
+            .Select(p => new SelectListItem
+            {
+                Value = p.Id.ToString(),
+                Text = $"{p.Name} - {p.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))}",
+                Selected = selectedPlanId.HasValue && p.Id == selectedPlanId.Value
+            })
+            .ToList();
     }
 
     private async Task LoadAssignmentDataAsync(Order order)
@@ -436,16 +558,30 @@ public class OrderController : Controller
             })
             .ToListAsync();
 
-        ViewBag.TechnicianOptions = await _context.TechnicianProfiles
+        var technicians = await _context.TechnicianProfiles
             .Include(t => t.User)
-            .Where(t => t.Status == TechnicianStatus.Available && (t.PrimaryStoreId == order.StoreId || t.PrimaryStoreId == null))
-            .OrderBy(t => t.EmployeeCode)
+            .Include(t => t.PrimaryStore)
+            .Where(t => t.Status == TechnicianStatus.Available || t.Status == TechnicianStatus.Busy)
+            .OrderByDescending(t => t.PrimaryStoreId == order.StoreId)
+            .ThenBy(t => t.EmployeeCode)
+            .Select(t => new
+            {
+                t.Id,
+                t.EmployeeCode,
+                FullName = t.User.FullName ?? t.User.Email ?? "Technician",
+                StoreName = t.PrimaryStore != null ? t.PrimaryStore.Name : "Chưa gán cửa hàng",
+                IsSameStore = t.PrimaryStoreId == order.StoreId,
+                t.Status
+            })
+            .ToListAsync();
+
+        ViewBag.TechnicianOptions = technicians
             .Select(t => new SelectListItem
             {
                 Value = t.Id.ToString(),
-                Text = $"{t.EmployeeCode} - {t.User.FullName}"
+                Text = $"{t.EmployeeCode} - {t.FullName} [{t.StoreName}] {(t.Status == TechnicianStatus.Busy ? "(Đang bận)" : string.Empty)}"
             })
-            .ToListAsync();
+            .ToList();
 
         ViewBag.PriorityOptions = Enum.GetValues(typeof(TechnicianTaskPriority))
             .Cast<TechnicianTaskPriority>()
@@ -455,5 +591,24 @@ public class OrderController : Controller
                 Text = p.ToString()
             })
             .ToList();
+    }
+
+    private void AddOrderActivity(Order order, string action, string description)
+    {
+        _context.OrderActivities.Add(new OrderActivity
+        {
+            OrderId = order.Id,
+            Action = action,
+            Description = description,
+            CreatedBy = GetCurrentStaffName(),
+            CreatedDate = DateTime.Now
+        });
+    }
+
+    private string GetCurrentStaffName()
+    {
+        return User?.FindFirstValue(ClaimTypes.Name) ??
+               User?.Identity?.Name ??
+               "StoreStaff";
     }
 }

@@ -15,6 +15,7 @@ namespace Nexus.SystemManage.Areas.Technician.Controllers;
 [Authorize(Roles = "Technician")]
 public class TaskController : Controller
 {
+    private const decimal ServiceTaxRate = 0.1224m;
     private readonly NexusDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
 
@@ -241,10 +242,7 @@ public class TaskController : Controller
         }
         task.UpdatedDate = DateTime.Now;
 
-        if (task.Order != null)
-        {
-            ApplyOrderStatusTransition(task.Order, status);
-        }
+        await ApplyOrderStatusTransitionAsync(task, status);
 
         await _context.SaveChangesAsync();
 
@@ -296,7 +294,9 @@ public class TaskController : Controller
                 .Include(t => t.Order)
                     .ThenInclude(o => o.Customer)
                 .Include(t => t.Order)
-                    .ThenInclude(o => o.Plans);
+                    .ThenInclude(o => o.Plans)
+                .Include(t => t.Order)
+                    .ThenInclude(o => o.Store);
         }
 
         return await query.FirstOrDefaultAsync(t => t.Id == id && t.TechnicianProfileId == profile.Id);
@@ -332,31 +332,38 @@ public class TaskController : Controller
             "Id", "Name", (int)task.Status);
     }
 
-    private static void ApplyOrderStatusTransition(Order order, TechnicianTaskStatus taskStatus)
+    private async Task ApplyOrderStatusTransitionAsync(TechnicianTask task, TechnicianTaskStatus taskStatus)
     {
+        var order = task.Order;
+        if (order == null)
+        {
+            return;
+        }
+
         switch (taskStatus)
         {
             case TechnicianTaskStatus.Pending:
             case TechnicianTaskStatus.Scheduled:
-                if (order.Status == OrderStatus.Installation || order.Status == OrderStatus.Activated)
+                if (order.Status != OrderStatus.Installation && order.Status != OrderStatus.Activated)
                 {
-                    break;
+                    order.Status = OrderStatus.Confirmed;
+                    order.UpdatedDate = DateTime.Now;
                 }
-                order.Status = OrderStatus.Confirmed;
-                order.UpdatedDate = DateTime.Now;
                 break;
             case TechnicianTaskStatus.InProgress:
                 order.Status = OrderStatus.Installation;
-                order.UpdatedDate = DateTime.Now;
                 if (!order.InstallationDate.HasValue)
                 {
                     order.InstallationDate = DateTime.Now;
                 }
+                order.UpdatedDate = DateTime.Now;
                 break;
             case TechnicianTaskStatus.Completed:
                 order.Status = OrderStatus.Activated;
                 order.ActivationDate = DateTime.Now;
                 order.UpdatedDate = DateTime.Now;
+                await EnsureConnectionAsync(order);
+                await EnsureInvoiceAsync(order);
                 break;
             case TechnicianTaskStatus.Cancelled:
             case TechnicianTaskStatus.Failed:
@@ -364,6 +371,113 @@ public class TaskController : Controller
                 order.UpdatedDate = DateTime.Now;
                 break;
         }
+    }
+
+    private async Task EnsureConnectionAsync(Order order)
+    {
+        if (await _context.Connections.AnyAsync(c => c.OrderId == order.Id))
+        {
+            return;
+        }
+
+        if (string.IsNullOrEmpty(order.TechnicianId))
+        {
+            return;
+        }
+
+        if (order.Store == null)
+        {
+            await _context.Entry(order).Reference(o => o.Store).LoadAsync();
+        }
+
+        if (order.Plans == null)
+        {
+            await _context.Entry(order).Reference(o => o.Plans).LoadAsync();
+        }
+
+        if (order.Customer == null)
+        {
+            await _context.Entry(order).Reference(o => o.Customer).LoadAsync();
+        }
+
+        if (order.Plans == null || order.Customer == null)
+        {
+            return;
+        }
+
+        var cityCode = order.Store?.CityCode ?? "XXX";
+        var sequence = await _context.Connections.LongCountAsync() + 1;
+        var connectionId = ConnectionIdGenerator.Generate(order.Plans.Type, cityCode, sequence);
+
+        var connection = new Connections
+        {
+            ServiceName = order.Plans.Name,
+            ServiceType = order.Plans.Type,
+            ConnectionId = connectionId,
+            Username = order.Customer.PhoneNumber ?? order.Customer.Email ?? string.Empty,
+            PhoneNumber = order.Customer.PhoneNumber ?? string.Empty,
+            MonthlyFee = order.Plans.Price,
+            Status = ConnectionStatus.Active,
+            StartDate = DateTime.Now,
+            Notes = $"Tạo từ đơn {order.OrderNumber}",
+            UserId = order.TechnicianId,
+            OrderId = order.Id,
+            CreatedDate = DateTime.Now,
+            UpdatedDate = DateTime.Now
+        };
+
+        _context.Connections.Add(connection);
+    }
+
+    private async Task EnsureInvoiceAsync(Order order)
+    {
+        if (await _context.Invoices.AnyAsync(i => i.OrderId == order.Id))
+        {
+            return;
+        }
+
+        if (order.Plans == null)
+        {
+            await _context.Entry(order).Reference(o => o.Plans).LoadAsync();
+        }
+
+        if (order.Customer == null)
+        {
+            await _context.Entry(order).Reference(o => o.Customer).LoadAsync();
+        }
+
+        if (order.Plans == null)
+        {
+            return;
+        }
+
+        var equipmentTotal = await _context.Equipment
+            .Where(e => e.OrderId == order.Id)
+            .SumAsync(e => (decimal?)e.Price) ?? 0m;
+
+        var subTotal = order.Plans.Price + equipmentTotal;
+        var taxAmount = Math.Round(subTotal * ServiceTaxRate, 2, MidpointRounding.AwayFromZero);
+        var totalAmount = subTotal + taxAmount;
+
+        var invoiceNumber = InvoiceNumberGenerator.Generate(await _context.Invoices.LongCountAsync() + 1);
+
+        var invoice = new Invoice
+        {
+            InvoiceNumber = invoiceNumber,
+            CustomerId = order.CustomerId,
+            OrderId = order.Id,
+            SubTotal = subTotal,
+            TaxAmount = taxAmount,
+            TotalAmount = totalAmount,
+            PaidAmount = 0,
+            OutstandingAmount = totalAmount,
+            InvoiceDate = DateTime.Now,
+            DueDate = DateTime.Now.AddDays(7),
+            Status = InvoiceStatus.Pending,
+            Notes = $"Tạo tự động từ đơn {order.OrderNumber}"
+        };
+
+        _context.Invoices.Add(invoice);
     }
 }
 

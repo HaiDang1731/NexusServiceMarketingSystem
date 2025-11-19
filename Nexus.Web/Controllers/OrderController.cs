@@ -19,42 +19,99 @@ public class OrderController : Controller
     [HttpGet]
     public IActionResult TrackOrder()
     {
-        return View("~/Views/Components/TrackOrder.cshtml", new OrderLookupInput());
+        var model = new OrderLookupInput();
+
+        if (TempData.TryGetValue("PrefillOrderNumber", out var orderNumberObj))
+        {
+            model.OrderNumber = orderNumberObj?.ToString();
+        }
+
+        if (TempData.TryGetValue("PrefillPhone", out var phoneObj))
+        {
+            model.Phone = phoneObj?.ToString();
+        }
+
+        if (TempData.TryGetValue("PrefillEmail", out var emailObj))
+        {
+            model.Email = emailObj?.ToString();
+        }
+
+        ViewBag.Results = Array.Empty<Order>();
+        ViewBag.HasSearched = false;
+        return View("~/Views/Components/TrackOrder.cshtml", model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TrackOrder(OrderLookupInput input)
     {
-        if (!EnsureContactProvided(input))
+        if (!HasLookupCriteria(input))
         {
-            ModelState.AddModelError(string.Empty, "Vui lòng nhập email hoặc số điện thoại.");
-        }
-
-        if (!ModelState.IsValid)
-        {
+            ModelState.AddModelError(string.Empty, "Vui lòng nhập ít nhất một tiêu chí tra cứu.");
             return View("~/Views/Components/TrackOrder.cshtml", input);
         }
 
-        var order = await _context.Orders
+        var query = _context.Orders
             .Include(o => o.Customer)
             .Include(o => o.Plans)
             .Include(o => o.Store)
-            .FirstOrDefaultAsync(o => o.OrderNumber == input.OrderNumber);
+            .Include(o => o.Connections)
+            .AsQueryable();
 
-        if (order == null)
+        if (!string.IsNullOrWhiteSpace(input.OrderNumber))
         {
-            ModelState.AddModelError(string.Empty, "Không tìm thấy đơn hàng.");
-            return View("~/Views/Components/TrackOrder.cshtml", input);
+            var orderNumber = input.OrderNumber.Trim();
+            query = query.Where(o => o.OrderNumber == orderNumber);
         }
 
-        if (!MatchesContact(order, input))
+        if (!string.IsNullOrWhiteSpace(input.ConnectionId))
         {
-            ModelState.AddModelError(string.Empty, "Thông tin xác thực không khớp.");
-            return View("~/Views/Components/TrackOrder.cshtml", input);
+            var connectionId = input.ConnectionId.Trim();
+            query = query.Where(o => o.Connections.Any(c => c.ConnectionId == connectionId));
         }
 
-        ViewBag.Order = order;
+        if (!string.IsNullOrWhiteSpace(input.CustomerName))
+        {
+            var customerName = input.CustomerName.Trim();
+            query = query.Where(o => EF.Functions.Like(o.Customer.FullName, $"%{customerName}%"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.Phone))
+        {
+            var phone = input.Phone.Trim();
+            query = query.Where(o => o.Customer.PhoneNumber == phone);
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.Email))
+        {
+            var email = input.Email.Trim();
+            query = query.Where(o => o.Customer.Email != null && o.Customer.Email.Trim() == email);
+        }
+
+        if (input.ServiceType.HasValue)
+        {
+            var serviceType = input.ServiceType.Value;
+            query = query.Where(o => o.Plans.Type == serviceType);
+        }
+
+        if (input.RegistrationDate.HasValue)
+        {
+            var targetDate = input.RegistrationDate.Value.Date;
+            query = query.Where(o => o.OrderDate.Date == targetDate);
+        }
+
+        var results = await query
+            .OrderByDescending(o => o.OrderDate)
+            .Take(25)
+            .ToListAsync();
+
+        if (!results.Any())
+        {
+            ModelState.AddModelError(string.Empty, "Không tìm thấy đơn hàng hoặc kết nối phù hợp.");
+        }
+
+        ViewBag.Results = results;
+        ViewBag.HasSearched = true;
         return View("~/Views/Components/TrackOrder.cshtml", input);
     }
 
@@ -102,13 +159,18 @@ public class OrderController : Controller
         order.UpdatedDate = DateTime.Now;
 
         await _context.SaveChangesAsync();
+        TempData["PrefillOrderNumber"] = order.OrderNumber;
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            TempData["PrefillEmail"] = email;
+        }
+
+        if (!string.IsNullOrWhiteSpace(phone))
+        {
+            TempData["PrefillPhone"] = phone;
+        }
         TempData["Success"] = "Đã hủy đơn hàng theo yêu cầu. Chúng tôi sẽ liên hệ lại để xác nhận.";
         return RedirectToAction(nameof(TrackOrder));
-    }
-
-    private static bool EnsureContactProvided(OrderLookupInput input)
-    {
-        return !string.IsNullOrWhiteSpace(input.Email) || !string.IsNullOrWhiteSpace(input.Phone);
     }
 
     private static bool MatchesContact(Order order, OrderLookupInput input)
@@ -121,6 +183,17 @@ public class OrderController : Controller
                            && string.Equals(order.Customer.PhoneNumber.Trim(), input.Phone.Trim(), StringComparison.OrdinalIgnoreCase);
 
         return emailMatches || phoneMatches;
+    }
+
+    private static bool HasLookupCriteria(OrderLookupInput input)
+    {
+        return !string.IsNullOrWhiteSpace(input.OrderNumber)
+               || !string.IsNullOrWhiteSpace(input.ConnectionId)
+               || !string.IsNullOrWhiteSpace(input.CustomerName)
+               || !string.IsNullOrWhiteSpace(input.Email)
+               || !string.IsNullOrWhiteSpace(input.Phone)
+               || input.ServiceType.HasValue
+               || input.RegistrationDate.HasValue;
     }
 }
 

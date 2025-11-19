@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Nexus.Data;
 using Nexus.Web.Models;
 
 namespace Nexus.Web.Controllers;
@@ -7,15 +9,24 @@ namespace Nexus.Web.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly NexusDbContext _context;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(ILogger<HomeController> logger, NexusDbContext context)
     {
         _logger = logger;
+        _context = context;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View("~/Views/Components/Index.cshtml");
+        var featuredPlans = await _context.Plans
+            .Include(p => p.Service)
+            .Where(p => p.IsActive)
+            .OrderBy(p => p.Price)
+            .Take(3)
+            .ToListAsync();
+
+        return View("~/Views/Components/Index.cshtml", featuredPlans);
     }
 
     public IActionResult Contact()

@@ -22,9 +22,9 @@ ViewData["Title"] = "Đăng ký thành công";
             <ul class="list-unstyled mb-0">
               <li><strong>Mã đơn hàng:</strong> @Model.OrderNumber</li>
               <li><strong>Gói dịch vụ:</strong> @Model.PlanName</li>
-              <li><strong>Phí hàng tháng:</strong> @Model.MonthlyFee.ToString("N0")đ</li>
-              <li><strong>Đặt cọc:</strong> @Model.SecurityDeposit.ToString("N0")đ</li>
-              <li><strong>Tổng thanh toán lần đầu:</strong> @Model.TotalAmount.ToString("N0")đ</li>
+              <li><strong>Phí hàng tháng:</strong> @Model.MonthlyFee.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</li>
+              <li><strong>Đặt cọc:</strong> @Model.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</li>
+              <li><strong>Tổng thanh toán lần đầu:</strong> @Model.TotalAmount.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</li>
               <li><strong>Ngày mong muốn lắp đặt:</strong> @Model.PreferredDate:dd/MM/yyyy</li>
             </ul>
           </div>

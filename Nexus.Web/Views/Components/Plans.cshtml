@@ -25,7 +25,14 @@
                   {
                   foreach (var cat in ViewBag.Categories)
                   {
-                  <option value="@cat" selected="@(ViewBag.SelectedCategory == cat)">@cat</option>
+                  if (ViewBag.SelectedCategory == cat)
+                  {
+                  @:<option value="@cat" selected>@cat</option>
+                  }
+                  else
+                  {
+                  @:<option value="@cat">@cat</option>
+                  }
                   }
                   }
                 </select>
@@ -34,9 +41,33 @@
                 <label class="form-label">Loại dịch vụ:</label>
                 <select name="type" class="form-select" onchange="this.form.submit()">
                   <option value="">Tất cả</option>
-                  <option value="1" selected="@(ViewBag.SelectedType != null && (int)ViewBag.SelectedType == 1)">Dial-Up</option>
-                  <option value="2" selected="@(ViewBag.SelectedType != null && (int)ViewBag.SelectedType == 2)">Broadband</option>
-                  <option value="3" selected="@(ViewBag.SelectedType != null && (int)ViewBag.SelectedType == 3)">Landline</option>
+                  @{
+                  var selectedType = ViewBag.SelectedType != null ? (int)ViewBag.SelectedType : (int?)null;
+                  }
+                  @if (selectedType == 1)
+                  {
+                  @:<option value="1" selected>Dial-Up</option>
+                  }
+                  else
+                  {
+                  @:<option value="1">Dial-Up</option>
+                  }
+                  @if (selectedType == 2)
+                  {
+                  @:<option value="2" selected>Broadband</option>
+                  }
+                  else
+                  {
+                  @:<option value="2">Broadband</option>
+                  }
+                  @if (selectedType == 3)
+                  {
+                  @:<option value="3" selected>Landline</option>
+                  }
+                  else
+                  {
+                  @:<option value="3">Landline</option>
+                  }
                 </select>
               </div>
               <div class="col-md-4 d-flex align-items-end">
@@ -85,7 +116,7 @@
           }
 
           <div class="plan-price">
-            @plan.Price.ToString("N0")đ
+            @plan.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))
             <small>/tháng</small>
           </div>
 
@@ -104,7 +135,7 @@
             {
             <li><i class="fas fa-check"></i> Không giới hạn thời gian</li>
             }
-            <li><i class="fas fa-check"></i> Đặt cọc: @plan.SecurityDeposit.ToString("N0")đ</li>
+            <li><i class="fas fa-check"></i> Đặt cọc: @plan.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</li>
           </ul>
 
           <div class="mt-auto">

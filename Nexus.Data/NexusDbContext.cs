@@ -27,6 +27,7 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
     // New Business Entities
     public DbSet<Customer> Customers { get; set; }
     public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderActivity> OrderActivities { get; set; }
     public DbSet<Invoice> Invoices { get; set; }
     public DbSet<Payment> Payments { get; set; }
     public DbSet<Feedback> Feedbacks { get; set; }
@@ -126,6 +127,19 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
+        modelBuilder.Entity<OrderActivity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Action).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Description).HasMaxLength(1000);
+            entity.Property(e => e.CreatedBy).HasMaxLength(150);
+
+            entity.HasOne(a => a.Order)
+                .WithMany(o => o.Activities)
+                .HasForeignKey(a => a.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
 
         // Configure Payment entity
         modelBuilder.Entity<Payment>(entity =>
@@ -148,15 +162,19 @@ public class NexusDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.ServiceName).IsRequired().HasMaxLength(200);
-            entity.Property(e => e.ServiceType).IsRequired().HasMaxLength(100);
-            entity.Property(e => e.ConnectionId).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.ConnectionId).IsRequired().HasMaxLength(16);
             entity.HasIndex(e => e.ConnectionId).IsUnique();
             entity.Property(e => e.MonthlyFee).HasColumnType("decimal(18,2)");
-            entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Status).IsRequired();
 
             entity.HasOne(c => c.ApplicationUser)
                 .WithMany(a => a.Connections)
                 .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(c => c.Order)
+                .WithMany(o => o.Connections)
+                .HasForeignKey(c => c.OrderId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

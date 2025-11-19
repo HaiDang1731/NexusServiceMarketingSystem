@@ -43,11 +43,13 @@ public class Connections
     public DateTime CreatedDate { get; set; } = DateTime.Now;
     public DateTime UpdatedDate { get; set; } = DateTime.Now;
 
-    // Foreign Key
+    // Foreign Keys
     public string UserId { get; set; } = string.Empty;
+    public int OrderId { get; set; }
 
-    // Navigation property
+    // Navigation properties
     public virtual ApplicationUser ApplicationUser { get; set; } = null!;
+    public virtual Order Order { get; set; } = null!;
 }
 
 public enum ConnectionStatus

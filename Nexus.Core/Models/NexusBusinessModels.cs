@@ -93,6 +93,7 @@ public class Order
     public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
     public virtual ICollection<Connections> Connections { get; set; } = new List<Connections>();
     public virtual ICollection<TechnicianTask> TechnicianTasks { get; set; } = new List<TechnicianTask>();
+    public virtual ICollection<OrderActivity> Activities { get; set; } = new List<OrderActivity>();
 }
 
 // Invoice - Hóa đơn
@@ -298,9 +299,19 @@ public class PlanRegistrationInput
 
 public class OrderLookupInput
 {
-    [Required(ErrorMessage = "Vui lòng nhập mã đơn hàng.")]
     [StringLength(20)]
-    public string OrderNumber { get; set; } = string.Empty;
+    public string? OrderNumber { get; set; }
+
+    [StringLength(16)]
+    public string? ConnectionId { get; set; }
+
+    [StringLength(100)]
+    public string? CustomerName { get; set; }
+
+    public ServiceType? ServiceType { get; set; }
+
+    [DataType(DataType.Date)]
+    public DateTime? RegistrationDate { get; set; }
 
     [StringLength(100)]
     [EmailAddress(ErrorMessage = "Email không hợp lệ.")]
@@ -308,6 +319,29 @@ public class OrderLookupInput
 
     [StringLength(20)]
     public string? Phone { get; set; }
+}
+
+public class OrderActivity
+{
+    public int Id { get; set; }
+
+    [Required]
+    public int OrderId { get; set; }
+
+    [Required]
+    [StringLength(100)]
+    public string Action { get; set; } = string.Empty;
+
+    [StringLength(1000)]
+    public string Description { get; set; } = string.Empty;
+
+    [StringLength(150)]
+    public string CreatedBy { get; set; } = string.Empty;
+
+    public DateTime CreatedDate { get; set; } = DateTime.Now;
+
+    // Navigation
+    public virtual Order Order { get; set; } = null!;
 }
 
 public class OrderConfirmationModel
@@ -345,5 +379,79 @@ public static class OrderNumberGenerator
         };
 
         return $"{prefix}{sequenceNumber.ToString().PadLeft(10, '0')}";
+    }
+}
+
+public static class ConnectionIdGenerator
+{
+    /// <summary>
+    /// Sinh mã tài khoản 16 ký tự: 1 ký tự loại dịch vụ + 3 ký tự mã thành phố + 12 chữ số.
+    /// </summary>
+    public static string Generate(ServiceType serviceType, string cityCode, long sequenceNumber)
+    {
+        if (sequenceNumber < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sequenceNumber));
+        }
+
+        var prefix = serviceType switch
+        {
+            ServiceType.DialUp => "D",
+            ServiceType.Broadband => "B",
+            ServiceType.Landline => "T",
+            _ => "X"
+        };
+
+        var normalizedCity = NormalizeCityCode(cityCode);
+        var numberPart = sequenceNumber.ToString().PadLeft(12, '0');
+
+        return $"{prefix}{normalizedCity}{numberPart}";
+    }
+
+    private static string NormalizeCityCode(string cityCode)
+    {
+        if (string.IsNullOrWhiteSpace(cityCode))
+        {
+            return "XXX";
+        }
+
+        var cleaned = new string(cityCode
+            .Trim()
+            .ToUpperInvariant()
+            .Where(char.IsLetterOrDigit)
+            .ToArray());
+
+        if (cleaned.Length >= 3)
+        {
+            return cleaned[..3];
+        }
+
+        return cleaned.PadRight(3, 'X');
+    }
+}
+
+public static class InvoiceNumberGenerator
+{
+    public static string Generate(long sequenceNumber)
+    {
+        if (sequenceNumber < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sequenceNumber));
+        }
+
+        return $"INV{sequenceNumber.ToString().PadLeft(8, '0')}";
+    }
+}
+
+public static class PaymentNumberGenerator
+{
+    public static string Generate(long sequenceNumber)
+    {
+        if (sequenceNumber < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sequenceNumber));
+        }
+
+        return $"PAY{sequenceNumber.ToString().PadLeft(8, '0')}";
     }
 }

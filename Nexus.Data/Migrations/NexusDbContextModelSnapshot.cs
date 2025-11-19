@@ -247,8 +247,8 @@ namespace Nexus.Data.Migrations
 
                     b.Property<string>("ConnectionId")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -264,7 +264,7 @@ namespace Nexus.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int?>("OrderId")
+                    b.Property<int>("OrderId")
                         .HasColumnType("int");
 
                     b.Property<string>("Password")
@@ -283,14 +283,12 @@ namespace Nexus.Data.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("ServiceType")
-                        .HasMaxLength(100)
                         .HasColumnType("int");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
-                        .HasMaxLength(50)
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("SuspensionDate")
@@ -658,6 +656,42 @@ namespace Nexus.Data.Migrations
                     b.HasIndex("TechnicianId");
 
                     b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("Nexus.Core.Models.OrderActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderActivities");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Payment", b =>
@@ -1102,9 +1136,11 @@ namespace Nexus.Data.Migrations
 
             modelBuilder.Entity("Nexus.Core.Models.Connections", b =>
                 {
-                    b.HasOne("Nexus.Core.Models.Order", null)
+                    b.HasOne("Nexus.Core.Models.Order", "Order")
                         .WithMany("Connections")
-                        .HasForeignKey("OrderId");
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Nexus.Core.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Connections")
@@ -1113,6 +1149,8 @@ namespace Nexus.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("Nexus.Core.Models.Equipment", b =>
@@ -1227,6 +1265,17 @@ namespace Nexus.Data.Migrations
                     b.Navigation("Technician");
                 });
 
+            modelBuilder.Entity("Nexus.Core.Models.OrderActivity", b =>
+                {
+                    b.HasOne("Nexus.Core.Models.Order", "Order")
+                        .WithMany("Activities")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Nexus.Core.Models.Payment", b =>
                 {
                     b.HasOne("Nexus.Core.Models.Invoice", "Invoice")
@@ -1309,6 +1358,8 @@ namespace Nexus.Data.Migrations
 
             modelBuilder.Entity("Nexus.Core.Models.Order", b =>
                 {
+                    b.Navigation("Activities");
+
                     b.Navigation("Connections");
 
                     b.Navigation("Invoices");

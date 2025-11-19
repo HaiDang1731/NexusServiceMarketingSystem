@@ -2,6 +2,7 @@
 @{
 var plan = ViewBag.Plan as Plans;
 var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
+    var minDate = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
     ViewData["Title"] = plan != null ? $"Đăng ký {plan.Name}" : "Đăng ký dịch vụ";
     }
 
@@ -17,7 +18,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
               @if (plan != null)
               {
               <div class="alert alert-info">
-                <strong>Gói dịch vụ đã chọn:</strong> @plan.Name - @plan.Price.ToString("N0")đ/tháng
+                <strong>Gói dịch vụ đã chọn:</strong> @plan.Name - @plan.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))/tháng
               </div>
               }
 
@@ -78,7 +79,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
                   </div>
                   <div class="col-md-6 mb-3">
                     <label asp-for="PreferredDate" class="form-label"></label>
-                    <input asp-for="PreferredDate" class="form-control" min="@DateTime.Today.AddDays(1).ToString(" yyyy-MM-dd")" />
+                    <input asp-for="PreferredDate" class="form-control" min="@minDate" />
                     <span asp-validation-for="PreferredDate" class="text-danger"></span>
                   </div>
                 </div>
@@ -125,7 +126,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
 
               <div class="d-flex justify-content-between mb-2">
                 <span>Phí hàng tháng:</span>
-                <strong>@plan.Price.ToString("N0")đ</strong>
+                <strong>@plan.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
               </div>
               <div class="d-flex justify-content-between mb-2">
                 <span>Thời hạn:</span>
@@ -133,7 +134,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
               </div>
               <div class="d-flex justify-content-between mb-2">
                 <span>Phí đặt cọc:</span>
-                <strong>@plan.SecurityDeposit.ToString("N0")đ</strong>
+                <strong>@plan.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
               </div>
               <div class="d-flex justify-content-between mb-2 text-success">
                 <span>Phí lắp đặt:</span>
@@ -145,7 +146,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
               <div class="d-flex justify-content-between mb-2">
                 <span><strong>Thanh toán lần đầu:</strong></span>
                 <h5 class="text-primary mb-0">
-                  @((plan.Price + plan.SecurityDeposit).ToString("N0"))đ
+                  @((plan.Price + plan.SecurityDeposit).ToString("C0", CultureInfo.GetCultureInfo("en-US")))
                 </h5>
               </div>
               }
