@@ -29,6 +29,8 @@
         TechnicianTaskType? selectedTaskType = ViewBag.SelectedTaskType as TechnicianTaskType?;
         TechnicianTaskStatus? selectedStatus = ViewBag.SelectedStatus as TechnicianTaskStatus?;
         TechnicianTaskPriority? selectedPriority = ViewBag.SelectedPriority as TechnicianTaskPriority?;
+        var fromDateValue = ViewBag.FromDate as string ?? string.Empty;
+        var toDateValue = ViewBag.ToDate as string ?? string.Empty;
 
         var taskTypeOptions = new List<SelectListItem>
           {
@@ -75,24 +77,37 @@
                     <div class="card mb-4">
                       <div class="card-body">
                         <form method="get" class="row g-3">
-                          <div class="col-md-3">
+                          <div class="col-lg-2 col-md-4">
                             <label class="form-label">Loại công việc</label>
                             @Html.DropDownList("taskType", taskTypeOptions, new { @class = "form-select" })
                           </div>
-                          <div class="col-md-3">
+                          <div class="col-lg-2 col-md-4">
                             <label class="form-label">Trạng thái</label>
                             @Html.DropDownList("status", statusOptions, new { @class = "form-select" })
                           </div>
-                          <div class="col-md-3">
+                          <div class="col-lg-2 col-md-4">
                             <label class="form-label">Mức ưu tiên</label>
                             @Html.DropDownList("priority", priorityOptions, new { @class = "form-select" })
                           </div>
-                          <div class="col-md-3">
+                          <div class="col-lg-3 col-md-6">
                             <label class="form-label">Từ khóa</label>
                             <div class="input-group">
                               <input type="text" name="search" value="@ViewBag.SearchKeyword" class="form-control" placeholder="Khách hàng / đơn hàng" />
                               <button type="submit" class="btn btn-outline-secondary"><i class="fas fa-search"></i></button>
                             </div>
+                          </div>
+                          <div class="col-lg-2 col-md-6">
+                            <label class="form-label">Từ ngày</label>
+                            <input type="date" name="fromDate" value="@fromDateValue" class="form-control" />
+                          </div>
+                          <div class="col-lg-2 col-md-6">
+                            <label class="form-label">Đến ngày</label>
+                            <input type="date" name="toDate" value="@toDateValue" class="form-control" />
+                          </div>
+                          <div class="col-lg-1 col-md-6 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                              <i class="fas fa-filter me-1"></i>Lọc
+                            </button>
                           </div>
                         </form>
                       </div>

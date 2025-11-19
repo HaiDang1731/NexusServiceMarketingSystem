@@ -1,99 +1,217 @@
 @model Nexus.Core.Models.TechnicianTask
 @using Nexus.Core.Models
+@using System.Linq
 
-<div class="container page-inner">
-  <div class="card mb-4 shadow-sm">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <div>
-        <h4 class="mb-0">Chi tiết công việc #@Model.Id</h4>
-        <small class="text-muted">Đơn hàng: @Model.Order?.OrderNumber</small>
-      </div>
-      <div>
-        <a asp-area="Technician" asp-controller="Task" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary me-2">
-          <i class="fas fa-edit me-1"></i>Sửa
-        </a>
-        <a asp-area="Technician" asp-controller="Task" asp-action="Index" class="btn btn-light">
-          <i class="fas fa-arrow-left me-1"></i>Danh sách
-        </a>
-      </div>
-    </div>
-    <div class="card-body">
-      <div class="row g-4">
-        <div class="col-md-4">
-          <div class="border rounded p-3 h-100">
-            <h6 class="text-uppercase text-muted">Trạng thái</h6>
-            <div class="d-flex align-items-center">
-              <span class="badge bg-primary me-2">@Model.Status</span>
-              <span class="badge bg-info">@Model.TaskType</span>
+@{
+var equipmentList = ViewBag.Equipment as IEnumerable<Equipment> ?? Enumerable.Empty<Equipment>();
+    var connection = ViewBag.Connection as Connections;
+    var equipmentStatusOptions = new[]
+    {
+    EquipmentStatus.Assigned,
+    EquipmentStatus.Installed,
+    EquipmentStatus.Maintenance,
+    EquipmentStatus.Returned
+    };
+    }
+
+    <div class="container page-inner">
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h4 class="mb-0">Chi tiết công việc #@Model.Id</h4>
+            <small class="text-muted">Đơn hàng: @Model.Order?.OrderNumber</small>
+          </div>
+          <div>
+            <a asp-area="Technician" asp-controller="Task" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary me-2">
+              <i class="fas fa-edit me-1"></i>Sửa
+            </a>
+            <a asp-area="Technician" asp-controller="Task" asp-action="Index" class="btn btn-light">
+              <i class="fas fa-arrow-left me-1"></i>Danh sách
+            </a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-uppercase text-muted">Trạng thái</h6>
+                <div class="d-flex align-items-center">
+                  <span class="badge bg-primary me-2">@Model.Status</span>
+                  <span class="badge bg-info">@Model.TaskType</span>
+                </div>
+                <div class="mt-3">
+                  <small class="text-muted d-block">Ưu tiên</small>
+                  <span class="fw-semibold">@Model.Priority</span>
+                </div>
+              </div>
             </div>
-            <div class="mt-3">
-              <small class="text-muted d-block">Ưu tiên</small>
-              <span class="fw-semibold">@Model.Priority</span>
+            <div class="col-md-4">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-uppercase text-muted">Thời gian</h6>
+                <p class="mb-1"><strong>Bắt đầu:</strong> @Model.ScheduledStart.ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-1"><strong>Kết thúc dự kiến:</strong> @(Model.ScheduledEnd?.ToString("dd/MM/yyyy HH:mm") ?? "-")</p>
+                <p class="mb-1"><strong>Thực tế bắt đầu:</strong> @(Model.StartedAt?.ToString("dd/MM/yyyy HH:mm") ?? "-")</p>
+                <p class="mb-0"><strong>Hoàn tất:</strong> @(Model.CompletedAt?.ToString("dd/MM/yyyy HH:mm") ?? "-")</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-uppercase text-muted">Khách hàng</h6>
+                <p class="mb-1"><strong>@Model.Order?.Customer?.FullName</strong></p>
+                <p class="mb-1">@Model.Location</p>
+                <p class="mb-0 text-muted">@Model.CustomerContact</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mt-1">
+            <div class="col-lg-8">
+              <div class="border rounded p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="text-uppercase text-muted mb-0">Thiết bị / vật tư</h6>
+                  @if (equipmentList.Any())
+                  {
+                  <span class="badge bg-secondary">@equipmentList.Count() mục</span>
+                  }
+                </div>
+                @if (equipmentList.Any())
+                {
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>Tên thiết bị</th>
+                        <th>Serial</th>
+                        <th>Trạng thái</th>
+                        <th>Cửa hàng</th>
+                        <th class="text-end">Cập nhật</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @foreach (var eq in equipmentList)
+                      {
+                      var statusClass = eq.Status switch
+                      {
+                      EquipmentStatus.Installed => "bg-success",
+                      EquipmentStatus.Assigned => "bg-warning text-dark",
+                      EquipmentStatus.Maintenance => "bg-info text-dark",
+                      EquipmentStatus.Returned => "bg-secondary",
+                      _ => "bg-light text-dark"
+                      };
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">@eq.Name</div>
+                          <small class="text-muted">@eq.Type</small>
+                        </td>
+                        <td>@eq.SerialNumber</td>
+                        <td><span class="badge @statusClass">@eq.Status</span></td>
+                        <td>@(eq.Store?.Name ?? "-")</td>
+                        <td class="text-end">
+                          <form asp-area="Technician" asp-controller="Task" asp-action="UpdateEquipmentStatus" method="post" class="d-inline-block">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="taskId" value="@Model.Id" />
+                            <input type="hidden" name="equipmentId" value="@eq.Id" />
+                            <select name="status" class="form-select form-select-sm mb-2">
+                              @foreach (var option in equipmentStatusOptions)
+                              {
+                              if (option == eq.Status)
+                              {
+                              <option value="@((int)option)" selected="selected">@option</option>
+                              }
+                              else
+                              {
+                              <option value="@((int)option)">@option</option>
+                              }
+                              }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                              <i class="fas fa-sync-alt me-1"></i>Lưu
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                }
+                else
+                {
+                <p class="text-muted mb-0">
+                  Chưa có thiết bị nào được gán cho đơn hàng này. Ghi chú yêu cầu: @(!string.IsNullOrWhiteSpace(Model.RequiredEquipment) ? Model.RequiredEquipment : "Không có ghi chú.")
+                </p>
+                }
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-uppercase text-muted">Tài khoản kết nối</h6>
+                @if (connection != null)
+                {
+                var connectionClass = connection.Status switch
+                {
+                ConnectionStatus.Active => "bg-success",
+                ConnectionStatus.Pending => "bg-warning text-dark",
+                ConnectionStatus.Suspended => "bg-dark",
+                _ => "bg-secondary"
+                };
+                <p class="mb-1"><strong>Mã kết nối:</strong> @connection.ConnectionId</p>
+                <p class="mb-1"><strong>Loại dịch vụ:</strong> @connection.ServiceType</p>
+                <p class="mb-1"><strong>Trạng thái:</strong> <span class="badge @connectionClass">@connection.Status</span></p>
+                <p class="mb-0 text-muted">Tạo ngày @connection.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+                }
+                else
+                {
+                <p class="text-muted mb-0">Chưa tạo tài khoản kết nối. Hoàn tất công việc để tự động sinh.</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mt-1">
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-uppercase text-muted">Yêu cầu vật tư</h6>
+                <p class="mb-0">@(!string.IsNullOrWhiteSpace(Model.RequiredEquipment) ? Model.RequiredEquipment : "Không có ghi chú.")</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100">
+                <h6 class="text-uppercase text-muted">Ghi chú</h6>
+                <p class="mb-0">@(!string.IsNullOrWhiteSpace(Model.Notes) ? Model.Notes : "Chưa có ghi chú.")</p>
+              </div>
             </div>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="border rounded p-3 h-100">
-            <h6 class="text-uppercase text-muted">Thời gian</h6>
-            <p class="mb-1"><strong>Bắt đầu:</strong> @Model.ScheduledStart.ToString("dd/MM/yyyy HH:mm")</p>
-            <p class="mb-1"><strong>Kết thúc dự kiến:</strong> @(Model.ScheduledEnd?.ToString("dd/MM/yyyy HH:mm") ?? "-")</p>
-            <p class="mb-0"><strong>Cập nhật:</strong> @Model.UpdatedDate.ToString("dd/MM/yyyy HH:mm")</p>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="border rounded p-3 h-100">
-            <h6 class="text-uppercase text-muted">Khách hàng</h6>
-            <p class="mb-1"><strong>@Model.Order?.Customer?.FullName</strong></p>
-            <p class="mb-1">@Model.Location</p>
-            <p class="mb-0 text-muted">@Model.CustomerContact</p>
-          </div>
-        </div>
       </div>
 
-      <div class="row g-4 mt-1">
-        <div class="col-md-6">
-          <div class="border rounded p-3 h-100">
-            <h6 class="text-uppercase text-muted">Thiết bị / vật tư</h6>
-            <p class="mb-0">@(!string.IsNullOrWhiteSpace(Model.RequiredEquipment) ? Model.RequiredEquipment : "Không có ghi chú.")</p>
-          </div>
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Cập nhật trạng thái nhanh</h5>
         </div>
-        <div class="col-md-6">
-          <div class="border rounded p-3 h-100">
-            <h6 class="text-uppercase text-muted">Ghi chú</h6>
-            <p class="mb-0">@(!string.IsNullOrWhiteSpace(Model.Notes) ? Model.Notes : "Chưa có ghi chú.")</p>
-          </div>
+        <div class="card-body">
+          <form asp-area="Technician" asp-controller="Task" asp-action="UpdateStatus" method="post" class="row g-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="col-md-4">
+              <label class="form-label">Trạng thái mới</label>
+              <select name="status" class="form-select">
+                @foreach (var value in Enum.GetValues(typeof(TechnicianTaskStatus)).Cast<TechnicianTaskStatus>())
+                  {
+                  <option value="@((int)value)" selected="@(value == Model.Status ? " selected" : null)">@value</option>
+                  }
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Ghi chú</label>
+              <input type="text" name="inlineNotes" class="form-control" placeholder="Nhập ghi chú ngắn" />
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-2"></i>Cập nhật
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <h5 class="mb-0">Cập nhật trạng thái nhanh</h5>
-    </div>
-    <div class="card-body">
-      <form asp-area="Technician" asp-controller="Task" asp-action="UpdateStatus" method="post" class="row g-3">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="id" value="@Model.Id" />
-        <div class="col-md-4">
-          <label class="form-label">Trạng thái mới</label>
-          <select name="status" class="form-select">
-            @foreach (var value in Enum.GetValues(typeof(TechnicianTaskStatus)).Cast<TechnicianTaskStatus>())
-              {
-              <option value="@((int)value)" selected="@(value == Model.Status ? " selected" : null)">@value</option>
-              }
-          </select>
-        </div>
-        <div class="col-md-8">
-          <label class="form-label">Ghi chú</label>
-          <input type="text" name="inlineNotes" class="form-control" placeholder="Nhập ghi chú ngắn" />
-        </div>
-        <div class="col-12 d-flex justify-content-end">
-          <button type="submit" class="btn btn-primary">
-            <i class="fas fa-save me-2"></i>Cập nhật
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>

@@ -30,7 +30,9 @@ public class TaskController : Controller
         TechnicianTaskStatus? status,
         TechnicianTaskType? taskType,
         TechnicianTaskPriority? priority,
-        string? search)
+        string? search,
+        DateTime? fromDate,
+        DateTime? toDate)
     {
         var profile = await GetCurrentProfileAsync();
         if (profile == null)
@@ -71,6 +73,18 @@ public class TaskController : Controller
                 (t.Location != null && t.Location.ToLower().Contains(keyword)));
         }
 
+        if (fromDate.HasValue)
+        {
+            var start = fromDate.Value.Date;
+            query = query.Where(t => t.ScheduledStart >= start);
+        }
+
+        if (toDate.HasValue)
+        {
+            var end = toDate.Value.Date.AddDays(1).AddTicks(-1);
+            query = query.Where(t => t.ScheduledStart <= end);
+        }
+
         var tasks = await query
             .OrderByDescending(t => t.ScheduledStart)
             .ToListAsync();
@@ -85,6 +99,8 @@ public class TaskController : Controller
         ViewBag.SelectedTaskType = taskType;
         ViewBag.SelectedPriority = priority;
         ViewBag.SearchKeyword = search;
+        ViewBag.FromDate = fromDate?.ToString("yyyy-MM-dd");
+        ViewBag.ToDate = toDate?.ToString("yyyy-MM-dd");
 
         return View("~/Areas/Technician/Views/Components/TechnicianTasks.cshtml", tasks);
     }
@@ -94,9 +110,11 @@ public class TaskController : Controller
         TechnicianTaskStatus? status,
         TechnicianTaskType? taskType,
         TechnicianTaskPriority? priority,
-        string? search)
+        string? search,
+        DateTime? fromDate,
+        DateTime? toDate)
     {
-        return await Index(status, taskType, priority, search);
+        return await Index(status, taskType, priority, search, fromDate, toDate);
     }
 
     [HttpGet]
@@ -222,6 +240,20 @@ public class TaskController : Controller
             return Forbid();
         }
 
+        var equipment = await _context.Equipment
+            .Where(e => e.OrderId == task.OrderId)
+            .Include(e => e.Store)
+            .OrderBy(e => e.Name)
+            .ToListAsync();
+
+        var connection = await _context.Connections
+            .Where(c => c.OrderId == task.OrderId)
+            .OrderByDescending(c => c.CreatedDate)
+            .FirstOrDefaultAsync();
+
+        ViewBag.Equipment = equipment;
+        ViewBag.Connection = connection;
+
         return View("~/Areas/Technician/Views/Components/TechnicianTaskDetails.cshtml", task);
     }
 
@@ -240,14 +272,49 @@ public class TaskController : Controller
         {
             task.Notes = inlineNotes;
         }
+        if (status == TechnicianTaskStatus.InProgress && !task.StartedAt.HasValue)
+        {
+            task.StartedAt = DateTime.Now;
+        }
+        if (status == TechnicianTaskStatus.Completed)
+        {
+            task.CompletedAt = DateTime.Now;
+        }
         task.UpdatedDate = DateTime.Now;
 
         await ApplyOrderStatusTransitionAsync(task, status);
+        await UpdateTechnicianProfileStatusAsync(task, status);
 
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = $"Đã cập nhật trạng thái công việc #{task.Id}.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateEquipmentStatus(int taskId, int equipmentId, EquipmentStatus status)
+    {
+        var task = await GetTaskForCurrentTechnicianAsync(taskId, includeOrder: true);
+        if (task == null)
+        {
+            return NotFound();
+        }
+
+        var equipment = await _context.Equipment
+            .FirstOrDefaultAsync(e => e.Id == equipmentId && e.OrderId == task.OrderId);
+
+        if (equipment == null)
+        {
+            return NotFound();
+        }
+
+        equipment.Status = status;
+        equipment.UpdatedDate = DateTime.Now;
+
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = $"Đã cập nhật thiết bị {equipment.Name}.";
+        return RedirectToAction(nameof(Details), new { id = taskId });
     }
 
     [HttpPost]
@@ -265,6 +332,82 @@ public class TaskController : Controller
 
         TempData["SuccessMessage"] = "Đã xóa công việc.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task UpdateTechnicianProfileStatusAsync(TechnicianTask task, TechnicianTaskStatus status)
+    {
+        var profile = await _context.TechnicianProfiles.FirstOrDefaultAsync(tp => tp.Id == task.TechnicianProfileId);
+        if (profile == null)
+        {
+            return;
+        }
+
+        switch (status)
+        {
+            case TechnicianTaskStatus.InProgress:
+                profile.Status = TechnicianStatus.Busy;
+                if (!task.StartedAt.HasValue)
+                {
+                    task.StartedAt = DateTime.Now;
+                }
+                break;
+            case TechnicianTaskStatus.Completed:
+                profile.TotalCompletedTasks += 1;
+                profile.Status = await TechnicianHasActiveTasksAsync(profile.Id, task.Id)
+                    ? TechnicianStatus.Busy
+                    : TechnicianStatus.Available;
+                task.CompletedAt ??= DateTime.Now;
+                await UpdateEquipmentStatusForOrderAsync(task.OrderId, EquipmentStatus.Installed, EquipmentStatus.Assigned, EquipmentStatus.InStock);
+                break;
+            case TechnicianTaskStatus.Cancelled:
+            case TechnicianTaskStatus.Failed:
+                profile.Status = await TechnicianHasActiveTasksAsync(profile.Id, task.Id)
+                    ? TechnicianStatus.Busy
+                    : TechnicianStatus.Available;
+                await UpdateEquipmentStatusForOrderAsync(task.OrderId, EquipmentStatus.Returned, EquipmentStatus.Assigned);
+                break;
+            default:
+                profile.Status = await TechnicianHasActiveTasksAsync(profile.Id, task.Id)
+                    ? TechnicianStatus.Busy
+                    : TechnicianStatus.Available;
+                break;
+        }
+
+        profile.LastAssignedDate = DateTime.Now;
+        profile.UpdatedDate = DateTime.Now;
+    }
+
+    private async Task<bool> TechnicianHasActiveTasksAsync(int profileId, int currentTaskId)
+    {
+        return await _context.TechnicianTasks.AnyAsync(t =>
+            t.TechnicianProfileId == profileId &&
+            t.Id != currentTaskId &&
+            (t.Status == TechnicianTaskStatus.Pending ||
+             t.Status == TechnicianTaskStatus.Scheduled ||
+             t.Status == TechnicianTaskStatus.InProgress));
+    }
+
+    private async Task UpdateEquipmentStatusForOrderAsync(int orderId, EquipmentStatus targetStatus, params EquipmentStatus[] allowedSourceStatuses)
+    {
+        var equipments = await _context.Equipment
+            .Where(e => e.OrderId == orderId)
+            .ToListAsync();
+
+        if (!equipments.Any())
+        {
+            return;
+        }
+
+        foreach (var equipment in equipments)
+        {
+            if (allowedSourceStatuses != null && allowedSourceStatuses.Length > 0 && !allowedSourceStatuses.Contains(equipment.Status))
+            {
+                continue;
+            }
+
+            equipment.Status = targetStatus;
+            equipment.UpdatedDate = DateTime.Now;
+        }
     }
 
     private async Task<TechnicianProfile?> GetCurrentProfileAsync()
