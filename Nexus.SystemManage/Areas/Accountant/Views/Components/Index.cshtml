@@ -1,45 +1,230 @@
+@model AccountantDashboardViewModel
 @{
 ViewData["Title"] = "Accountant Dashboard";
 }
 <div class="container">
   <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
-    </div>
-    <div class="row">
-      <div class="col-md-12">
-        <div class="card card-round text-center">
-          <div class="card-body">
-            <h4 class="card-title text-primary">Hello Kế Toán Viên!</h4>
-            <h4 class="card-title text-primary">Welcome to the Nexus Accountant Dashboard!!</h4>
-          </div>
-        </div>
+      <div>
+        <h3 class="fw-bold mb-1">Chào mừng kế toán viên!</h3>
+        <p class="text-muted mb-0">Theo dõi dòng tiền, hóa đơn và các khoản cần thu.</p>
       </div>
     </div>
-    <div class="row">
-      <div class="col-md-4">
-        <div class="card card-round text-center">
+
+    <div class="row g-3">
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-stats card-round h-100">
           <div class="card-body">
-            <h4 class="card-title text-primary">Tổng quan hệ thống</h4>
-            <p class="card-text">Chức năng đang phát triển</p>
-            <p class="card-text">Vui lòng quay lại sau!</p>
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-primary bubble-shadow-small">
+                  <i class="fas fa-file-invoice"></i>
+                </div>
+              </div>
+              <div class="col ms-3">
+                <p class="card-category mb-1">Tổng hóa đơn</p>
+                <h4 class="card-title mb-0">@Model.TotalInvoices</h4>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="card card-round text-center">
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-stats card-round h-100">
           <div class="card-body">
-            <h4 class="card-title text-primary">Nhiệm vụ hôm nay</h4>
-            <p class="card-text">Chức năng đang phát triển</p>
-            <p class="card-text">Vui lòng quay lại sau!</p>
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-warning bubble-shadow-small">
+                  <i class="fas fa-hourglass-half"></i>
+                </div>
+              </div>
+              <div class="col ms-3">
+                <p class="card-category mb-1">Đang chờ</p>
+                <h4 class="card-title mb-0">@Model.PendingInvoices</h4>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="card card-round text-center">
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-stats card-round h-100">
           <div class="card-body">
-            <h4 class="card-title text-primary">Chức năng AI</h4>
-            <p class="card-text">Chức năng đang phát triển</p>
-            <p class="card-text">Vui lòng quay lại sau!</p>
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-success bubble-shadow-small">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+              </div>
+              <div class="col ms-3">
+                <p class="card-category mb-1">Đã thanh toán</p>
+                <h4 class="card-title mb-0">@Model.PaidInvoices</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-stats card-round h-100">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-danger bubble-shadow-small">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+              </div>
+              <div class="col ms-3">
+                <p class="card-category mb-1">Quá hạn</p>
+                <h4 class="card-title mb-0">@Model.OverdueInvoices</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-lg-4 col-sm-12">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="fw-semibold mb-1 text-muted">Tổng doanh thu</p>
+            <h3 class="mb-0">@CurrencyFormatter.Format(Model.TotalRevenue)</h3>
+            <span class="text-muted small">Bao gồm tất cả hóa đơn tạo ra.</span>
+            <hr />
+            <div class="d-flex justify-content-between">
+              <div>
+                <p class="text-muted small mb-1">Đã thu</p>
+                <h5 class="mb-0 text-success">@CurrencyFormatter.Format(Model.CollectedRevenue)</h5>
+              </div>
+              <div class="text-end">
+                <p class="text-muted small mb-1">Còn phải thu</p>
+                <h5 class="mb-0 text-danger">@CurrencyFormatter.Format(Model.OutstandingRevenue)</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8 col-sm-12">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Doanh thu 6 tháng gần nhất</h4>
+          </div>
+          <div class="card-body">
+            @if (Model.MonthlyRevenue.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Tháng</th>
+                    <th>Tổng hóa đơn</th>
+                    <th>Đã thu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var point in Model.MonthlyRevenue)
+                  {
+                  <tr>
+                    <td>@point.Label</td>
+                    <td>@CurrencyFormatter.Format(point.TotalAmount)</td>
+                    <td class="text-success">@CurrencyFormatter.Format(point.CollectedAmount)</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <p class="text-muted mb-0">Chưa có dữ liệu doanh thu.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Hóa đơn quá hạn</h4>
+            <a asp-area="Accountant" asp-controller="Invoice" asp-action="InvoiceList" class="btn btn-sm btn-outline-secondary">Xem tất cả</a>
+          </div>
+          <div class="card-body">
+            @if (Model.OverdueInvoiceSamples.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Mã hóa đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Còn lại</th>
+                    <th>Hạn thanh toán</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var invoice in Model.OverdueInvoiceSamples)
+                  {
+                  <tr>
+                    <td>@invoice.InvoiceNumber</td>
+                    <td>
+                      <div>@invoice.Customer.FullName</div>
+                      <div class="text-muted small">@invoice.Customer.PhoneNumber</div>
+                    </td>
+                    <td class="text-danger fw-semibold">@CurrencyFormatter.Format(invoice.OutstandingAmount)</td>
+                    <td>@invoice.DueDate.ToString("dd/MM/yyyy")</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <p class="text-muted mb-0">Không có hóa đơn quá hạn.</p>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <h4 class="card-title mb-0">Thanh toán gần đây</h4>
+          </div>
+          <div class="card-body">
+            @if (Model.RecentPayments.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Mã phiếu</th>
+                    <th>Khách hàng</th>
+                    <th>Số tiền</th>
+                    <th>Ngày</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var payment in Model.RecentPayments)
+                  {
+                  <tr>
+                    <td>@payment.PaymentNumber</td>
+                    <td>
+                      <div>@payment.Invoice.Customer.FullName</div>
+                      <div class="text-muted small">@payment.Invoice.Customer.PhoneNumber</div>
+                    </td>
+                    <td class="fw-semibold text-success">@CurrencyFormatter.Format(payment.Amount)</td>
+                    <td>@payment.PaymentDate.ToString("dd/MM/yyyy")</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <p class="text-muted mb-0">Chưa ghi nhận thanh toán nào.</p>
+            }
           </div>
         </div>
       </div>

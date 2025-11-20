@@ -32,6 +32,8 @@ public class ConnectionController : Controller
         }
 
         var query = _context.Connections
+            .Include(c => c.Order)
+                .ThenInclude(o => o.Customer)
             .Where(c => c.UserId == userId);
 
         if (status.HasValue)

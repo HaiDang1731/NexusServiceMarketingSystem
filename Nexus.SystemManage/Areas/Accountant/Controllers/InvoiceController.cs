@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Nexus.Core.Models;
 using Nexus.Data;
+using Nexus.SystemManage.Areas.Accountant.ViewModels;
 
 namespace Nexus.SystemManage.Areas.Accountant.Controllers;
 
@@ -12,6 +13,7 @@ namespace Nexus.SystemManage.Areas.Accountant.Controllers;
 public class InvoiceController : Controller
 {
     private readonly NexusDbContext _context;
+    private const decimal ServiceTaxRate = 0.1224m;
 
     public InvoiceController(NexusDbContext context)
     {
@@ -80,7 +82,22 @@ public class InvoiceController : Controller
             })
             .ToList();
 
-        return View("~/Areas/Accountant/Views/Components/InvoiceDetails.cshtml", invoice);
+        var equipment = await _context.Equipment
+            .Where(e => e.OrderId == invoice.OrderId)
+            .OrderBy(e => e.Name)
+            .ToListAsync();
+
+        var viewModel = new InvoiceDetailViewModel
+        {
+            Invoice = invoice,
+            EquipmentItems = equipment,
+            PlanPrice = invoice.Order?.Plans?.Price ?? 0m,
+            EquipmentTotal = equipment.Sum(e => e.Price),
+            SecurityDeposit = invoice.Order?.SecurityDeposit ?? 0m,
+            TaxRate = ServiceTaxRate
+        };
+
+        return View("~/Areas/Accountant/Views/Components/InvoiceDetails.cshtml", viewModel);
     }
 
     [HttpPost]
@@ -122,15 +139,26 @@ public class InvoiceController : Controller
         _context.Payments.Add(payment);
 
         invoice.PaidAmount += amount;
-        invoice.OutstandingAmount = invoice.TotalAmount - invoice.PaidAmount;
-        invoice.Status = invoice.OutstandingAmount <= 0
+        invoice.OutstandingAmount = Math.Max(0, invoice.TotalAmount - invoice.PaidAmount);
+        var isFullyPaid = invoice.OutstandingAmount <= 0.01m;
+        invoice.Status = isFullyPaid
             ? InvoiceStatus.Paid
             : (invoice.DueDate < DateTime.Now ? InvoiceStatus.Overdue : InvoiceStatus.Pending);
+        if (isFullyPaid)
+        {
+            invoice.OutstandingAmount = 0;
+        }
         invoice.UpdatedDate = DateTime.Now;
 
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = "Đã ghi nhận thanh toán.";
+        if (isFullyPaid)
+        {
+            TempData["SuccessMessage"] = "Hóa đơn đã thanh toán đủ.";
+            return RedirectToAction(nameof(InvoiceList));
+        }
+
         return RedirectToAction(nameof(Details), new { id });
     }
 }

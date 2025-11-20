@@ -1,128 +1,147 @@
-﻿@model IEnumerable<Nexus.Core.Models.Plans>
-  @{
-  ViewData["Title"] = "Quản lý gói dịch vụ";
-  }
+﻿@using Nexus.Core.Models
+@using Nexus.SystemManage.Helpers
+@model IEnumerable<CustomerWithOrderInfo>
+@{
+    ViewData["Title"] = "Danh sách khách hàng";
+    var keyword = ViewBag.Keyword as string ?? string.Empty;
 
-  <div class="container">
+    string GetStatusBadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Confirmed => "bg-info text-dark",
+        OrderStatus.Installation => "bg-primary",
+        OrderStatus.Activated => "bg-success",
+        OrderStatus.Cancelled => "bg-danger",
+        OrderStatus.Completed => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container">
     <div class="page-inner">
-      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
-        <div>
-          <h3 class="fw-bold mb-3">Gói dịch vụ</h3>
+        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+            <div>
+                <h3 class="fw-bold mb-3">Danh sách khách hàng</h3>
+                <p class="text-muted mb-0">Quản lý khách hàng đã đăng ký dịch vụ tại cửa hàng.</p>
+            </div>
         </div>
-        <div class="ms-auto py-2 py-md-0">
-          <a asp-action="PlansCreate" class="btn btn-primary">Thêm gói</a>
-        </div>
-      </div>
 
-      @if (TempData["SuccessMessage"] != null)
-      {
-      <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-      }
-
-      @if (!ViewData.ModelState.IsValid)
-      {
-      <div class="alert alert-danger">
-        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        @if (TempData["SuccessMessage"] != null)
         {
-        <div>@err.ErrorMessage</div>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         }
-      </div>
-      }
 
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th></th>
-              <th>Loại dịch vụ</th>
-              <th>Tốc độ</th>
-              <th>Giá</th>
-              <th>Đặt cọc</th>
-              <th>Thời hạn</th>
-              <th>Giới hạn giờ</th>
-              <th>Danh mục</th>
-              <th>Ngày tạo</th>
-              <th>Trạng thái</th>
-              <th>Hành động</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (Model != null && Model.Any())
-            {
-            var i = 0;
-            foreach (var plan in Model)
-            {
-            <tr>
-              <td>@(++i)</td>
-              <td>
-                <strong>@plan.Name</strong>
-              </td>
-              <td>
-                <span class="badge bg-primary">@plan.Type</span>
-              </td>
-              <td>
-                @if (!string.IsNullOrEmpty(plan.Speed))
-                {
-                <code>@plan.Speed</code>
-                }
-                else
-                {
-                <span class="text-muted">-</span>
-                }
-              </td>
-              <td>
-                <strong>@plan.Price.ToString("C")</strong>
-              </td>
-              <td>
-                <strong>@plan.SecurityDeposit.ToString("C")</strong>
-              </td>
-              <td>
-                @plan.DurationMonths tháng
-              </td>
-              <td>
-                @if (plan.HoursLimit.HasValue)
-                {
-                <text>@(plan.HoursLimit) giờ</text>
-                }
-                else
-                {
-                <span class="text-success">Không giới hạn</span>
-                }
-              </td>
-              <td>@plan.Service?.Name</td>
-              <td>@plan.CreatedDate.ToString("dd/MM/yyyy")</td>
-              <td>
-                @if (plan.IsActive)
-                {
-                <span class="badge bg-success">Hoạt động</span>
-                }
-                else
-                {
-                <span class="badge bg-danger">Ngừng hoạt động</span>
-                }
-              </td>
-              <td>
-                <a asp-action="PlansEdit" asp-route-id="@plan.Id" class="btn btn-sm btn-warning">Sửa</a>
-                <form asp-action="PlansDelete" asp-route-id="@plan.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa gói dịch vụ này?');">
-                  @Html.AntiForgeryToken()
-                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" asp-action="CustomerList" class="row g-3">
+                    <div class="col-md-10">
+                        <label class="form-label fw-semibold">Tìm kiếm</label>
+                        <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Tìm theo tên, SĐT, email, địa chỉ..." />
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">Tìm</button>
+                        <a asp-action="CustomerList" class="btn btn-outline-secondary">Bỏ lọc</a>
+                    </div>
                 </form>
-              </td>
-            </tr>
-            }
-            }
-            else
-            {
-            <tr>
-              <td colspan="12" class="text-center">Chưa có gói dịch vụ</td>
-            </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Khách hàng</th>
+                                <th>Thông tin liên hệ</th>
+                                <th>Địa chỉ</th>
+                                <th>Số đơn</th>
+                                <th>Đơn gần nhất</th>
+                                <th>Tổng chi tiêu</th>
+                                <th>Ngày đăng ký</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                var i = 1;
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td>
+                                            <div class="fw-semibold">@item.Customer.FullName</div>
+                                            @if (!string.IsNullOrEmpty(item.Customer.NationalId))
+                                            {
+                                                <div class="text-muted small">CMND: @item.Customer.NationalId</div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div><i class="fas fa-phone me-1 text-muted"></i>@item.Customer.PhoneNumber</div>
+                                            @if (!string.IsNullOrEmpty(item.Customer.Email))
+                                            {
+                                                <div class="text-muted small"><i class="fas fa-envelope me-1"></i>@item.Customer.Email</div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="text-muted small">@item.Customer.Address</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">@item.OrderCount</span>
+                                        </td>
+                                        <td>
+                                            @if (item.LatestOrderNumber != null)
+                                            {
+                                                <div class="fw-semibold">@item.LatestOrderNumber</div>
+                                                <div class="text-muted small">@item.LatestOrderDate?.ToString("dd/MM/yyyy")</div>
+                                                @if (item.LatestOrderStatus.HasValue)
+                                                {
+                                                    <span class="badge @GetStatusBadgeClass(item.LatestOrderStatus.Value)">@item.LatestOrderStatus.Value</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Chưa có đơn</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold">@CurrencyFormatter.Format(item.TotalSpent)</div>
+                                        </td>
+                                        <td>
+                                            <div>@item.Customer.CreatedDate.ToString("dd/MM/yyyy")</div>
+                                            <div class="text-muted small">@item.Customer.CreatedDate.ToString("HH:mm")</div>
+                                        </td>
+                                        <td>
+                                            <a asp-action="Details" asp-route-id="@item.Customer.Id" class="btn btn-sm btn-info">Chi tiết</a>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted py-4">
+                                        @if (!string.IsNullOrEmpty(keyword))
+                                        {
+                                            <span>Không tìm thấy khách hàng nào với từ khóa "@keyword".</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Chưa có khách hàng nào đăng ký tại cửa hàng.</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
+</div>

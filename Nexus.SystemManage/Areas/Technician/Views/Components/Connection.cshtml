@@ -51,6 +51,8 @@
                   <th>#</th>
                   <th>Dịch vụ</th>
                   <th>Connection Id</th>
+                  <th>Khách hàng</th>
+                  <th>Địa chỉ</th>
                   <th>Loại</th>
                   <th>Phí/tháng</th>
                   <th>Thời gian</th>
@@ -72,6 +74,14 @@
                   </td>
                   <td>
                     <code>@item.ConnectionId</code>
+                  </td>
+                  <td>
+                    <div>@item.Order?.Customer?.FullName</div>
+                    <small class="text-muted">@item.Order?.Customer?.PhoneNumber</small>
+                  </td>
+                  <td>
+                    <div>@item.Order?.Customer?.Address</div>
+                    <small class="text-muted">@item.Order?.InstallationAddress</small>
                   </td>
                   <td>
                     <span class="badge bg-info">@item.ServiceType</span>

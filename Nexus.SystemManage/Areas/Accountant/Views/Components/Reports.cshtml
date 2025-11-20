@@ -1,0 +1,191 @@
+@model FinanceReportViewModel
+@{
+ViewData["Title"] = "Báo cáo tài chính";
+}
+
+<div class="container">
+  <div class="page-inner">
+    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Báo cáo tài chính</h3>
+        <p class="text-muted mb-0">Theo dõi doanh thu, khoản thu và tình trạng hóa đơn theo thời gian.</p>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <form method="get" asp-action="ReportList" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Từ ngày</label>
+            <input type="date" name="fromDate" class="form-control" value="@(Model.FilterFrom?.ToString(" yyyy-MM-dd"))" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Đến ngày</label>
+            <input type="date" name="toDate" class="form-control" value="@(Model.FilterTo?.ToString(" yyyy-MM-dd"))" />
+          </div>
+          <div class="col-md-4 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Lọc dữ liệu</button>
+            <a asp-action="ReportList" class="btn btn-outline-secondary">Bỏ lọc</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-3 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Tổng doanh thu</p>
+            <h3 class="mb-0">@CurrencyFormatter.Format(Model.TotalRevenue)</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Đã thu</p>
+            <h3 class="text-success mb-0">@CurrencyFormatter.Format(Model.PaidRevenue)</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Còn phải thu</p>
+            <h3 class="text-danger mb-0">@CurrencyFormatter.Format(Model.OutstandingRevenue)</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Số hóa đơn</p>
+            <h3 class="mb-0">@Model.TotalInvoices</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <h4 class="card-title mb-0">Doanh thu theo tháng</h4>
+          </div>
+          <div class="card-body">
+            @if (Model.MonthlyRevenue.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-striped align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Tháng</th>
+                    <th>Tổng</th>
+                    <th>Đã thu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var month in Model.MonthlyRevenue)
+                  {
+                  <tr>
+                    <td>@month.Label</td>
+                    <td>@CurrencyFormatter.Format(month.TotalAmount)</td>
+                    <td class="text-success">@CurrencyFormatter.Format(month.PaidAmount)</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <p class="text-muted mb-0">Không có dữ liệu trong khoảng thời gian đã chọn.</p>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <h4 class="card-title mb-0">Doanh thu theo cửa hàng</h4>
+          </div>
+          <div class="card-body">
+            @if (Model.StoreRevenues.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Cửa hàng</th>
+                    <th>Doanh thu</th>
+                    <th>Còn lại</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var store in Model.StoreRevenues)
+                  {
+                  <tr>
+                    <td>@store.StoreName</td>
+                    <td>@CurrencyFormatter.Format(store.TotalAmount)</td>
+                    <td class="text-danger">@CurrencyFormatter.Format(store.OutstandingAmount)</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <p class="text-muted mb-0">Chưa có hóa đơn nào cho khoảng thời gian này.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-header">
+        <h4 class="card-title mb-0">Danh sách hóa đơn mới nhất</h4>
+      </div>
+      <div class="card-body">
+        @if (Model.LatestInvoices.Any())
+        {
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Mã hóa đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày</th>
+                <th>Tổng tiền</th>
+                <th>Đã thu</th>
+                <th>Còn lại</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var invoice in Model.LatestInvoices)
+              {
+              <tr>
+                <td>@invoice.InvoiceNumber</td>
+                <td>
+                  <div>@invoice.Customer.FullName</div>
+                  <div class="text-muted small">@invoice.Customer.PhoneNumber</div>
+                </td>
+                <td>@invoice.InvoiceDate.ToString("dd/MM/yyyy")</td>
+                <td>@CurrencyFormatter.Format(invoice.TotalAmount)</td>
+                <td class="text-success">@CurrencyFormatter.Format(invoice.PaidAmount)</td>
+                <td class="text-danger">@CurrencyFormatter.Format(invoice.OutstandingAmount)</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        }
+        else
+        {
+        <p class="text-muted mb-0">Không có hóa đơn nào.</p>
+        }
+      </div>
+    </div>
+  </div>
+</div>

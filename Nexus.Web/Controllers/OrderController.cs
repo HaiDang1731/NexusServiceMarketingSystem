@@ -56,6 +56,7 @@ public class OrderController : Controller
             .Include(o => o.Plans)
             .Include(o => o.Store)
             .Include(o => o.Connections)
+            .Include(o => o.Invoices)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(input.OrderNumber))

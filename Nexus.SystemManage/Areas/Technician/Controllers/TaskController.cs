@@ -604,6 +604,9 @@ public class TaskController : Controller
 
         var invoiceNumber = InvoiceNumberGenerator.Generate(await _context.Invoices.LongCountAsync() + 1);
 
+        var depositAmount = Math.Min(order.SecurityDeposit, totalAmount);
+        var outstanding = totalAmount - depositAmount;
+
         var invoice = new Invoice
         {
             InvoiceNumber = invoiceNumber,
@@ -612,15 +615,35 @@ public class TaskController : Controller
             SubTotal = subTotal,
             TaxAmount = taxAmount,
             TotalAmount = totalAmount,
-            PaidAmount = 0,
-            OutstandingAmount = totalAmount,
+            PaidAmount = depositAmount,
+            OutstandingAmount = outstanding,
             InvoiceDate = DateTime.Now,
             DueDate = DateTime.Now.AddDays(7),
-            Status = InvoiceStatus.Pending,
+            Status = outstanding <= 0 ? InvoiceStatus.Paid : InvoiceStatus.Pending,
             Notes = $"Tạo tự động từ đơn {order.OrderNumber}"
         };
 
         _context.Invoices.Add(invoice);
+
+        if (depositAmount > 0)
+        {
+            var paymentSequence = await _context.Payments.LongCountAsync() + 1;
+            var payment = new Payment
+            {
+                PaymentNumber = PaymentNumberGenerator.Generate(paymentSequence),
+                Invoice = invoice,
+                Amount = depositAmount,
+                PaymentMethod = PaymentMethod.Cash,
+                ReferenceNumber = $"DEPOSIT-{order.OrderNumber}",
+                Notes = "Đã thu tiền đặt cọc từ cửa hàng/khách hàng.",
+                PaymentDate = DateTime.Now,
+                CreatedDate = DateTime.Now,
+                UpdatedDate = DateTime.Now
+            };
+
+            invoice.Payments.Add(payment);
+            _context.Payments.Add(payment);
+        }
     }
 }
 
