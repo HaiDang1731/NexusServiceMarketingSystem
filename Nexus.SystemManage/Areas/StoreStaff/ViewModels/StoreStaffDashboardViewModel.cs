@@ -19,7 +19,7 @@ public class StoreStaffDashboardViewModel
     
     public List<Order> RecentOrders { get; set; } = new();
     public List<Customer> NewCustomers { get; set; } = new();
-    public List<Order> UrgentOrders { get; set; } = new(); // Đơn hàng cần xử lý gấp
+    public List<Order> UrgentOrders { get; set; } = new(); // Urgent orders
     
     public Store? CurrentStore { get; set; }
 }

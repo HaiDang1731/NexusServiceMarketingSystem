@@ -1,19 +1,19 @@
 @model IEnumerable<Nexus.Core.Models.Equipment>
   @{
-  ViewData["Title"] = "Quản lý thiết bị";
+  ViewData["Title"] = "Equipment Management";
   }
 
   <div class="container">
     <div class="page-inner">
       <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-          <h3 class="fw-bold mb-3">Danh sách thiết bị</h3>
+          <h3 class="fw-bold mb-3">Equipment List</h3>
         </div>
         <div class="ms-auto py-2 py-md-0 d-flex gap-2">
-          <a asp-action="EquipmentDistribute" class="btn btn-info">Phân phối thiết bị</a>
-          <a asp-action="EquipmentTransfer" class="btn btn-secondary">Chuyển thiết bị</a>
-          <a asp-action="EquipmentInventory" class="btn btn-success">Tồn kho</a>
-          <a asp-action="EquipmentCreate" class="btn btn-primary">Thêm thiết bị</a>
+          <a asp-action="EquipmentDistribute" class="btn btn-info">Distribute Equipment</a>
+          <a asp-action="EquipmentTransfer" class="btn btn-secondary">Transfer Equipment</a>
+          <a asp-action="EquipmentInventory" class="btn btn-success">Inventory</a>
+          <a asp-action="EquipmentCreate" class="btn btn-primary">Add Equipment</a>
         </div>
       </div>
 
@@ -22,9 +22,9 @@
         <div class="card-body">
           <form method="get" class="row g-3">
             <div class="col-md-4">
-              <label class="form-label">Lọc theo cửa hàng:</label>
+              <label class="form-label">Filter by Store:</label>
               <select name="storeId" class="form-select" onchange="this.form.submit()">
-                <option value="">Tất cả cửa hàng</option>
+                <option value="">All Stores</option>
                 @if (ViewBag.Stores != null)
                 {
                 @foreach (var store in ViewBag.Stores)
@@ -37,19 +37,19 @@
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Lọc theo trạng thái:</label>
+              <label class="form-label">Filter by Status:</label>
               <select name="status" class="form-select" onchange="this.form.submit()">
-                <option value="">Tất cả trạng thái</option>
-                <option value="1" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 1)">Trong kho</option>
-                <option value="2" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 2)">Đã gán</option>
-                <option value="3" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 3)">Đã lắp đặt</option>
-                <option value="4" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 4)">Đã bán</option>
-                <option value="5" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 5)">Đã trả lại</option>
-                <option value="6" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 6)">Bảo trì</option>
+                <option value="">All Status</option>
+                <option value="1" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 1)">In Stock</option>
+                <option value="2" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 2)">Assigned</option>
+                <option value="3" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 3)">Installed</option>
+                <option value="4" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 4)">Sold</option>
+                <option value="5" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 5)">Returned</option>
+                <option value="6" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 6)">Maintenance</option>
               </select>
             </div>
             <div class="col-md-4 d-flex align-items-end">
-              <a asp-action="EquipmentList" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+              <a asp-action="EquipmentList" class="btn btn-outline-secondary">Clear Filter</a>
             </div>
           </form>
         </div>
@@ -78,17 +78,17 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Tên thiết bị</th>
-              <th>Số serial</th>
-              <th>Loại</th>
+              <th>Equipment Name</th>
+              <th>Serial Number</th>
+              <th>Type</th>
               <th>Model</th>
-              <th>Nhà cung cấp</th>
-              <th>Cửa hàng</th>
-              <th>Giá</th>
-              <th>Bảo hành</th>
-              <th>Ngày tạo</th>
-              <th>Trạng thái</th>
-              <th>Hành động</th>
+              <th>Vendor</th>
+              <th>Store</th>
+              <th>Price</th>
+              <th>Warranty</th>
+              <th>Created Date</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -124,14 +124,14 @@
                 }
                 else
                 {
-                <span class="text-muted">Chưa phân bổ</span>
+                <span class="text-muted">Not Assigned</span>
                 }
               </td>
               <td>
                 <strong>@device.Price.ToString("C")</strong>
               </td>
               <td>
-                @device.WarrantyPeriodMonths tháng
+                @device.WarrantyPeriodMonths month(s)
               </td>
               <td>@device.CreatedDate.ToString("dd/MM/yyyy")</td>
               <td>
@@ -148,26 +148,26 @@
                 };
                 var statusText = device.Status switch
                 {
-                Nexus.Core.Models.EquipmentStatus.InStock => "Trong kho",
-                Nexus.Core.Models.EquipmentStatus.Assigned => "Đã gán",
-                Nexus.Core.Models.EquipmentStatus.Installed => "Đã lắp đặt",
-                Nexus.Core.Models.EquipmentStatus.Sold => "Đã bán",
-                Nexus.Core.Models.EquipmentStatus.Returned => "Đã trả lại",
-                Nexus.Core.Models.EquipmentStatus.Maintenance => "Bảo trì",
+                Nexus.Core.Models.EquipmentStatus.InStock => "In Stock",
+                Nexus.Core.Models.EquipmentStatus.Assigned => "Assigned",
+                Nexus.Core.Models.EquipmentStatus.Installed => "Installed",
+                Nexus.Core.Models.EquipmentStatus.Sold => "Sold",
+                Nexus.Core.Models.EquipmentStatus.Returned => "Returned",
+                Nexus.Core.Models.EquipmentStatus.Maintenance => "Maintenance",
                 _ => device.Status.ToString()
                 };
                 }
                 <span class="badge @statusBadgeClass">@statusText</span>
                 @if (!device.IsActive)
                 {
-                <span class="badge bg-danger ms-1">Ngừng hoạt động</span>
+                <span class="badge bg-danger ms-1">Inactive</span>
                 }
               </td>
               <td>
-                <a asp-action="EquipmentEdit" asp-route-id="@device.Id" class="btn btn-sm btn-warning">Sửa</a>
-                <form asp-action="EquipmentDelete" asp-route-id="@device.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa thiết bị này?');">
+                <a asp-action="EquipmentEdit" asp-route-id="@device.Id" class="btn btn-sm btn-warning">Edit</a>
+                <form asp-action="EquipmentDelete" asp-route-id="@device.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this equipment?');">
                   @Html.AntiForgeryToken()
-                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                 </form>
               </td>
             </tr>
@@ -177,7 +177,7 @@
             else
             {
             <tr>
-              <td colspan="12" class="text-center">Chưa có thiết bị</td>
+              <td colspan="12" class="text-center">No equipment found</td>
             </tr>
             }
           </tbody>

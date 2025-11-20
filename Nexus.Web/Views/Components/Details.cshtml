@@ -33,38 +33,38 @@ ViewData["Title"] = Model.Name;
           {
           <p class="lead">
             <i class="fas fa-tachometer-alt text-primary"></i>
-            Tốc độ: <strong>@Model.Speed</strong>
+            Speed: <strong>@Model.Speed</strong>
           </p>
           }
 
           @if (!string.IsNullOrEmpty(Model.Description))
           {
           <div class="mt-4">
-            <h5>Mô tả</h5>
+            <h5>Description</h5>
             <p class="text-muted">@Model.Description</p>
           </div>
           }
 
           <div class="mt-4">
-            <h5>Thông tin chi tiết</h5>
+            <h5>Detailed Information</h5>
             <table class="table table-borderless">
               <tbody>
                 <tr>
-                  <td><i class="fas fa-clock text-primary"></i> Thời hạn:</td>
-                  <td><strong>@Model.DurationMonths tháng</strong></td>
+                  <td><i class="fas fa-clock text-primary"></i> Duration:</td>
+                  <td><strong>@Model.DurationMonths months</strong></td>
                 </tr>
                 <tr>
-                  <td><i class="fas fa-hourglass-half text-primary"></i> Giới hạn giờ:</td>
-                  <td><strong>@(Model.HoursLimit.HasValue ? Model.HoursLimit + " giờ/tháng" : "Không giới hạn")</strong></td>
+                  <td><i class="fas fa-hourglass-half text-primary"></i> Hours Limit:</td>
+                  <td><strong>@(Model.HoursLimit.HasValue ? Model.HoursLimit + " hours/month" : "Unlimited")</strong></td>
                 </tr>
                 <tr>
-                  <td><i class="fas fa-money-bill text-primary"></i> Đặt cọc:</td>
+                  <td><i class="fas fa-money-bill text-primary"></i> Security Deposit:</td>
                   <td><strong>@Model.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong></td>
                 </tr>
                 @if (Model.Service != null)
                 {
                 <tr>
-                  <td><i class="fas fa-tag text-primary"></i> Danh mục:</td>
+                  <td><i class="fas fa-tag text-primary"></i> Category:</td>
                   <td><strong>@Model.Service.Name</strong></td>
                 </tr>
                 }
@@ -74,10 +74,10 @@ ViewData["Title"] = Model.Name;
 
           <div class="mt-4 d-flex gap-2">
             <a asp-action="Index" class="btn btn-outline-secondary">
-              <i class="fas fa-arrow-left"></i> Quay lại
+              <i class="fas fa-arrow-left"></i> Back
             </a>
             <a asp-action="OrderService" asp-route-id="@Model.Id" class="btn btn-primary flex-grow-1">
-              <i class="fas fa-check-circle"></i> Đăng ký ngay
+              <i class="fas fa-check-circle"></i> Register Now
             </a>
           </div>
         </div>
@@ -87,32 +87,32 @@ ViewData["Title"] = Model.Name;
     <div class="col-lg-4">
       <div class="card order-summary">
         <div class="card-body">
-          <h5 class="mb-3">Tóm tắt giá</h5>
+          <h5 class="mb-3">Price Summary</h5>
           <div class="d-flex justify-content-between mb-2">
-            <span>Phí hàng tháng:</span>
+            <span>Monthly Fee:</span>
             <strong>@Model.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
           </div>
           <div class="d-flex justify-content-between mb-2">
-            <span>Phí đặt cọc:</span>
+            <span>Security Deposit:</span>
             <strong>@Model.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
           </div>
           <hr />
           <div class="d-flex justify-content-between">
-            <span><strong>Tổng thanh toán ban đầu:</strong></span>
+            <span><strong>Initial Total Payment:</strong></span>
             <h4 class="text-primary mb-0">@((Model.Price + Model.SecurityDeposit).ToString("C0", CultureInfo.GetCultureInfo("en-US")))</h4>
           </div>
-          <small class="text-muted">* Phí đặt cọc sẽ được hoàn lại khi kết thúc hợp đồng</small>
+          <small class="text-muted">* Security deposit will be refunded when the contract ends</small>
         </div>
       </div>
 
       <div class="card mt-3">
         <div class="card-body">
-          <h6 class="mb-3"><i class="fas fa-info-circle"></i> Lưu ý</h6>
+          <h6 class="mb-3"><i class="fas fa-info-circle"></i> Notes</h6>
           <ul class="list-unstyled text-muted small">
-            <li class="mb-2"><i class="fas fa-check text-success"></i> Miễn phí lắp đặt</li>
-            <li class="mb-2"><i class="fas fa-check text-success"></i> Bảo hành thiết bị 12 tháng</li>
-            <li class="mb-2"><i class="fas fa-check text-success"></i> Hỗ trợ kỹ thuật 24/7</li>
-            <li><i class="fas fa-check text-success"></i> Đổi gói dịch vụ linh hoạt</li>
+            <li class="mb-2"><i class="fas fa-check text-success"></i> Free Installation</li>
+            <li class="mb-2"><i class="fas fa-check text-success"></i> Warranty 12 months</li>
+            <li class="mb-2"><i class="fas fa-check text-success"></i> Technical Support 24/7</li>
+            <li><i class="fas fa-check text-success"></i> Flexible service plan change</li>
           </ul>
         </div>
       </div>

@@ -47,7 +47,7 @@ public class VendorController : Controller
             _context.Add(vendor);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Nhà cung cấp đã được tạo thành công!";
+            TempData["SuccessMessage"] = "Vendor has been created successfully!";
             return RedirectToAction(nameof(VendorList));
         }
         
@@ -89,7 +89,7 @@ public class VendorController : Controller
                 _context.Update(vendor);
                 await _context.SaveChangesAsync();
                 
-                TempData["SuccessMessage"] = "Nhà cung cấp đã được cập nhật thành công!";
+                TempData["SuccessMessage"] = "Vendor has been updated successfully!";
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -121,7 +121,7 @@ public class VendorController : Controller
             _context.Vendors.Remove(vendor);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Nhà cung cấp đã được xóa thành công!";
+            TempData["SuccessMessage"] = "Vendor has been deleted successfully!";
         }
 
         return RedirectToAction(nameof(VendorList));

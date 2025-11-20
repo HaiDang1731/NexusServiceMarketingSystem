@@ -153,10 +153,10 @@ public class OrderController : Controller
         order.Notes = notes?.Trim() ?? string.Empty;
         order.UpdatedDate = DateTime.Now;
 
-        AddOrderActivity(order, "Cập nhật", "Đã cập nhật thông tin lắp đặt/ghi chú.");
+        AddOrderActivity(order, "Update", "Updated installation information/notes.");
 
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã cập nhật thông tin đơn hàng.";
+        TempData["Success"] = "Order information has been updated.";
         return RedirectToAction(nameof(Review), new { id });
     }
 
@@ -172,17 +172,17 @@ public class OrderController : Controller
 
         if (order.Status != OrderStatus.Pending)
         {
-            TempData["Error"] = "Đơn hàng đã được xử lý trước đó.";
+            TempData["Error"] = "Order has already been processed.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
         order.Status = OrderStatus.Confirmed;
         order.CancellationReason = null;
         order.UpdatedDate = DateTime.Now;
-        AddOrderActivity(order, "Tiếp nhận", "Đơn hàng đã được tiếp nhận để xử lý.");
+        AddOrderActivity(order, "Accept", "Order has been accepted for processing.");
 
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã tiếp nhận đơn hàng. Vui lòng gán kỹ thuật viên.";
+        TempData["Success"] = "Order has been accepted. Please assign a technician.";
         return RedirectToAction(nameof(Review), new { id });
     }
 
@@ -192,7 +192,7 @@ public class OrderController : Controller
     {
         if (string.IsNullOrWhiteSpace(reason))
         {
-            TempData["Error"] = "Vui lòng nhập lý do từ chối.";
+            TempData["Error"] = "Please enter a cancellation reason.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
@@ -204,17 +204,17 @@ public class OrderController : Controller
 
         if (order.Status == OrderStatus.Cancelled)
         {
-            TempData["Error"] = "Đơn hàng đã được hủy trước đó.";
+            TempData["Error"] = "Order has already been cancelled.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
         order.Status = OrderStatus.Cancelled;
         order.CancellationReason = reason.Trim();
         order.UpdatedDate = DateTime.Now;
-        AddOrderActivity(order, "Từ chối", $"Đơn hàng bị từ chối: {reason.Trim()}");
+        AddOrderActivity(order, "Reject", $"Order rejected: {reason.Trim()}");
 
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã từ chối đơn hàng và ghi nhận lý do.";
+        TempData["Success"] = "Order has been rejected and reason recorded.";
         return RedirectToAction(nameof(OrderList));
     }
 
@@ -224,7 +224,7 @@ public class OrderController : Controller
     {
         if (equipmentIds == null || equipmentIds.Length == 0)
         {
-            TempData["Error"] = "Vui lòng chọn thiết bị để gán.";
+            TempData["Error"] = "Please select equipment to assign.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
@@ -240,7 +240,7 @@ public class OrderController : Controller
 
         if (equipments.Count == 0)
         {
-            TempData["Error"] = "Không tìm thấy thiết bị hợp lệ.";
+            TempData["Error"] = "No valid equipment found.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
@@ -262,11 +262,11 @@ public class OrderController : Controller
         if (assignedNames.Any())
         {
             var names = string.Join(", ", assignedNames);
-            AddOrderActivity(order, "Gán thiết bị", $"Đã gán thiết bị: {names}");
+            AddOrderActivity(order, "Assign Equipment", $"Assigned equipment: {names}");
         }
 
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã cập nhật danh sách thiết bị cho đơn.";
+        TempData["Success"] = "Equipment list for order has been updated.";
         return RedirectToAction(nameof(Review), new { id });
     }
 
@@ -298,19 +298,19 @@ public class OrderController : Controller
 
         if (technician == null)
         {
-            TempData["Error"] = "Không tìm thấy kỹ thuật viên.";
+            TempData["Error"] = "Technician not found.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
         if (technician.PrimaryStoreId.HasValue && technician.PrimaryStoreId != order.StoreId)
         {
-            TempData["Error"] = "Kỹ thuật viên được chọn không thuộc cửa hàng xử lý đơn.";
+            TempData["Error"] = "Selected technician does not belong to the order processing store.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
         if (order.Status == OrderStatus.Cancelled)
         {
-            TempData["Error"] = "Đơn đã bị hủy, không thể gán kỹ thuật viên.";
+            TempData["Error"] = "Order has been cancelled, cannot assign technician.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
@@ -343,7 +343,7 @@ public class OrderController : Controller
                 Notes = notes?.Trim() ?? string.Empty,
                 RequiredEquipment = assignedEquipment.Any()
                     ? string.Join(", ", assignedEquipment)
-                    : "Theo cấu hình gói"
+                    : "As per plan configuration"
             };
 
             _context.TechnicianTasks.Add(task);
@@ -361,10 +361,10 @@ public class OrderController : Controller
         technician.Status = TechnicianStatus.Busy;
         technician.LastAssignedDate = DateTime.Now;
 
-        AddOrderActivity(order, "Gán kỹ thuật", $"Đã gán kỹ thuật viên {technician.EmployeeCode} cho đơn.");
+        AddOrderActivity(order, "Assign Technician", $"Assigned technician {technician.EmployeeCode} to order.");
 
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã gán kỹ thuật viên cho đơn hàng.";
+        TempData["Success"] = "Technician has been assigned to the order.";
         return RedirectToAction(nameof(Review), new { id });
     }
 
@@ -397,18 +397,18 @@ public class OrderController : Controller
         var plan = await _context.Plans.FirstOrDefaultAsync(p => p.Id == input.PlanId && p.IsActive);
         if (plan == null)
         {
-            ModelState.AddModelError(nameof(input.PlanId), "Gói dịch vụ không hợp lệ.");
+            ModelState.AddModelError(nameof(input.PlanId), "Invalid service plan.");
         }
 
         var store = await _context.Stores.FirstOrDefaultAsync(s => s.Id == input.StoreId && s.IsActive);
         if (store == null)
         {
-            ModelState.AddModelError(nameof(input.StoreId), "Cửa hàng không hợp lệ.");
+            ModelState.AddModelError(nameof(input.StoreId), "Invalid store.");
         }
 
         if (staffStoreId.HasValue && input.StoreId != staffStoreId.Value)
         {
-            ModelState.AddModelError(nameof(input.StoreId), "Bạn không được phép tạo đơn cho cửa hàng khác.");
+            ModelState.AddModelError(nameof(input.StoreId), "You are not allowed to create orders for other stores.");
         }
 
         if (!ModelState.IsValid)
@@ -459,18 +459,18 @@ public class OrderController : Controller
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
-            AddOrderActivity(order, "Tạo đơn", $"Đơn được tạo tại cửa hàng {store!.Name}.");
+            AddOrderActivity(order, "Create Order", $"Order created at store {store!.Name}.");
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            TempData["Success"] = $"Đã tạo đơn hàng {orderNumber}.";
+            TempData["Success"] = $"Order {orderNumber} has been created.";
             return RedirectToAction(nameof(OrderList));
         }
         catch (Exception ex)
         {
             await transaction.RollbackAsync();
-            _logger.LogError(ex, "Lỗi khi tạo đơn hàng trực tiếp.");
-            ModelState.AddModelError(string.Empty, "Có lỗi xảy ra, vui lòng thử lại.");
+            _logger.LogError(ex, "Error creating order directly.");
+            ModelState.AddModelError(string.Empty, "An error occurred, please try again.");
             await LoadDropdownsAsync(staffStoreId);
             ViewBag.LockStoreSelection = staffStoreId.HasValue;
             ViewBag.ForcedStoreId = staffStoreId;
@@ -501,7 +501,7 @@ public class OrderController : Controller
 
         if (order.Status == OrderStatus.Cancelled)
         {
-            TempData["Error"] = "Đơn đã bị hủy, không thể điều chỉnh gói.";
+            TempData["Error"] = "Order has been cancelled, cannot change plan.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
@@ -510,13 +510,13 @@ public class OrderController : Controller
 
         if (plan == null)
         {
-            TempData["Error"] = "Gói dịch vụ không hợp lệ.";
+            TempData["Error"] = "Invalid service plan.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
         if (plan.Id == order.PlansId)
         {
-            TempData["Info"] = "Đơn hàng đã sử dụng gói này.";
+            TempData["Info"] = "Order is already using this plan.";
             return RedirectToAction(nameof(Review), new { id });
         }
 
@@ -525,10 +525,10 @@ public class OrderController : Controller
         order.SecurityDeposit = plan.SecurityDeposit;
         order.UpdatedDate = DateTime.Now;
 
-        AddOrderActivity(order, "Đổi gói", $"Đổi sang gói {plan.Name}.");
+        AddOrderActivity(order, "Change Plan", $"Changed to plan {plan.Name}.");
 
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã cập nhật gói dịch vụ cho đơn hàng.";
+        TempData["Success"] = "Service plan for order has been updated.";
         return RedirectToAction(nameof(Review), new { id });
     }
 
@@ -674,7 +674,7 @@ public class OrderController : Controller
                 t.Id,
                 t.EmployeeCode,
                 FullName = t.User.FullName ?? t.User.Email ?? "Technician",
-                StoreName = t.PrimaryStore != null ? t.PrimaryStore.Name : "Chưa gán cửa hàng",
+                StoreName = t.PrimaryStore != null ? t.PrimaryStore.Name : "No store assigned",
                 IsSameStore = t.PrimaryStoreId == order.StoreId,
                 t.Status
             })
@@ -684,7 +684,7 @@ public class OrderController : Controller
             .Select(t => new SelectListItem
             {
                 Value = t.Id.ToString(),
-                Text = $"{t.EmployeeCode} - {t.FullName} [{t.StoreName}] {(t.Status == TechnicianStatus.Busy ? "(Đang bận)" : string.Empty)}"
+                Text = $"{t.EmployeeCode} - {t.FullName} [{t.StoreName}] {(t.Status == TechnicianStatus.Busy ? "(Busy)" : string.Empty)}"
             })
             .ToList();
 

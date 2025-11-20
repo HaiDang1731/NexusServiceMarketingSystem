@@ -5,7 +5,7 @@
 @{
 var actionName = ViewContext.RouteData.Values["action"]?.ToString();
 var isEdit = actionName == "AccountEdit" || (Model != null && !string.IsNullOrEmpty(Model.Id) && ViewBag.CurrentRole != null);
-ViewData["Title"] = isEdit ? "Sửa Tài khoản" : "Thêm Tài khoản";
+ViewData["Title"] = isEdit ? "Edit Account" : "Add Account";
 var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
     var currentRole = ViewBag.CurrentRole as string ?? string.Empty;
     var technicianProfile = ViewBag.TechnicianProfile as TechnicianProfile;
@@ -24,7 +24,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
             <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
           </div>
           <div class="ms-auto py-2 py-md-0">
-            <a asp-action="AccountList" class="btn btn-secondary">Quay lại</a>
+            <a asp-action="AccountList" class="btn btn-secondary">Back</a>
           </div>
         </div>
 
@@ -47,7 +47,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
         @if (!ViewData.ModelState.IsValid)
         {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-          <h6>Có lỗi xảy ra:</h6>
+          <h6>Errors occurred:</h6>
           @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
           {
           <div>• @err.ErrorMessage</div>
@@ -58,7 +58,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
 
         <div class="row">
           <div class="col-lg-8">
-            <form asp-action="@(isEdit ? "AccountEdit" : "AccountCreate" )" method="post" class="row g-3">
+            <form asp-action="@(isEdit ? " AccountEdit" : "AccountCreate" )" method="post" class="row g-3">
               @Html.AntiForgeryToken()
               @if (isEdit)
               {
@@ -68,9 +68,9 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
 
               <div class="col-md-6">
                 <label asp-for="FullName" class="form-label">
-                  <strong>Họ và tên</strong>
+                  <strong>Full Name</strong>
                 </label>
-                <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên" />
+                <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
                 <span asp-validation-for="FullName" class="text-danger"></span>
               </div>
 
@@ -78,32 +78,32 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
                 <label asp-for="Email" class="form-label">
                   <strong>Email <span class="text-danger">*</span></strong>
                 </label>
-                <input asp-for="Email" type="email" class="form-control" placeholder="Nhập email" required />
+                <input asp-for="Email" type="email" class="form-control" placeholder="Enter email" required />
                 <span asp-validation-for="Email" class="text-danger"></span>
               </div>
 
               <div class="col-md-6">
                 <label for="password" class="form-label">
-                  <strong>Mật khẩu @(isEdit ? "(để trống nếu không đổi)" : "") <span class="text-danger">@(isEdit ? "" : "*")</span></strong>
+                  <strong>Password @(isEdit ? "(leave blank if not changing)" : "") <span class="text-danger">@(isEdit ? "" : "*")</span></strong>
                 </label>
-                <input type="password" name="password" id="password" class="form-control" placeholder="@(isEdit ? " Nhập mật khẩu mới (tối thiểu 6 ký tự)" : "Nhập mật khẩu (tối thiểu 6 ký tự)" )" @(isEdit ? "" : "required" ) />
+                <input type="password" name="password" id="password" class="form-control" placeholder="@(isEdit ? " Enter new password (minimum 6 characters)" : "Enter password (minimum 6 characters)" )" @(isEdit ? "" : "required" ) />
                 <span class="text-danger" id="password-error"></span>
                 @if (isEdit)
                 {
-                <small class="form-text text-muted">Để trống nếu không muốn thay đổi mật khẩu</small>
+                <small class="form-text text-muted">Leave blank if you don't want to change password</small>
                 }
                 else
                 {
-                <small class="form-text text-muted">Mật khẩu phải có ít nhất 6 ký tự, bao gồm chữ hoa, chữ thường và số</small>
+                <small class="form-text text-muted">Password must be at least 6 characters long, including uppercase, lowercase and numbers</small>
                 }
               </div>
 
               <div class="col-md-6">
                 <label for="role" class="form-label">
-                  <strong>Vai trò <span class="text-danger">*</span></strong>
+                  <strong>Role <span class="text-danger">*</span></strong>
                 </label>
                 <select name="role" id="role" class="form-control" required>
-                  <option value="">-- Chọn vai trò --</option>
+                  <option value="">-- Select Role --</option>
                   @if (ViewBag.Roles != null)
                   {
                   @foreach (var role in ViewBag.Roles)
@@ -119,10 +119,10 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
 
               <div class="col-md-6 role-specific field-store" data-role-field="StoreStaff" style="display:none;">
                 <label class="form-label">
-                  <strong>Cửa hàng phụ trách <span class="text-danger">*</span></strong>
+                  <strong>Responsible Store <span class="text-danger">*</span></strong>
                 </label>
                 <select name="storeId" class="form-control">
-                  <option value="">-- Chọn cửa hàng --</option>
+                  <option value="">-- Select Store --</option>
                   @foreach (var store in stores)
                   {
                   var isSelectedStore = selectedStoreId.HasValue && selectedStoreId.Value == store.Id;
@@ -139,9 +139,9 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
 
               <div class="col-md-6 role-specific field-tech" data-role-field="Technician" style="display:none;">
                 <label class="form-label">
-                  <strong>Mã nhân viên kỹ thuật <span class="text-danger">*</span></strong>
+                  <strong>Technician Employee Code <span class="text-danger">*</span></strong>
                 </label>
-                <input type="text" name="technicianEmployeeCode" class="form-control" value="@technicianCode" placeholder="Nhập mã nhân viên" />
+                <input type="text" name="technicianEmployeeCode" class="form-control" value="@technicianCode" placeholder="Enter employee code" />
                 @if (!string.IsNullOrEmpty(technicianCodeError))
                 {
                 <span class="text-danger">@technicianCodeError</span>
@@ -150,10 +150,10 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
 
               <div class="col-md-6 role-specific field-tech" data-role-field="Technician" style="display:none;">
                 <label class="form-label">
-                  <strong>Cửa hàng chính <span class="text-danger">*</span></strong>
+                  <strong>Primary Store <span class="text-danger">*</span></strong>
                 </label>
                 <select name="technicianStoreId" class="form-control">
-                  <option value="">-- Chọn cửa hàng --</option>
+                  <option value="">-- Select Store --</option>
                   @foreach (var store in stores)
                   {
                   var isSelectedTechStore = technicianStoreId.HasValue && technicianStoreId.Value == store.Id;
@@ -173,7 +173,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
                   <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
                   <input type="hidden" asp-for="IsActive" value="false" />
                   <label asp-for="IsActive" class="form-check-label">
-                    <strong>Kích hoạt tài khoản</strong>
+                    <strong>Activate Account</strong>
                   </label>
                 </div>
               </div>
@@ -181,16 +181,16 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
               @if (isEdit)
               {
               <div class="col-md-6">
-                <label class="form-label">Ngày tạo:</label>
+                <label class="form-label">Created Date:</label>
                 <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
               </div>
               }
 
               <div class="col-12">
                 <button type="submit" class="btn btn-primary">
-                  @(isEdit ? "Cập nhật tài khoản" : "Tạo tài khoản")
+                  @(isEdit ? "Update Account" : "Create Account")
                 </button>
-                <a asp-action="AccountList" class="btn btn-outline-secondary ms-2">Hủy</a>
+                <a asp-action="AccountList" class="btn btn-outline-secondary ms-2">Cancel</a>
               </div>
             </form>
           </div>
@@ -198,27 +198,27 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
           <div class="col-lg-4">
             <div class="card">
               <div class="card-header">
-                <h5 class="card-title">Hướng dẫn</h5>
+                <h5 class="card-title">Guidelines</h5>
               </div>
               <div class="card-body">
-                <h6 class="text-semibold">Thông tin bắt buộc:</h6>
+                <h6 class="text-semibold">Required Information:</h6>
                 <ul class="list-unstyled">
                   <li><i class="icon-checkmark text-success"></i> Email</li>
-                  <li><i class="icon-checkmark text-success"></i> Mật khẩu @(isEdit ? "(khi tạo mới)" : "")</li>
-                  <li><i class="icon-checkmark text-success"></i> Vai trò</li>
+                  <li><i class="icon-checkmark text-success"></i> Password @(isEdit ? "(when creating new)" : "")</li>
+                  <li><i class="icon-checkmark text-success"></i> Role</li>
                 </ul>
 
-                <h6 class="text-semibold mt-3">Thông tin tùy chọn:</h6>
+                <h6 class="text-semibold mt-3">Optional Information:</h6>
                 <ul class="list-unstyled">
-                  <li><i class="icon-checkmark text-info"></i> Họ và tên</li>
-                  <li><i class="icon-checkmark text-info"></i> Trạng thái kích hoạt</li>
+                  <li><i class="icon-checkmark text-info"></i> Full Name</li>
+                  <li><i class="icon-checkmark text-info"></i> Activation Status</li>
                 </ul>
 
-                <h6 class="text-semibold mt-3">Lưu ý:</h6>
+                <h6 class="text-semibold mt-3">Note:</h6>
                 <p class="text-muted">
-                  - Email phải là duy nhất trong hệ thống.<br />
-                  - Mật khẩu phải có ít nhất 6 ký tự, bao gồm chữ hoa, chữ thường và số.<br />
-                  - Khi chỉnh sửa, để trống mật khẩu nếu không muốn thay đổi.
+                  - Email must be unique in the system.<br />
+                  - Password must be at least 6 characters long, including uppercase, lowercase and numbers.<br />
+                  - When editing, leave password blank if you don't want to change it.
                 </p>
               </div>
             </div>

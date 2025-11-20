@@ -17,7 +17,7 @@ public class TechnicianDashboardViewModel
     public int ActiveConnections { get; set; }
     
     public List<TechnicianTask> RecentTasks { get; set; } = new();
-    public List<TechnicianTask> UrgentTasks { get; set; } = new(); // Tasks cần xử lý gấp
+    public List<TechnicianTask> UrgentTasks { get; set; } = new(); // Urgent tasks requiring immediate attention
     public List<Connections> RecentConnections { get; set; } = new();
     
     public TechnicianProfile? Profile { get; set; }

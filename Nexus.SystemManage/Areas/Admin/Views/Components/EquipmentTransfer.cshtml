@@ -1,17 +1,17 @@
 @model IEnumerable<Nexus.Core.Models.Equipment>
   @{
-  ViewData["Title"] = "Chuyển thiết bị";
+  ViewData["Title"] = "Transfer Equipment";
   }
 
   <div class="container">
     <div class="page-inner">
       <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-          <h3 class="fw-bold mb-3">Chuyển thiết bị giữa các cửa hàng</h3>
-          <p class="text-muted">Chuyển thiết bị từ cửa hàng này sang cửa hàng khác</p>
+          <h3 class="fw-bold mb-3">Transfer Equipment Between Stores</h3>
+          <p class="text-muted">Transfer equipment from one store to another</p>
         </div>
         <div class="ms-auto py-2 py-md-0">
-          <a asp-action="EquipmentList" class="btn btn-secondary">Quay lại</a>
+          <a asp-action="EquipmentList" class="btn btn-secondary">Back</a>
         </div>
       </div>
 
@@ -36,9 +36,9 @@
         <div class="card-body">
           <form method="get" class="row g-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Lọc theo cửa hàng nguồn:</strong></label>
+              <label class="form-label"><strong>Filter by Source Store:</strong></label>
               <select name="fromStoreId" class="form-select" onchange="this.form.submit()">
-                <option value="">Tất cả cửa hàng</option>
+                <option value="">All Stores</option>
                 @if (ViewBag.Stores != null)
                 {
                 @foreach (var store in ViewBag.Stores)
@@ -51,7 +51,7 @@
               </select>
             </div>
             <div class="col-md-6 d-flex align-items-end">
-              <a asp-action="EquipmentTransfer" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+              <a asp-action="EquipmentTransfer" class="btn btn-outline-secondary">Clear Filter</a>
             </div>
           </form>
         </div>
@@ -64,9 +64,9 @@
           <div class="card-body">
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label"><strong>Chọn cửa hàng đích:</strong></label>
+                <label class="form-label"><strong>Select Destination Store:</strong></label>
                 <select name="toStoreId" class="form-select" required>
-                  <option value="">-- Chọn cửa hàng đích --</option>
+                  <option value="">-- Select Destination Store --</option>
                   @if (ViewBag.Stores != null)
                   {
                   @foreach (var store in ViewBag.Stores)
@@ -78,7 +78,7 @@
               </div>
               <div class="col-md-6 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary" id="btnTransfer" disabled>
-                  Chuyển thiết bị đã chọn
+                  Transfer Selected Equipment
                 </button>
               </div>
             </div>
@@ -93,12 +93,12 @@
                   <input type="checkbox" id="selectAll" />
                 </th>
                 <th>#</th>
-                <th>Tên thiết bị</th>
-                <th>Số serial</th>
-                <th>Loại</th>
+                <th>Equipment Name</th>
+                <th>Serial Number</th>
+                <th>Type</th>
                 <th>Model</th>
-                <th>Cửa hàng hiện tại</th>
-                <th>Giá</th>
+                <th>Current Store</th>
+                <th>Price</th>
               </tr>
             </thead>
             <tbody>
@@ -123,7 +123,7 @@
                   }
                   else
                   {
-                  <span class="text-muted">Chưa phân bổ</span>
+                  <span class="text-muted">Not Assigned</span>
                   }
                 </td>
                 <td><strong>@device.Price.ToString("C")</strong></td>
@@ -135,7 +135,7 @@
               {
               <tr>
                 <td colspan="8" class="text-center text-muted">
-                  Không có thiết bị nào trong kho
+                  No equipment in stock
                 </td>
               </tr>
               }

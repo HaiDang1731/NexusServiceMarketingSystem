@@ -2,52 +2,51 @@
 @using Nexus.Core.Models
 
 <div class="container page-inner">
-    <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <div>
-                <h4 class="mb-0">Kiểm tra kết nối #@Model.ConnectionId</h4>
-                <small class="text-muted">Dịch vụ: @Model.ServiceName</small>
-            </div>
-            <a asp-area="Technician" asp-controller="Connection" asp-action="Index" class="btn btn-light">
-                <i class="fas fa-arrow-left me-1"></i>Danh sách
-            </a>
-        </div>
-        <div class="card-body">
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="border rounded p-3 h-100">
-                        <h6 class="text-uppercase text-muted">Thông tin chung</h6>
-                        <p class="mb-1"><strong>Loại:</strong> @Model.ServiceType</p>
-                        <p class="mb-1"><strong>Trạng thái:</strong> @Model.Status</p>
-                        <p class="mb-0"><strong>Thiết lập:</strong> @Model.StartDate.ToString("dd/MM/yyyy")</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="border rounded p-3 h-100">
-                        <h6 class="text-uppercase text-muted">Tài khoản</h6>
-                        <p class="mb-1"><strong>User:</strong> @Model.Username</p>
-                        <p class="mb-1"><strong>Password:</strong> @Model.Password</p>
-                        <p class="mb-0"><strong>Hotline:</strong> @Model.PhoneNumber</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="border rounded p-3 h-100">
-                        <h6 class="text-uppercase text-muted">Ghi chú</h6>
-                        <p class="mb-0">@(!string.IsNullOrWhiteSpace(Model.Notes) ? Model.Notes : "Không có ghi chú.")</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="alert alert-info mt-4">
-                <h6 class="mb-2"><i class="fas fa-info-circle me-2"></i>Hướng dẫn kiểm tra</h6>
-                <ul class="mb-0">
-                    <li>Kiểm tra trạng thái modem/router và đèn tín hiệu.</li>
-                    <li>Xác minh thông tin đăng nhập PPPoE/VoIP.</li>
-                    <li>Thực hiện ping đến gateway nội bộ và máy chủ kiểm thử.</li>
-                    <li>Ghi chú lại tốc độ đo được hoặc lỗi phát sinh.</li>
-                </ul>
-            </div>
-        </div>
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="mb-0">Test Connection #@Model.ConnectionId</h4>
+        <small class="text-muted">Service: @Model.ServiceName</small>
+      </div>
+      <a asp-area="Technician" asp-controller="Connection" asp-action="Index" class="btn btn-light">
+        <i class="fas fa-arrow-left me-1"></i>List
+      </a>
     </div>
-</div>
+    <div class="card-body">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="border rounded p-3 h-100">
+            <h6 class="text-uppercase text-muted">General Information</h6>
+            <p class="mb-1"><strong>Type:</strong> @Model.ServiceType</p>
+            <p class="mb-1"><strong>Status:</strong> @Model.Status</p>
+            <p class="mb-0"><strong>Setup Date:</strong> @Model.StartDate.ToString("dd/MM/yyyy")</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="border rounded p-3 h-100">
+            <h6 class="text-uppercase text-muted">Account</h6>
+            <p class="mb-1"><strong>User:</strong> @Model.Username</p>
+            <p class="mb-1"><strong>Password:</strong> @Model.Password</p>
+            <p class="mb-0"><strong>Hotline:</strong> @Model.PhoneNumber</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="border rounded p-3 h-100">
+            <h6 class="text-uppercase text-muted">Notes</h6>
+            <p class="mb-0">@(!string.IsNullOrWhiteSpace(Model.Notes) ? Model.Notes : "No notes.")</p>
+          </div>
+        </div>
+      </div>
 
+      <div class="alert alert-info mt-4">
+        <h6 class="mb-2"><i class="fas fa-info-circle me-2"></i>Testing Guidelines</h6>
+        <ul class="mb-0">
+          <li>Check modem/router status and signal lights.</li>
+          <li>Verify PPPoE/VoIP login credentials.</li>
+          <li>Perform ping to internal gateway and test server.</li>
+          <li>Record measured speed or any errors encountered.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

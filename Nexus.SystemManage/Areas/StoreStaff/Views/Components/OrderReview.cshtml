@@ -1,6 +1,6 @@
 @model Nexus.Core.Models.Order
 @{
-ViewData["Title"] = $"Đơn hàng {Model.OrderNumber}";
+ViewData["Title"] = $"Order {Model.OrderNumber}";
 var canModify = ViewBag.CanModify as bool? ?? false;
 var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? Enumerable.Empty<Equipment>();
     var availableEquipment = ViewBag.AvailableEquipment as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
@@ -12,7 +12,7 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
 
                         <div class="page-inner">
                           <div class="page-header">
-                            <h3 class="fw-bold mb-3">Chi tiết đơn hàng</h3>
+                            <h3 class="fw-bold mb-3">Order Details</h3>
                             <ul class="breadcrumbs mb-3">
                               <li class="nav-home">
                                 <a asp-area="StoreStaff" asp-controller="Dashboard" asp-action="Index">
@@ -23,7 +23,7 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                 <i class="fas fa-angle-right"></i>
                               </li>
                               <li class="nav-item">
-                                <a asp-area="StoreStaff" asp-controller="Order" asp-action="OrderList">Đơn hàng</a>
+                                <a asp-area="StoreStaff" asp-controller="Order" asp-action="OrderList">Orders</a>
                               </li>
                               <li class="separator">
                                 <i class="fas fa-angle-right"></i>
@@ -62,48 +62,48 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                             <div class="col-lg-8">
                               <div class="card mb-4">
                                 <div class="card-header d-flex justify-content-between align-items-center">
-                                  <h4 class="mb-0">Thông tin đơn hàng</h4>
+                                  <h4 class="mb-0">Order Information</h4>
                                   <div class="d-flex gap-2">
                                     <form asp-action="Accept" method="post" class="d-inline">
                                       @Html.AntiForgeryToken()
                                       <input type="hidden" name="id" value="@Model.Id" />
                                       <button type="submit" class="btn btn-success" @(canModify ? null : "disabled" )>
-                                        <i class="fas fa-check"></i> Tiếp nhận
+                                        <i class="fas fa-check"></i> Accept
                                       </button>
                                     </form>
                                     <button type="button" class="btn btn-outline-danger" @(canModify ? null : "disabled" ) data-bs-toggle="modal" data-bs-target="#cancelModal">
-                                      <i class="fas fa-times"></i> Từ chối
+                                      <i class="fas fa-times"></i> Reject
                                     </button>
                                   </div>
                                 </div>
                                 <div class="card-body">
                                   <div class="row">
                                     <div class="col-md-6">
-                                      <h6 class="text-muted text-uppercase">Khách hàng</h6>
+                                      <h6 class="text-muted text-uppercase">Customer</h6>
                                       <p class="mb-2 fw-bold">@Model.Customer.FullName</p>
                                       <p class="mb-1"><i class="fas fa-phone me-2 text-primary"></i>@Model.Customer.PhoneNumber</p>
                                       <p class="mb-0"><i class="fas fa-envelope me-2 text-primary"></i>@Model.Customer.Email</p>
                                     </div>
                                     <div class="col-md-6">
-                                      <h6 class="text-muted text-uppercase">Trạng thái</h6>
+                                      <h6 class="text-muted text-uppercase">Status</h6>
                                       @switch (Model.Status)
                                       {
                                       case OrderStatus.Pending:
-                                      <span class="badge bg-warning text-dark">Chờ tiếp nhận</span>
+                                      <span class="badge bg-warning text-dark">Pending</span>
                                       break;
                                       case OrderStatus.Confirmed:
-                                      <span class="badge bg-success">Đã tiếp nhận</span>
+                                      <span class="badge bg-success">Accepted</span>
                                       break;
                                       case OrderStatus.Cancelled:
-                                      <span class="badge bg-danger">Đã từ chối</span>
+                                      <span class="badge bg-danger">Rejected</span>
                                       break;
                                       default:
                                       <span class="badge bg-secondary">@Model.Status</span>
                                       break;
                                       }
 
-                                      <p class="mt-3 mb-1"><strong>Mã đơn:</strong> @Model.OrderNumber</p>
-                                      <p class="mb-0"><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                                      <p class="mt-3 mb-1"><strong>Order Number:</strong> @Model.OrderNumber</p>
+                                      <p class="mb-0"><strong>Order Date:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
                                     </div>
                                   </div>
 
@@ -111,16 +111,16 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
 
                                   <div class="row">
                                     <div class="col-md-6">
-                                      <h6 class="text-muted text-uppercase">Gói dịch vụ</h6>
+                                      <h6 class="text-muted text-uppercase">Service Plan</h6>
                                       <p class="fw-bold mb-0">@Model.Plans.Name</p>
                                       <small class="text-muted">@Model.Plans.Service?.Category</small>
-                                      <p class="mb-1"><strong>Giá hàng tháng:</strong> @Model.Plans.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</p>
-                                      <p class="mb-0"><strong>Đặt cọc:</strong> @Model.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</p>
+                                      <p class="mb-1"><strong>Monthly Price:</strong> @Model.Plans.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</p>
+                                      <p class="mb-0"><strong>Security Deposit:</strong> @Model.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</p>
                                     </div>
                                     <div class="col-md-6">
-                                      <h6 class="text-muted text-uppercase">Cửa hàng xử lý</h6>
+                                      <h6 class="text-muted text-uppercase">Processing Store</h6>
                                       <p class="fw-bold mb-0">@Model.Store.Name</p>
-                                      <small class="text-muted">Mã thành phố: @Model.Store.CityCode</small>
+                                      <small class="text-muted">City Code: @Model.Store.CityCode</small>
                                       <p class="mb-0">@Model.Store.Address</p>
                                     </div>
                                   </div>
@@ -128,7 +128,7 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                   @if (Model.Status == OrderStatus.Cancelled && !string.IsNullOrWhiteSpace(Model.CancellationReason))
                                   {
                                   <div class="alert alert-warning mt-3 mb-0">
-                                    <strong>Lý do từ chối:</strong> @Model.CancellationReason
+                                    <strong>Rejection Reason:</strong> @Model.CancellationReason
                                   </div>
                                   }
                                 </div>
@@ -136,26 +136,26 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
 
                               <div class="card">
                                 <div class="card-header">
-                                  <h4 class="mb-0">Cập nhật thông tin lắp đặt</h4>
+                                  <h4 class="mb-0">Update Installation Information</h4>
                                 </div>
                                 <div class="card-body">
                                   <form asp-action="UpdateDetails" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@Model.Id" />
                                     <div class="mb-3">
-                                      <label class="form-label">Địa chỉ lắp đặt</label>
+                                      <label class="form-label">Installation Address</label>
                                       <textarea class="form-control" name="installationAddress" rows="2" required>@Model.InstallationAddress</textarea>
                                     </div>
                                     <div class="mb-3">
-                                      <label class="form-label">Ngày lắp đặt dự kiến</label>
+                                      <label class="form-label">Expected Installation Date</label>
                                       <input type="date" class="form-control" name="installationDate" value="@(Model.InstallationDate?.ToString(" yyyy-MM-dd"))" />
                                     </div>
                                     <div class="mb-3">
-                                      <label class="form-label">Ghi chú</label>
+                                      <label class="form-label">Notes</label>
                                       <textarea class="form-control" name="notes" rows="3">@Model.Notes</textarea>
                                     </div>
                                     <button type="submit" class="btn btn-primary">
-                                      <i class="fas fa-save"></i> Lưu thay đổi
+                                      <i class="fas fa-save"></i> Save Changes
                                     </button>
                                   </form>
                                 </div>
@@ -163,15 +163,15 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
 
                               <div class="card">
                                 <div class="card-header d-flex justify-content-between align-items-center">
-                                  <h4 class="mb-0">Đổi gói dịch vụ</h4>
-                                  <span class="badge bg-light text-dark">Hiện tại: @Model.Plans.Name</span>
+                                  <h4 class="mb-0">Change Service Plan</h4>
+                                  <span class="badge bg-light text-dark">Current: @Model.Plans.Name</span>
                                 </div>
                                 <div class="card-body">
                                   <form asp-action="UpdatePlan" method="post" class="row g-3">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@Model.Id" />
                                     <div class="col-md-8">
-                                      <label class="form-label">Chọn gói mới</label>
+                                      <label class="form-label">Select New Plan</label>
                                       <select name="newPlanId" class="form-select">
                                         @foreach (var option in planOptions)
                                         {
@@ -188,11 +188,11 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                     </div>
                                     <div class="col-md-4 d-flex align-items-end">
                                       <button type="submit" class="btn btn-outline-primary w-100">
-                                        <i class="fas fa-sync"></i> Cập nhật gói
+                                        <i class="fas fa-sync"></i> Update Plan
                                       </button>
                                     </div>
                                     <div class="col-12">
-                                      <small class="text-muted">Phí hàng tháng và đặt cọc sẽ tự cập nhật theo gói mới.</small>
+                                      <small class="text-muted">Monthly fee and security deposit will be automatically updated according to the new plan.</small>
                                     </div>
                                   </form>
                                 </div>
@@ -202,51 +202,51 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                             <div class="col-lg-4">
                               <div class="card mb-4">
                                 <div class="card-header">
-                                  <h4 class="mb-0">Tổng quan thanh toán</h4>
+                                  <h4 class="mb-0">Payment Overview</h4>
                                 </div>
                                 <div class="card-body">
                                   <div class="d-flex justify-content-between mb-2">
-                                    <span>Phí hàng tháng:</span>
+                                    <span>Monthly Fee:</span>
                                     <strong>@Model.Plans.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
                                   </div>
                                   <div class="d-flex justify-content-between mb-2">
-                                    <span>Đặt cọc:</span>
+                                    <span>Security Deposit:</span>
                                     <strong>@Model.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
                                   </div>
                                   <hr />
                                   <div class="d-flex justify-content-between mb-1">
-                                    <span><strong>Tổng thu ban đầu:</strong></span>
+                                    <span><strong>Initial Total:</strong></span>
                                     <h4 class="text-primary mb-0">@Model.TotalAmount.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</h4>
                                   </div>
-                                  <small class="text-muted">* Đặt cọc sẽ hoàn trả sau khi kết thúc hợp đồng.</small>
+                                  <small class="text-muted">* Security deposit will be refunded after contract ends.</small>
                                 </div>
                               </div>
 
                               <div class="card">
                                 <div class="card-header">
-                                  <h4 class="mb-0">Kỹ thuật viên</h4>
+                                  <h4 class="mb-0">Technician</h4>
                                 </div>
                                 <div class="card-body">
                                   @if (Model.Technician != null)
                                   {
                                   <div class="mb-3">
-                                    <strong>Đang phụ trách:</strong>
+                                    <strong>Assigned:</strong>
                                     <div>@Model.Technician.FullName (@Model.Technician.Email)</div>
                                   </div>
                                   }
                                   else
                                   {
                                   <div class="alert alert-warning py-2">
-                                    <i class="fas fa-exclamation-circle me-2"></i> Chưa gán kỹ thuật viên.
+                                    <i class="fas fa-exclamation-circle me-2"></i> No technician assigned.
                                   </div>
                                   }
                                   <form asp-action="AssignTechnician" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@Model.Id" />
                                     <div class="mb-3">
-                                      <label class="form-label">Chọn kỹ thuật viên</label>
+                                      <label class="form-label">Select Technician</label>
                                       <select class="form-select" name="technicianProfileId" required>
-                                        <option value="">-- Chọn kỹ thuật viên --</option>
+                                        <option value="">-- Select Technician --</option>
                                         @foreach (var tech in technicianOptions)
                                         {
                                         <option value="@tech.Value">@tech.Text</option>
@@ -254,7 +254,7 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                       </select>
                                     </div>
                                     <div class="mb-3">
-                                      <label class="form-label">Độ ưu tiên</label>
+                                      <label class="form-label">Priority</label>
                                       <select class="form-select" name="priority">
                                         @foreach (var option in priorityOptions)
                                         {
@@ -263,22 +263,22 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                       </select>
                                     </div>
                                     <div class="mb-3">
-                                      <label class="form-label">Thời gian dự kiến</label>
+                                      <label class="form-label">Scheduled Time</label>
                                       <input type="datetime-local" name="scheduledStart" class="form-control" value="@(Model.InstallationDate?.ToString(" yyyy-MM-ddTHH:mm") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" />
                                     </div>
                                     <div class="mb-3">
-                                      <label class="form-label">Ghi chú giao việc</label>
-                                      <textarea name="notes" class="form-control" rows="3" placeholder="Lưu ý khi thi công..."></textarea>
+                                      <label class="form-label">Task Notes</label>
+                                      <textarea name="notes" class="form-control" rows="3" placeholder="Notes for installation..."></textarea>
                                     </div>
                                     <button type="submit" class="btn btn-success w-100">
-                                      <i class="fas fa-user-check me-1"></i> Gán kỹ thuật viên
+                                      <i class="fas fa-user-check me-1"></i> Assign Technician
                                     </button>
                                   </form>
                                 </div>
                               </div>
                               <div class="card mt-4">
                                 <div class="card-header">
-                                  <h4 class="mb-0">Lịch sử xử lý</h4>
+                                  <h4 class="mb-0">Processing History</h4>
                                 </div>
                                 <div class="card-body">
                                   @if (activities.Any())
@@ -292,14 +292,14 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                         <small class="text-muted">@entry.CreatedDate.ToString("dd/MM/yyyy HH:mm")</small>
                                       </div>
                                       <div class="text-muted small">@entry.Description</div>
-                                      <div class="small text-secondary">Bởi: @entry.CreatedBy</div>
+                                      <div class="small text-secondary">By: @entry.CreatedBy</div>
                                     </div>
                                     }
                                   </div>
                                   }
                                   else
                                   {
-                                  <div class="alert alert-light border mb-0">Chưa có lịch sử xử lý.</div>
+                                  <div class="alert alert-light border mb-0">No processing history.</div>
                                   }
                                 </div>
                               </div>
@@ -310,7 +310,7 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                             <div class="col-lg-8">
                               <div class="card">
                                 <div class="card-header">
-                                  <h4 class="mb-0">Thiết bị cho đơn hàng</h4>
+                                  <h4 class="mb-0">Equipment for Order</h4>
                                 </div>
                                 <div class="card-body">
                                   @if (assignedEquipment.Any())
@@ -319,9 +319,9 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                     <table class="table table-borderless">
                                       <thead>
                                         <tr>
-                                          <th>Tên thiết bị</th>
+                                          <th>Equipment Name</th>
                                           <th>Serial</th>
-                                          <th>Trạng thái</th>
+                                          <th>Status</th>
                                         </tr>
                                       </thead>
                                       <tbody>
@@ -340,7 +340,7 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                   else
                                   {
                                   <div class="alert alert-warning">
-                                    <i class="fas fa-box-open me-2"></i> Chưa có thiết bị nào được gán.
+                                    <i class="fas fa-box-open me-2"></i> No equipment assigned yet.
                                   </div>
                                   }
 
@@ -348,17 +348,17 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@Model.Id" />
                                     <div class="mb-3">
-                                      <label class="form-label">Chọn thiết bị từ kho</label>
+                                      <label class="form-label">Select Equipment from Inventory</label>
                                       <select name="equipmentIds" class="form-select" multiple size="5">
                                         @foreach (var option in availableEquipment)
                                         {
                                         <option value="@option.Value">@option.Text</option>
                                         }
                                       </select>
-                                      <small class="text-muted">Giữ Ctrl để chọn nhiều thiết bị.</small>
+                                      <small class="text-muted">Hold Ctrl to select multiple equipment.</small>
                                     </div>
                                     <button type="submit" class="btn btn-primary">
-                                      <i class="fas fa-plus-circle me-1"></i> Gán thiết bị
+                                      <i class="fas fa-plus-circle me-1"></i> Assign Equipment
                                     </button>
                                   </form>
                                 </div>
@@ -371,7 +371,7 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                           <div class="modal-dialog">
                             <div class="modal-content">
                               <div class="modal-header">
-                                <h5 class="modal-title">Từ chối đơn hàng</h5>
+                                <h5 class="modal-title">Reject Order</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                               </div>
                               <form asp-action="Cancel" method="post">
@@ -379,16 +379,16 @@ var assignedEquipment = ViewBag.AssignedEquipment as IEnumerable<Equipment> ?? E
                                 <input type="hidden" name="id" value="@Model.Id" />
                                 <div class="modal-body">
                                   <div class="mb-3">
-                                    <label class="form-label">Lý do</label>
-                                    <textarea name="reason" class="form-control" rows="4" required placeholder="Nhập lý do từ chối..."></textarea>
+                                    <label class="form-label">Reason</label>
+                                    <textarea name="reason" class="form-control" rows="4" required placeholder="Enter rejection reason..."></textarea>
                                   </div>
                                   <div class="alert alert-warning mb-0">
-                                    <i class="fas fa-info-circle"></i> Sau khi từ chối, đơn hàng sẽ chuyển sang trạng thái <strong>Đã từ chối</strong> và không thể tiếp nhận lại.
+                                    <i class="fas fa-info-circle"></i> After rejection, the order will change to <strong>Rejected</strong> status and cannot be accepted again.
                                   </div>
                                 </div>
                                 <div class="modal-footer">
-                                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
-                                  <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                                  <button type="submit" class="btn btn-danger">Confirm Rejection</button>
                                 </div>
                               </form>
                             </div>

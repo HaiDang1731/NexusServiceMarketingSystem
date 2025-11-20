@@ -47,7 +47,7 @@ public class StoreController : Controller
             _context.Add(store);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Cửa hàng đã được tạo thành công!";
+            TempData["SuccessMessage"] = "Store has been created successfully!";
             return RedirectToAction(nameof(StoreList));
         }
         
@@ -89,7 +89,7 @@ public class StoreController : Controller
                 _context.Update(store);
                 await _context.SaveChangesAsync();
                 
-                TempData["SuccessMessage"] = "Cửa hàng đã được cập nhật thành công!";
+                TempData["SuccessMessage"] = "Store has been updated successfully!";
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -119,7 +119,7 @@ public class StoreController : Controller
             _context.Stores.Remove(store);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Cửa hàng đã được xóa thành công!";
+            TempData["SuccessMessage"] = "Store has been deleted successfully!";
         }
 
         return RedirectToAction(nameof(StoreList));

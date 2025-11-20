@@ -47,7 +47,7 @@ public class OrderController : Controller
     {
         if (!HasLookupCriteria(input))
         {
-            ModelState.AddModelError(string.Empty, "Vui lòng nhập ít nhất một tiêu chí tra cứu.");
+            ModelState.AddModelError(string.Empty, "Please enter at least one search criteria.");
             return View("~/Views/Components/TrackOrder.cshtml", input);
         }
 
@@ -108,7 +108,7 @@ public class OrderController : Controller
 
         if (!results.Any())
         {
-            ModelState.AddModelError(string.Empty, "Không tìm thấy đơn hàng hoặc kết nối phù hợp.");
+            ModelState.AddModelError(string.Empty, "No matching order or connection found.");
         }
 
         ViewBag.Results = results;
@@ -126,7 +126,7 @@ public class OrderController : Controller
 
         if (order == null)
         {
-            TempData["Error"] = "Không tìm thấy đơn hàng.";
+            TempData["Error"] = "Order not found.";
             return RedirectToAction(nameof(TrackOrder));
         }
 
@@ -139,19 +139,19 @@ public class OrderController : Controller
 
         if (!MatchesContact(order, lookup))
         {
-            TempData["Error"] = "Thông tin xác thực không khớp.";
+            TempData["Error"] = "Verification information does not match.";
             return RedirectToAction(nameof(TrackOrder));
         }
 
         if (order.Status == OrderStatus.Cancelled)
         {
-            TempData["Success"] = "Đơn hàng đã ở trạng thái hủy.";
+            TempData["Success"] = "Order is already in the cancelled status.";
             return RedirectToAction(nameof(TrackOrder));
         }
 
         if (order.Status != OrderStatus.Pending && order.Status != OrderStatus.Confirmed)
         {
-            TempData["Error"] = "Đơn hàng không thể hủy ở trạng thái hiện tại.";
+            TempData["Error"] = "Order cannot be cancelled in the current status.";
             return RedirectToAction(nameof(TrackOrder));
         }
 
@@ -170,7 +170,7 @@ public class OrderController : Controller
         {
             TempData["PrefillPhone"] = phone;
         }
-        TempData["Success"] = "Đã hủy đơn hàng theo yêu cầu. Chúng tôi sẽ liên hệ lại để xác nhận.";
+        TempData["Success"] = "Order has been cancelled as requested. We will contact you to confirm.";
         return RedirectToAction(nameof(TrackOrder));
     }
 

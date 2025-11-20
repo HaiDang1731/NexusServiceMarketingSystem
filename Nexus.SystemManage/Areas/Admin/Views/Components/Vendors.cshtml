@@ -1,16 +1,16 @@
 @model IEnumerable<Nexus.Core.Models.Vendor>
   @{
-  ViewData["Title"] = "Nhà cung cấp";
+  ViewData["Title"] = "Vendors";
   }
 
   <div class="container">
     <div class="page-inner">
       <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-          <h3 class="fw-bold mb-3">Danh sách nhà cung cấp</h3>
+          <h3 class="fw-bold mb-3">Vendor List</h3>
         </div>
         <div class="ms-auto py-2 py-md-0">
-          <a asp-action="VendorCreate" class="btn btn-primary">Thêm nhà cung cấp</a>
+          <a asp-action="VendorCreate" class="btn btn-primary">Add Vendor</a>
         </div>
       </div>
 
@@ -51,14 +51,14 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Tên nhà cung cấp</th>
-              <th>Người liên hệ</th>
+              <th>Vendor Name</th>
+              <th>Contact Person</th>
               <th>Email</th>
-              <th>Số điện thoại</th>
-              <th>Địa chỉ</th>
-              <th>Ngày tạo</th>
-              <th>Trạng thái</th>
-              <th>Hành động</th>
+              <th>Phone Number</th>
+              <th>Address</th>
+              <th>Created Date</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -82,18 +82,18 @@
               <td>
                 @if (vendor.IsActive)
                 {
-                <span class="badge bg-success">Hoạt động</span>
+                <span class="badge bg-success">Active</span>
                 }
                 else
                 {
-                <span class="badge bg-danger">Ngừng hoạt động</span>
+                <span class="badge bg-danger">Inactive</span>
                 }
               </td>
               <td>
-                <a asp-action="VendorEdit" asp-route-id="@vendor.Id" class="btn btn-sm btn-warning">Sửa</a>
-                <form asp-action="VendorDelete" asp-route-id="@vendor.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa nhà cung cấp này?');">
+                <a asp-action="VendorEdit" asp-route-id="@vendor.Id" class="btn btn-sm btn-warning">Edit</a>
+                <form asp-action="VendorDelete" asp-route-id="@vendor.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this vendor?');">
                   @Html.AntiForgeryToken()
-                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                 </form>
               </td>
             </tr>
@@ -103,7 +103,7 @@
             else
             {
             <tr>
-              <td colspan="9" class="text-center">Chưa có nhà cung cấp</td>
+              <td colspan="9" class="text-center">No vendors found</td>
             </tr>
             }
           </tbody>

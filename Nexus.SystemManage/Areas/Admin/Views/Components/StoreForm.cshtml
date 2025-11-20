@@ -2,7 +2,7 @@
 
 @{
 var isEdit = Model != null && Model.Id > 0;
-ViewData["Title"] = isEdit ? "Sửa Cửa hàng" : "Thêm Cửa hàng";
+ViewData["Title"] = isEdit ? "Edit Store" : "Add Store";
 }
 
 <div class="container">
@@ -12,7 +12,7 @@ ViewData["Title"] = isEdit ? "Sửa Cửa hàng" : "Thêm Cửa hàng";
         <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
       </div>
       <div class="ms-auto py-2 py-md-0">
-        <a asp-action="StoreList" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="StoreList" class="btn btn-secondary">Back</a>
       </div>
     </div>
 
@@ -28,15 +28,15 @@ ViewData["Title"] = isEdit ? "Sửa Cửa hàng" : "Thêm Cửa hàng";
 
           <div class="col-12">
             <label asp-for="Name" class="form-label">
-              <strong>Tên cửa hàng <span class="text-danger">*</span></strong>
+              <strong>Store Name <span class="text-danger">*</span></strong>
             </label>
-            <input asp-for="Name" class="form-control" placeholder="Nhập tên cửa hàng" required />
+            <input asp-for="Name" class="form-control" placeholder="Enter store name" required />
             <span asp-validation-for="Name" class="text-danger"></span>
           </div>
 
           <div class="col-md-6">
             <label asp-for="PhoneNumber" class="form-label">
-              <strong>Số điện thoại <span class="text-danger">*</span></strong>
+              <strong>Phone Number <span class="text-danger">*</span></strong>
             </label>
             <input asp-for="PhoneNumber" class="form-control" placeholder="0123456789" required />
             <span asp-validation-for="PhoneNumber" class="text-danger"></span>
@@ -51,16 +51,16 @@ ViewData["Title"] = isEdit ? "Sửa Cửa hàng" : "Thêm Cửa hàng";
 
           <div class="col-md-6">
             <label asp-for="CityCode" class="form-label">
-              <strong>Mã thành phố (3 ký tự) <span class="text-danger">*</span></strong>
+              <strong>City Code (3 characters) <span class="text-danger">*</span></strong>
             </label>
-            <input asp-for="CityCode" class="form-control" placeholder="VD: HCM" maxlength="3" required />
+            <input asp-for="CityCode" class="form-control" placeholder="e.g: HCM" maxlength="3" required />
             <span asp-validation-for="CityCode" class="text-danger"></span>
           </div>
           <div class="col-md-6">
             <label asp-for="ManagerName" class="form-label">
-              <strong>Tên quản lý</strong>
+              <strong>Manager Name</strong>
             </label>
-            <input asp-for="ManagerName" class="form-control" placeholder="Tên người quản lý" />
+            <input asp-for="ManagerName" class="form-control" placeholder="Enter manager name" />
             <span asp-validation-for="ManagerName" class="text-danger"></span>
           </div>
           <div class="col-md-6">
@@ -68,36 +68,36 @@ ViewData["Title"] = isEdit ? "Sửa Cửa hàng" : "Thêm Cửa hàng";
               <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
               <input type="hidden" asp-for="IsActive" value="false" />
               <label asp-for="IsActive" class="form-check-label">
-                <strong>Kích hoạt cửa hàng</strong>
+                <strong>Activate Store</strong>
               </label>
             </div>
           </div>
 
           <div class="col-12">
             <label asp-for="Address" class="form-label">
-              <strong>Địa chỉ <span class="text-danger">*</span></strong>
+              <strong>Address <span class="text-danger">*</span></strong>
             </label>
-            <textarea asp-for="Address" class="form-control" rows="3" placeholder="Nhập địa chỉ đầy đủ" required></textarea>
+            <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter full address" required></textarea>
             <span asp-validation-for="Address" class="text-danger"></span>
           </div>
 
           @if (isEdit)
           {
           <div class="col-md-6">
-            <label class="form-label">Ngày tạo:</label>
+            <label class="form-label">Created Date:</label>
             <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Cập nhật cuối:</label>
+            <label class="form-label">Last Updated:</label>
             <p class="form-control-plaintext">@Model.UpdatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           }
 
           <div class="col-12">
             <button type="submit" class="btn btn-primary">
-              @(isEdit ? "Cập nhật cửa hàng" : "Tạo cửa hàng")
+              @(isEdit ? "Update Store" : "Create Store")
             </button>
-            <a asp-action="StoreList" class="btn btn-outline-secondary ms-2">Hủy</a>
+            <a asp-action="StoreList" class="btn btn-outline-secondary ms-2">Cancel</a>
           </div>
         </form>
       </div>
@@ -105,25 +105,25 @@ ViewData["Title"] = isEdit ? "Sửa Cửa hàng" : "Thêm Cửa hàng";
       <div class="col-lg-4">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">Hướng dẫn</h5>
+            <h5 class="card-title">Guidelines</h5>
           </div>
           <div class="card-body">
-            <h6 class="text-semibold">Thông tin bắt buộc:</h6>
+            <h6 class="text-semibold">Required Information:</h6>
             <ul class="list-unstyled">
-              <li><i class="icon-checkmark text-success"></i> Tên cửa hàng</li>
-              <li><i class="icon-checkmark text-success"></i> Số điện thoại</li>
-              <li><i class="icon-checkmark text-success"></i> Địa chỉ</li>
+              <li><i class="icon-checkmark text-success"></i> Store Name</li>
+              <li><i class="icon-checkmark text-success"></i> Phone Number</li>
+              <li><i class="icon-checkmark text-success"></i> Address</li>
             </ul>
 
-            <h6 class="text-semibold mt-3">Thông tin tùy chọn:</h6>
+            <h6 class="text-semibold mt-3">Optional Information:</h6>
             <ul class="list-unstyled">
               <li><i class="icon-checkmark text-info"></i> Email</li>
-              <li><i class="icon-checkmark text-info"></i> Tên quản lý</li>
+              <li><i class="icon-checkmark text-info"></i> Manager Name</li>
             </ul>
 
-            <h6 class="text-semibold mt-3">Lưu ý:</h6>
+            <h6 class="text-semibold mt-3">Note:</h6>
             <p class="text-muted">
-              Cửa hàng sẽ được sử dụng để phân bổ đơn hàng và quản lý nhân viên.
+              Stores will be used to allocate orders and manage staff.
             </p>
           </div>
         </div>

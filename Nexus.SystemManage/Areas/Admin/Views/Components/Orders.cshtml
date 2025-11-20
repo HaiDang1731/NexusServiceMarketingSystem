@@ -5,7 +5,7 @@
 @model IEnumerable<Order>
 
   @{
-  ViewData["Title"] = "Quản lý đơn hàng";
+  ViewData["Title"] = "Order Management";
   var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
       var keyword = ViewBag.Keyword as string ?? string.Empty;
       int? selectedStoreId = ViewBag.StoreId as int?;
@@ -27,8 +27,8 @@
           <div class="page-inner">
             <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
               <div>
-                <h3 class="fw-bold mb-3">Danh sách đơn hàng</h3>
-                <p class="text-muted mb-0">Theo dõi toàn bộ khách hàng và đơn đăng ký trên toàn hệ thống.</p>
+                <h3 class="fw-bold mb-3">Order List</h3>
+                <p class="text-muted mb-0">Track all customers and registration orders across the entire system.</p>
               </div>
             </div>
 
@@ -36,13 +36,13 @@
               <div class="card-body">
                 <form method="get" asp-action="OrderList" class="row g-3">
                   <div class="col-md-4">
-                    <label class="form-label fw-semibold">Từ khóa</label>
-                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Tìm theo mã đơn, khách hàng, email, SĐT" />
+                    <label class="form-label fw-semibold">Keyword</label>
+                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Search by order number, customer, email, phone" />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label fw-semibold">Cửa hàng</label>
+                    <label class="form-label fw-semibold">Store</label>
                     <select name="storeId" class="form-select">
-                      <option value="">-- Tất cả cửa hàng --</option>
+                      <option value="">-- All Stores --</option>
                       @foreach (var store in stores)
                       {
                       <option value="@store.Id" selected="@(selectedStoreId.HasValue && selectedStoreId == store.Id)">
@@ -52,9 +52,9 @@
                     </select>
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label fw-semibold">Trạng thái</label>
+                    <label class="form-label fw-semibold">Status</label>
                     <select name="status" class="form-select">
-                      <option value="">-- Tất cả trạng thái --</option>
+                      <option value="">-- All Statuses --</option>
                       @foreach (var status in statusOptions)
                       {
                       <option value="@(status)" selected="@(selectedStatus.HasValue && selectedStatus == status)">
@@ -64,7 +64,7 @@
                     </select>
                   </div>
                   <div class="col-md-1 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">Lọc</button>
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
                   </div>
                 </form>
               </div>
@@ -76,14 +76,14 @@
                   <table class="table table-bordered table-hover align-middle">
                     <thead class="table-light">
                       <tr>
-                        <th>Mã đơn</th>
-                        <th>Khách hàng</th>
-                        <th>Thông tin liên hệ</th>
-                        <th>Gói dịch vụ</th>
-                        <th>Cửa hàng</th>
-                        <th>Trạng thái</th>
-                        <th>Tổng tiền</th>
-                        <th>Ngày đăng ký</th>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Contact Info</th>
+                        <th>Service Plan</th>
+                        <th>Store</th>
+                        <th>Status</th>
+                        <th>Total Amount</th>
+                        <th>Registration Date</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -106,7 +106,7 @@
                         </td>
                         <td>
                           <div class="fw-semibold">@order.Plans?.Name</div>
-                          <div class="text-muted small">Đặt cọc: @CurrencyFormatter.Format(order.SecurityDeposit)</div>
+                          <div class="text-muted small">Security Deposit: @CurrencyFormatter.Format(order.SecurityDeposit)</div>
                         </td>
                         <td>
                           <div class="fw-semibold">@order.Store?.Name</div>
@@ -123,7 +123,7 @@
                           var outstanding = order.TotalAmount - order.SecurityDeposit;
                           if (outstanding
 
-                          < 0) { outstanding=0; } } <div class="text-muted small">Còn lại: @CurrencyFormatter.Format(outstanding)
+                          < 0) { outstanding=0; } } <div class="text-muted small">Outstanding: @CurrencyFormatter.Format(outstanding)
                 </div>
                 </td>
                 <td>
@@ -137,7 +137,7 @@
                 {
                 <tr>
                   <td colspan="8" class="text-center text-muted py-4">
-                    Chưa có đơn hàng nào.
+                    No orders found.
                   </td>
                 </tr>
                 }

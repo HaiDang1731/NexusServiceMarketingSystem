@@ -2,7 +2,7 @@
 
 @{
 var isEdit = Model != null && Model.Id > 0;
-ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục dịch vụ";
+ViewData["Title"] = isEdit ? "Edit Service Category" : "Add Service Category";
 }
 
 <div class="container">
@@ -12,7 +12,7 @@ ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục 
         <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
       </div>
       <div class="ms-auto py-2 py-md-0">
-        <a asp-action="ServiceList" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="ServiceList" class="btn btn-secondary">Back</a>
       </div>
     </div>
 
@@ -27,7 +27,7 @@ ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục 
     @if (!ViewData.ModelState.IsValid)
     {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      <h6>Có lỗi xảy ra:</h6>
+      <h6>An error occurred:</h6>
       @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
       {
       <div>• @err.ErrorMessage</div>
@@ -38,7 +38,7 @@ ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục 
 
     <div class="row">
       <div class="col-lg-8">
-        <form asp-action="@(isEdit ? "ServiceEdit" : "ServiceCreate" )" method="post" class="row g-3">
+        <form asp-action="@(isEdit ? " ServiceEdit" : "ServiceCreate" )" method="post" class="row g-3">
           @Html.AntiForgeryToken()
           @if (isEdit)
           {
@@ -48,31 +48,31 @@ ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục 
 
           <div class="col-md-6">
             <label asp-for="Name" class="form-label">
-              <strong>Tên danh mục <span class="text-danger">*</span></strong>
+              <strong>Category Name <span class="text-danger">*</span></strong>
             </label>
-            <input asp-for="Name" class="form-control" placeholder="Nhập tên danh mục dịch vụ" required />
+            <input asp-for="Name" class="form-control" placeholder="Enter service category name" required />
             <span asp-validation-for="Name" class="text-danger"></span>
           </div>
           <div class="col-md-6">
             <label asp-for="Category" class="form-label">
-              <strong>Phân loại <span class="text-danger">*</span></strong>
+              <strong>Classification <span class="text-danger">*</span></strong>
             </label>
             <select asp-for="Category" class="form-control" required>
-              <option value="">-- Chọn phân loại --</option>
+              <option value="">-- Select Classification --</option>
               <option value="Internet">Internet</option>
-              <option value="TV">Truyền hình</option>
-              <option value="Phone">Điện thoại</option>
-              <option value="Package">Gói combo</option>
-              <option value="Other">Khác</option>
+              <option value="TV">Television</option>
+              <option value="Phone">Phone</option>
+              <option value="Package">Combo Package</option>
+              <option value="Other">Other</option>
             </select>
             <span asp-validation-for="Category" class="text-danger"></span>
           </div>
 
           <div class="col-12">
             <label asp-for="Description" class="form-label">
-              <strong>Mô tả</strong>
+              <strong>Description</strong>
             </label>
-            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập mô tả danh mục dịch vụ"></textarea>
+            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter service category description"></textarea>
             <span asp-validation-for="Description" class="text-danger"></span>
           </div>
 
@@ -81,7 +81,7 @@ ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục 
               <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
               <input type="hidden" asp-for="IsActive" value="false" />
               <label asp-for="IsActive" class="form-check-label">
-                <strong>Kích hoạt danh mục</strong>
+                <strong>Activate Category</strong>
               </label>
             </div>
           </div>
@@ -89,20 +89,20 @@ ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục 
           @if (isEdit)
           {
           <div class="col-md-6">
-            <label class="form-label">Ngày tạo:</label>
+            <label class="form-label">Created Date:</label>
             <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Cập nhật cuối:</label>
+            <label class="form-label">Last Updated:</label>
             <p class="form-control-plaintext">@Model.UpdatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           }
 
           <div class="col-12">
             <button type="submit" class="btn btn-primary">
-              @(isEdit ? "Cập nhật danh mục" : "Tạo danh mục")
+              @(isEdit ? "Update Category" : "Create Category")
             </button>
-            <a asp-action="ServiceList" class="btn btn-outline-secondary ms-2">Hủy</a>
+            <a asp-action="ServiceList" class="btn btn-outline-secondary ms-2">Cancel</a>
           </div>
         </form>
       </div>
@@ -110,22 +110,22 @@ ViewData["Title"] = isEdit ? "Sửa Danh mục dịch vụ" : "Thêm Danh mục 
       <div class="col-lg-4">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">Hướng dẫn</h5>
+            <h5 class="card-title">Guidelines</h5>
           </div>
           <div class="card-body">
-            <h6 class="text-semibold">Thông tin bắt buộc:</h6>
+            <h6 class="text-semibold">Required Information:</h6>
             <ul class="list-unstyled">
-              <li>• Tên danh mục</li>
-              <li>• Phân loại</li>
+              <li>• Category Name</li>
+              <li>• Classification</li>
             </ul>
 
-            <h6 class="text-semibold mt-3">Lưu ý:</h6>
+            <h6 class="text-semibold mt-3">Note:</h6>
             <p class="text-muted small mb-0">
-              Danh mục dịch vụ dùng để phân loại các gói dịch vụ (Plans).
-              Ví dụ: Internet, TV, Điện thoại...
+              Service categories are used to classify service plans (Plans).
+              Examples: Internet, TV, Phone...
             </p>
             <p class="text-muted small mt-2">
-              Bạn cần tạo danh mục dịch vụ trước khi tạo gói dịch vụ.
+              You need to create a service category before creating a service plan.
             </p>
           </div>
         </div>

@@ -7,8 +7,8 @@ ViewData["Title"] = "Admin Dashboard";
   <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
       <div>
-        <h3 class="fw-bold mb-1">Xin chào, Admin!</h3>
-        <p class="text-muted mb-0">Tổng quan trạng thái hệ thống và hoạt động mới nhất.</p>
+        <h3 class="fw-bold mb-1">Hello, Admin!</h3>
+        <p class="text-muted mb-0">System status overview and latest activities.</p>
       </div>
     </div>
 
@@ -23,7 +23,7 @@ ViewData["Title"] = "Admin Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Tổng đơn hàng</p>
+                <p class="card-category mb-1">Total Orders</p>
                 <h4 class="card-title mb-0">@Model.TotalOrders</h4>
               </div>
             </div>
@@ -40,7 +40,7 @@ ViewData["Title"] = "Admin Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Đang xử lý</p>
+                <p class="card-category mb-1">Processing</p>
                 <h4 class="card-title mb-0">@Model.PendingOrders</h4>
               </div>
             </div>
@@ -57,7 +57,7 @@ ViewData["Title"] = "Admin Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Khách hàng</p>
+                <p class="card-category mb-1">Customers</p>
                 <h4 class="card-title mb-0">@Model.TotalCustomers</h4>
               </div>
             </div>
@@ -74,7 +74,7 @@ ViewData["Title"] = "Admin Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Cửa hàng hoạt động</p>
+                <p class="card-category mb-1">Active Stores</p>
                 <h4 class="card-title mb-0">@Model.ActiveStores</h4>
               </div>
             </div>
@@ -94,7 +94,7 @@ ViewData["Title"] = "Admin Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Gói đang bán</p>
+                <p class="card-category mb-1">Active Plans</p>
                 <h4 class="card-title mb-0">@Model.ActivePlans</h4>
               </div>
             </div>
@@ -111,11 +111,11 @@ ViewData["Title"] = "Admin Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Doanh thu hóa đơn</p>
+                <p class="card-category mb-1">Invoice Revenue</p>
                 <h4 class="card-title mb-0">@CurrencyFormatter.Format(Model.TotalInvoiceAmount)</h4>
               </div>
             </div>
-            <p class="text-muted small mb-0">Tổng giá trị tất cả hóa đơn.</p>
+            <p class="text-muted small mb-0">Total value of all invoices.</p>
           </div>
         </div>
       </div>
@@ -129,9 +129,9 @@ ViewData["Title"] = "Admin Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Còn phải thu</p>
+                <p class="card-category mb-1">Outstanding</p>
                 <h4 class="card-title mb-0">@CurrencyFormatter.Format(Model.OutstandingAmount)</h4>
-                <p class="text-muted small mb-0">Số tiền chưa thanh toán trên toàn hệ thống.</p>
+                <p class="text-muted small mb-0">Unpaid amount across the entire system.</p>
               </div>
             </div>
           </div>
@@ -143,19 +143,19 @@ ViewData["Title"] = "Admin Dashboard";
       <div class="col-xl-8">
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="card-title mb-0">Đơn hàng gần đây</h4>
+            <h4 class="card-title mb-0">Recent Orders</h4>
           </div>
           <div class="card-body">
             <div class="table-responsive">
               <table class="table table-hover">
                 <thead>
                   <tr>
-                    <th>Mã đơn</th>
-                    <th>Khách hàng</th>
-                    <th>Cửa hàng</th>
-                    <th>Gói</th>
-                    <th>Trạng thái</th>
-                    <th>Ngày</th>
+                    <th>Order Number</th>
+                    <th>Customer</th>
+                    <th>Store</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Date</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -182,7 +182,7 @@ ViewData["Title"] = "Admin Dashboard";
                   else
                   {
                   <tr>
-                    <td colspan="6" class="text-center text-muted">Chưa có đơn hàng nào.</td>
+                    <td colspan="6" class="text-center text-muted">No orders yet.</td>
                   </tr>
                   }
                 </tbody>
@@ -194,7 +194,7 @@ ViewData["Title"] = "Admin Dashboard";
       <div class="col-xl-4">
         <div class="card mb-3">
           <div class="card-header">
-            <h4 class="card-title mb-0">Cửa hàng dẫn đầu</h4>
+            <h4 class="card-title mb-0">Top Stores</h4>
           </div>
           <div class="card-body">
             @if (Model.TopStores.Any())
@@ -211,13 +211,13 @@ ViewData["Title"] = "Admin Dashboard";
             }
             else
             {
-            <p class="text-muted mb-0">Chưa có dữ liệu cửa hàng.</p>
+            <p class="text-muted mb-0">No store data available.</p>
             }
           </div>
         </div>
         <div class="card">
           <div class="card-header">
-            <h4 class="card-title mb-0">Gói dịch vụ phổ biến</h4>
+            <h4 class="card-title mb-0">Popular Service Plans</h4>
           </div>
           <div class="card-body">
             @if (Model.PlanUsage.Any())
@@ -234,7 +234,7 @@ ViewData["Title"] = "Admin Dashboard";
             }
             else
             {
-            <p class="text-muted mb-0">Chưa có dữ liệu gói dịch vụ.</p>
+            <p class="text-muted mb-0">No service plan data available.</p>
             }
           </div>
         </div>

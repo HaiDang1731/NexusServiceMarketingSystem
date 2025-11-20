@@ -102,7 +102,7 @@ public class EquipmentController : Controller
             
             // Add specific error messages to TempData for debugging
             var errorMessages = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
-            TempData["ErrorMessage"] = "Có lỗi validation: " + string.Join(", ", errorMessages);
+            TempData["ErrorMessage"] = "Validation error: " + string.Join(", ", errorMessages);
         }
         else
         {
@@ -117,26 +117,26 @@ public class EquipmentController : Controller
                 var existingDevice = await _context.Equipment.FirstOrDefaultAsync(d => d.SerialNumber == device.SerialNumber);
                 if (existingDevice != null)
                 {
-                    ModelState.AddModelError("SerialNumber", "Số serial này đã tồn tại trong hệ thống.");
-                    TempData["ErrorMessage"] = "Số serial này đã tồn tại trong hệ thống.";
+                    ModelState.AddModelError("SerialNumber", "This serial number already exists in the system.");
+                    TempData["ErrorMessage"] = "This serial number already exists in the system.";
                 }
                 else
                 {
                     device.CreatedDate = DateTime.Now;
                     device.UpdatedDate = DateTime.Now;
-                    device.Status = EquipmentStatus.InStock; // Mặc định là trong kho
+                    device.Status = EquipmentStatus.InStock; // Default is in stock
                     
                     _context.Add(device);
                     await _context.SaveChangesAsync();
                     
-                    TempData["SuccessMessage"] = "Thiết bị đã được tạo thành công!";
+                    TempData["SuccessMessage"] = "Equipment has been created successfully!";
                     return RedirectToAction(nameof(EquipmentList));
                 }
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error creating device: {ex.Message}");
-                TempData["ErrorMessage"] = $"Có lỗi xảy ra khi tạo thiết bị: {ex.Message}";
+                TempData["ErrorMessage"] = $"An error occurred while creating equipment: {ex.Message}";
             }
         }
         
@@ -189,7 +189,7 @@ public class EquipmentController : Controller
                 _context.Update(device);
                 await _context.SaveChangesAsync();
                 
-                TempData["SuccessMessage"] = "Thiết bị đã được cập nhật thành công!";
+                TempData["SuccessMessage"] = "Equipment has been updated successfully!";
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -221,7 +221,7 @@ public class EquipmentController : Controller
             _context.Equipment.Remove(device);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Thiết bị đã được xóa thành công!";
+            TempData["SuccessMessage"] = "Equipment has been deleted successfully!";
         }
 
         return RedirectToAction(nameof(EquipmentList));
@@ -235,7 +235,7 @@ public class EquipmentController : Controller
     // GET: Admin/Equipment/EquipmentDistribute
     public async Task<IActionResult> EquipmentDistribute()
     {
-        // Lấy danh sách thiết bị chưa phân phối (StoreId = null và Status = InStock)
+        // Get list of undistributed equipment (StoreId = null and Status = InStock)
         var unassignedDevices = await _context.Equipment
             .Include(d => d.Vendor)
             .Where(d => d.StoreId == null && d.Status == EquipmentStatus.InStock)
@@ -254,7 +254,7 @@ public class EquipmentController : Controller
     {
         if (deviceIds == null || deviceIds.Length == 0)
         {
-            TempData["ErrorMessage"] = "Vui lòng chọn ít nhất một thiết bị để phân phối.";
+            TempData["ErrorMessage"] = "Please select at least one equipment to distribute.";
             return RedirectToAction(nameof(EquipmentDistribute));
         }
 
@@ -271,11 +271,11 @@ public class EquipmentController : Controller
             }
 
             await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = $"Đã phân phối {devices.Count} thiết bị thành công!";
+            TempData["SuccessMessage"] = $"Successfully distributed {devices.Count} equipment!";
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Có lỗi xảy ra: {ex.Message}";
+            TempData["ErrorMessage"] = $"An error occurred: {ex.Message}";
         }
 
         return RedirectToAction(nameof(EquipmentList));
@@ -310,7 +310,7 @@ public class EquipmentController : Controller
     {
         if (deviceIds == null || deviceIds.Length == 0)
         {
-            TempData["ErrorMessage"] = "Vui lòng chọn ít nhất một thiết bị để chuyển.";
+            TempData["ErrorMessage"] = "Please select at least one equipment to transfer.";
             return RedirectToAction(nameof(EquipmentTransfer));
         }
 
@@ -327,11 +327,11 @@ public class EquipmentController : Controller
             }
 
             await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = $"Đã chuyển {devices.Count} thiết bị thành công!";
+            TempData["SuccessMessage"] = $"Successfully transferred {devices.Count} equipment!";
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Có lỗi xảy ra: {ex.Message}";
+            TempData["ErrorMessage"] = $"An error occurred: {ex.Message}";
         }
 
         return RedirectToAction(nameof(EquipmentList));
@@ -352,7 +352,7 @@ public class EquipmentController : Controller
 
         var devices = await query.ToListAsync();
 
-        // Thống kê theo trạng thái
+        // Statistics by status
         var stats = devices.GroupBy(d => d.Status)
             .Select(g => new
             {
@@ -361,7 +361,7 @@ public class EquipmentController : Controller
             })
             .ToList();
 
-        // Thống kê theo cửa hàng
+        // Statistics by store
         var storeStats = devices
             .Where(d => d.StoreId != null)
             .GroupBy(d => d.Store!.Name)

@@ -53,7 +53,7 @@ public class PlansController : Controller
             _context.Add(plan);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Gói dịch vụ đã được tạo thành công!";
+            TempData["SuccessMessage"] = "Service plan has been created successfully!";
             return RedirectToAction(nameof(PlansList));
         }
         
@@ -101,7 +101,7 @@ public class PlansController : Controller
                 _context.Update(plan);
                 await _context.SaveChangesAsync();
                 
-                TempData["SuccessMessage"] = "Gói dịch vụ đã được cập nhật thành công!";
+                TempData["SuccessMessage"] = "Service plan has been updated successfully!";
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -132,7 +132,7 @@ public class PlansController : Controller
             _context.Plans.Remove(plan);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Gói dịch vụ đã được xóa thành công!";
+            TempData["SuccessMessage"] = "Service plan has been deleted successfully!";
         }
 
         return RedirectToAction(nameof(PlansList));

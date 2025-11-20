@@ -1,17 +1,17 @@
 @model IEnumerable<Nexus.Core.Models.Equipment>
   @{
-  ViewData["Title"] = "Phân phối thiết bị";
+  ViewData["Title"] = "Distribute Equipment";
   }
 
   <div class="container">
     <div class="page-inner">
       <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-          <h3 class="fw-bold mb-3">Phân phối thiết bị</h3>
-          <p class="text-muted">Chọn thiết bị chưa phân phối và gán cho cửa hàng</p>
+          <h3 class="fw-bold mb-3">Distribute Equipment</h3>
+          <p class="text-muted">Select undistributed equipment and assign to store </p>
         </div>
         <div class="ms-auto py-2 py-md-0">
-          <a asp-action="EquipmentList" class="btn btn-secondary">Quay lại</a>
+          <a asp-action="EquipmentList" class="btn btn-secondary">Back</a>
         </div>
       </div>
 
@@ -38,9 +38,9 @@
           <div class="card-body">
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label"><strong>Chọn cửa hàng đích:</strong></label>
+                <label class="form-label"><strong>Select Destination Store:</strong></label>
                 <select name="storeId" class="form-select" required>
-                  <option value="">-- Chọn cửa hàng --</option>
+                  <option value="">-- Select Store --</option>
                   @if (ViewBag.Stores != null)
                   {
                   @foreach (var store in ViewBag.Stores)
@@ -52,7 +52,7 @@
               </div>
               <div class="col-md-6 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary" id="btnDistribute" disabled>
-                  Phân phối thiết bị đã chọn
+                  Distribute Selected Equipment
                 </button>
               </div>
             </div>
@@ -67,13 +67,13 @@
                   <input type="checkbox" id="selectAll" />
                 </th>
                 <th>#</th>
-                <th>Tên thiết bị</th>
-                <th>Số serial</th>
-                <th>Loại</th>
+                <th>Equipment Name</th>
+                <th>Serial Number</th>
+                <th>Equipment Type</th>
                 <th>Model</th>
-                <th>Nhà cung cấp</th>
-                <th>Giá</th>
-                <th>Bảo hành</th>
+                <th>Vendor</th>
+                <th>Price</th>
+                <th>Warranty Period</th>
               </tr>
             </thead>
             <tbody>
@@ -93,7 +93,7 @@
                 <td>@(device.Model ?? "-")</td>
                 <td>@device.Vendor?.Name</td>
                 <td><strong>@device.Price.ToString("C")</strong></td>
-                <td>@device.WarrantyPeriodMonths tháng</td>
+                <td>@device.WarrantyPeriodMonths months</td>
               </tr>
               i++;
               }
@@ -102,7 +102,7 @@
               {
               <tr>
                 <td colspan="9" class="text-center text-muted">
-                  Không có thiết bị nào chưa phân phối
+                  No undistributed equipment
                 </td>
               </tr>
               }

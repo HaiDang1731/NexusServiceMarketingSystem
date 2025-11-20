@@ -25,14 +25,14 @@ public class CustomerController : Controller
     {
         var staffStoreId = await GetCurrentStoreIdAsync();
 
-        // Lấy danh sách khách hàng có đơn hàng tại cửa hàng này
+        // Get list of customers with orders at this store
         var customerQuery = _context.Orders
             .Where(o => staffStoreId.HasValue ? o.StoreId == staffStoreId.Value : true)
             .Select(o => o.Customer)
             .Distinct()
             .AsQueryable();
 
-        // Tìm kiếm theo từ khóa
+        // Search by keyword
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             customerQuery = customerQuery.Where(c =>
@@ -46,7 +46,7 @@ public class CustomerController : Controller
             .OrderByDescending(c => c.CreatedDate)
             .ToListAsync();
 
-        // Lấy thông tin bổ sung cho mỗi khách hàng (số đơn, đơn gần nhất, tổng tiền)
+        // Get additional information for each customer (order count, latest order, total amount)
         var customerDetails = new List<CustomerWithOrderInfo>();
         foreach (var customer in customers)
         {
@@ -115,7 +115,7 @@ public class CustomerController : Controller
     }
 }
 
-// ViewModel để hiển thị thông tin khách hàng kèm thông tin đơn hàng
+// ViewModel to display customer information with order information
 public class CustomerWithOrderInfo
 {
     public Customer Customer { get; set; } = null!;

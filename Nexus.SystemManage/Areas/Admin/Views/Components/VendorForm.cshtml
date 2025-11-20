@@ -1,7 +1,7 @@
 @model Nexus.Core.Models.Vendor
 @{
 var isEdit = Model != null && Model.Id > 0;
-ViewData["Title"] = isEdit ? "Sửa Nhà cung cấp" : "Thêm Nhà cung cấp";
+ViewData["Title"] = isEdit ? "Edit Vendor" : "Add Vendor";
 }
 
 <div class="container">
@@ -11,13 +11,13 @@ ViewData["Title"] = isEdit ? "Sửa Nhà cung cấp" : "Thêm Nhà cung cấp";
         <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
       </div>
       <div class="ms-auto py-2 py-md-0">
-        <a asp-action="VendorList" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="VendorList" class="btn btn-secondary">Back</a>
       </div>
     </div>
 
     <div class="row">
       <div class="col-lg-8">
-        <form asp-action="@(isEdit ? "VendorEdit" : "VendorCreate" )" method="post" class="row g-3">
+        <form asp-action="@(isEdit ? " VendorEdit" : "VendorCreate" )" method="post" class="row g-3">
           @Html.AntiForgeryToken()
           @if (isEdit)
           {
@@ -27,17 +27,17 @@ ViewData["Title"] = isEdit ? "Sửa Nhà cung cấp" : "Thêm Nhà cung cấp";
 
           <div class="col-12">
             <label asp-for="Name" class="form-label">
-              <strong>Tên nhà cung cấp <span class="text-danger">*</span></strong>
+              <strong>Vendor Name <span class="text-danger">*</span></strong>
             </label>
-            <input asp-for="Name" class="form-control" placeholder="Nhập tên nhà cung cấp" required />
+            <input asp-for="Name" class="form-control" placeholder="Enter vendor name" required />
             <span asp-validation-for="Name" class="text-danger"></span>
           </div>
 
           <div class="col-md-6">
             <label asp-for="ContactPerson" class="form-label">
-              <strong>Người liên hệ <span class="text-danger">*</span></strong>
+              <strong>Contact Person <span class="text-danger">*</span></strong>
             </label>
-            <input asp-for="ContactPerson" class="form-control" placeholder="Nhập tên người liên hệ" required />
+            <input asp-for="ContactPerson" class="form-control" placeholder="Enter contact person name" required />
             <span asp-validation-for="ContactPerson" class="text-danger"></span>
           </div>
           <div class="col-md-6">
@@ -50,7 +50,7 @@ ViewData["Title"] = isEdit ? "Sửa Nhà cung cấp" : "Thêm Nhà cung cấp";
 
           <div class="col-md-6">
             <label asp-for="PhoneNumber" class="form-label">
-              <strong>Số điện thoại <span class="text-danger">*</span></strong>
+              <strong>Phone Number <span class="text-danger">*</span></strong>
             </label>
             <input asp-for="PhoneNumber" class="form-control" placeholder="0123456789" required />
             <span asp-validation-for="PhoneNumber" class="text-danger"></span>
@@ -60,36 +60,36 @@ ViewData["Title"] = isEdit ? "Sửa Nhà cung cấp" : "Thêm Nhà cung cấp";
               <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
               <input type="hidden" asp-for="IsActive" value="false" />
               <label asp-for="IsActive" class="form-check-label">
-                <strong>Kích hoạt nhà cung cấp</strong>
+                <strong>Activate Vendor</strong>
               </label>
             </div>
           </div>
 
           <div class="col-12">
             <label asp-for="Address" class="form-label">
-              <strong>Địa chỉ <span class="text-danger">*</span></strong>
+              <strong>Address <span class="text-danger">*</span></strong>
             </label>
-            <textarea asp-for="Address" class="form-control" rows="3" placeholder="Nhập địa chỉ đầy đủ" required></textarea>
+            <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter full address" required></textarea>
             <span asp-validation-for="Address" class="text-danger"></span>
           </div>
 
           @if (isEdit)
           {
           <div class="col-md-6">
-            <label class="form-label">Ngày tạo:</label>
+            <label class="form-label">Created Date:</label>
             <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Cập nhật cuối:</label>
+            <label class="form-label">Last Updated:</label>
             <p class="form-control-plaintext">@Model.UpdatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           }
 
           <div class="col-12">
             <button type="submit" class="btn btn-primary">
-              @(isEdit ? "Cập nhật nhà cung cấp" : "Tạo nhà cung cấp")
+              @(isEdit ? "Update Vendor" : "Create Vendor")
             </button>
-            <a asp-action="VendorList" class="btn btn-outline-secondary ms-2">Hủy</a>
+            <a asp-action="VendorList" class="btn btn-outline-secondary ms-2">Cancel</a>
           </div>
         </form>
       </div>
@@ -97,21 +97,21 @@ ViewData["Title"] = isEdit ? "Sửa Nhà cung cấp" : "Thêm Nhà cung cấp";
       <div class="col-lg-4">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">Hướng dẫn</h5>
+            <h5 class="card-title">Guidelines</h5>
           </div>
           <div class="card-body">
-            <h6 class="text-semibold">Thông tin bắt buộc:</h6>
+            <h6 class="text-semibold">Required Information:</h6>
             <ul class="list-unstyled">
-              <li><i class="icon-checkmark text-success"></i> Tên nhà cung cấp</li>
-              <li><i class="icon-checkmark text-success"></i> Người liên hệ</li>
-              <li><i class="icon-checkmark text-success"></i> Email hợp lệ</li>
-              <li><i class="icon-checkmark text-success"></i> Số điện thoại</li>
-              <li><i class="icon-checkmark text-success"></i> Địa chỉ</li>
+              <li><i class="icon-checkmark text-success"></i> Vendor Name</li>
+              <li><i class="icon-checkmark text-success"></i> Contact Person</li>
+              <li><i class="icon-checkmark text-success"></i> Valid Email</li>
+              <li><i class="icon-checkmark text-success"></i> Phone Number</li>
+              <li><i class="icon-checkmark text-success"></i> Address</li>
             </ul>
 
-            <h6 class="text-semibold mt-3">Lưu ý:</h6>
+            <h6 class="text-semibold mt-3">Note:</h6>
             <p class="text-muted">
-              Email sẽ được sử dụng để gửi thông báo và liên hệ với nhà cung cấp.
+              Email will be used to send notifications and contact the vendor.
             </p>
           </div>
         </div>

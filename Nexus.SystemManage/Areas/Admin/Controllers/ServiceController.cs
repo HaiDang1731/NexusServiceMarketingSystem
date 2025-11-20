@@ -48,7 +48,7 @@ public class ServiceController : Controller
             _context.Add(service);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Danh mục dịch vụ đã được tạo thành công!";
+            TempData["SuccessMessage"] = "Service category has been created successfully!";
             return RedirectToAction(nameof(ServiceList));
         }
         
@@ -90,7 +90,7 @@ public class ServiceController : Controller
                 _context.Update(service);
                 await _context.SaveChangesAsync();
                 
-                TempData["SuccessMessage"] = "Danh mục dịch vụ đã được cập nhật thành công!";
+                TempData["SuccessMessage"] = "Service category has been updated successfully!";
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -121,14 +121,14 @@ public class ServiceController : Controller
             var hasPlans = await _context.Plans.AnyAsync(p => p.ServiceId == id);
             if (hasPlans)
             {
-                TempData["ErrorMessage"] = "Không thể xóa danh mục dịch vụ này vì đang có gói dịch vụ liên kết!";
+                TempData["ErrorMessage"] = "Cannot delete this service category because there are linked service plans!";
                 return RedirectToAction(nameof(ServiceList));
             }
             
             _context.Services.Remove(service);
             await _context.SaveChangesAsync();
             
-            TempData["SuccessMessage"] = "Danh mục dịch vụ đã được xóa thành công!";
+            TempData["SuccessMessage"] = "Service category has been deleted successfully!";
         }
 
         return RedirectToAction(nameof(ServiceList));

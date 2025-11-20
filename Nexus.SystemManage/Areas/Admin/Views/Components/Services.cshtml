@@ -1,16 +1,16 @@
 @model IEnumerable<Nexus.Core.Models.Service>
   @{
-  ViewData["Title"] = "Quản lý danh mục dịch vụ";
+  ViewData["Title"] = "Service Category Management";
   }
 
   <div class="container">
     <div class="page-inner">
       <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-          <h3 class="fw-bold mb-3">Danh sách danh mục dịch vụ</h3>
+          <h3 class="fw-bold mb-3">Service Category List</h3>
         </div>
         <div class="ms-auto py-2 py-md-0">
-          <a asp-action="ServiceCreate" class="btn btn-primary">Thêm danh mục dịch vụ</a>
+          <a asp-action="ServiceCreate" class="btn btn-primary">Add Service Category</a>
         </div>
       </div>
 
@@ -36,12 +36,12 @@
             <table class="table table-hover">
               <thead>
                 <tr>
-                  <th>Tên danh mục</th>
-                  <th>Phân loại</th>
-                  <th>Mô tả</th>
-                  <th>Trạng thái</th>
-                  <th>Ngày tạo</th>
-                  <th>Thao tác</th>
+                  <th>Category Name</th>
+                  <th>Classification</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th>Created Date</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -58,19 +58,19 @@
                   <td>
                     @if (service.IsActive)
                     {
-                    <span class="badge bg-success">Đang hoạt động</span>
+                    <span class="badge bg-success">Active</span>
                     }
                     else
                     {
-                    <span class="badge bg-danger">Ngừng hoạt động</span>
+                    <span class="badge bg-danger">Inactive</span>
                     }
                   </td>
                   <td>@service.CreatedDate.ToString("dd/MM/yyyy")</td>
                   <td>
-                    <a asp-action="ServiceEdit" asp-route-id="@service.Id" class="btn btn-sm btn-warning">Sửa</a>
-                    <form asp-action="ServiceDelete" asp-route-id="@service.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa danh mục dịch vụ này?');">
+                    <a asp-action="ServiceEdit" asp-route-id="@service.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <form asp-action="ServiceDelete" asp-route-id="@service.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this service category?');">
                       @Html.AntiForgeryToken()
-                      <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
                   </td>
                 </tr>
@@ -80,8 +80,8 @@
                 {
                 <tr>
                   <td colspan="6" class="text-center py-4">
-                    <p class="text-muted mb-2">Chưa có danh mục dịch vụ nào</p>
-                    <a asp-action="ServiceCreate" class="btn btn-primary btn-sm">Thêm danh mục đầu tiên</a>
+                    <p class="text-muted mb-2">No service categories found</p>
+                    <a asp-action="ServiceCreate" class="btn btn-primary btn-sm">Add First Category</a>
                   </td>
                 </tr>
                 }

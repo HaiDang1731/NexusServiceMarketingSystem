@@ -3,7 +3,7 @@
 
 @{
 var isEdit = Model != null && Model.Id > 0;
-ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
+ViewData["Title"] = isEdit ? "Edit Equipment" : "Add Equipment";
 }
 
 <div class="container">
@@ -13,7 +13,7 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
         <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
       </div>
       <div class="ms-auto py-2 py-md-0">
-        <a asp-action="EquipmentList" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="EquipmentList" class="btn btn-secondary">Back</a>
       </div>
     </div>
 
@@ -36,7 +36,7 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
     @if (!ViewData.ModelState.IsValid)
     {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      <h6>Có lỗi xảy ra:</h6>
+      <h6>An error occurred:</h6>
       @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
       {
       <div>• @err.ErrorMessage</div>
@@ -47,7 +47,7 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
 
     <div class="row">
       <div class="col-lg-8">
-        <form asp-action="@(isEdit ? "EquipmentEdit" : "EquipmentCreate" )" method="post" class="row g-3">
+        <form asp-action="@(isEdit ? " EquipmentEdit" : "EquipmentCreate" )" method="post" class="row g-3">
           @Html.AntiForgeryToken()
           @if (isEdit)
           {
@@ -57,25 +57,25 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
 
           <div class="col-md-6">
             <label asp-for="Name" class="form-label">
-              <strong>Tên thiết bị <span class="text-danger">*</span></strong>
+              <strong>Equipment Name <span class="text-danger">*</span></strong>
             </label>
-            <input asp-for="Name" class="form-control" placeholder="Nhập tên thiết bị" required />
+            <input asp-for="Name" class="form-control" placeholder="Enter equipment name" required />
             <span asp-validation-for="Name" class="text-danger"></span>
           </div>
           <div class="col-md-6">
             <label asp-for="SerialNumber" class="form-label">
-              <strong>Số serial <span class="text-danger">*</span></strong>
+              <strong>Serial Number <span class="text-danger">*</span></strong>
             </label>
-            <input asp-for="SerialNumber" class="form-control" placeholder="Nhập số serial" required />
+            <input asp-for="SerialNumber" class="form-control" placeholder="Enter serial number" required />
             <span asp-validation-for="SerialNumber" class="text-danger"></span>
           </div>
 
           <div class="col-md-6">
             <label asp-for="Type" class="form-label">
-              <strong>Loại thiết bị <span class="text-danger">*</span></strong>
+              <strong>Equipment Type <span class="text-danger">*</span></strong>
             </label>
             <select asp-for="Type" class="form-control" required>
-              <option value="">-- Chọn loại thiết bị --</option>
+              <option value="">-- Select Equipment Type --</option>
               <option value="Modem">Modem</option>
               <option value="Router">Router</option>
               <option value="Switch">Switch</option>
@@ -89,16 +89,16 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
             <label asp-for="Model" class="form-label">
               <strong>Model</strong>
             </label>
-            <input asp-for="Model" class="form-control" placeholder="Nhập model thiết bị" />
+            <input asp-for="Model" class="form-control" placeholder="Enter equipment model" />
             <span asp-validation-for="Model" class="text-danger"></span>
           </div>
 
           <div class="col-md-6">
             <label asp-for="VendorId" class="form-label">
-              <strong>Nhà cung cấp <span class="text-danger">*</span></strong>
+              <strong>Vendor <span class="text-danger">*</span></strong>
             </label>
             <select asp-for="VendorId" class="form-control" required>
-              <option value="">-- Chọn nhà cung cấp --</option>
+              <option value="">-- Select Vendor --</option>
               @if (ViewBag.Vendors != null)
               {
               @foreach (var vendor in ViewBag.Vendors)
@@ -108,17 +108,17 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
               }
               else
               {
-              <option value="" disabled>Không có nhà cung cấp nào</option>
+              <option value="" disabled>No vendors available</option>
               }
             </select>
             <span asp-validation-for="VendorId" class="text-danger"></span>
           </div>
           <div class="col-md-6">
             <label asp-for="StoreId" class="form-label">
-              <strong>Cửa hàng</strong>
+              <strong>Store</strong>
             </label>
             <select asp-for="StoreId" class="form-control">
-              <option value="">-- Chọn cửa hàng --</option>
+              <option value="">-- Select Store --</option>
               @if (ViewBag.Stores != null)
               {
               @foreach (var store in ViewBag.Stores)
@@ -132,14 +132,14 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
 
           <div class="col-md-6">
             <label asp-for="Price" class="form-label">
-              <strong>Giá <span class="text-danger">*</span></strong>
+              <strong>Price <span class="text-danger">*</span></strong>
             </label>
             <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="0.00" required />
             <span asp-validation-for="Price" class="text-danger"></span>
           </div>
           <div class="col-md-6">
             <label asp-for="WarrantyPeriodMonths" class="form-label">
-              <strong>Bảo hành (tháng)</strong>
+              <strong>Warranty Period (months)</strong>
             </label>
             <input asp-for="WarrantyPeriodMonths" type="number" class="form-control" placeholder="12" />
             <span asp-validation-for="WarrantyPeriodMonths" class="text-danger"></span>
@@ -149,15 +149,15 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
           {
           <div class="col-md-6">
             <label asp-for="Status" class="form-label">
-              <strong>Trạng thái <span class="text-danger">*</span></strong>
+              <strong>Status <span class="text-danger">*</span></strong>
             </label>
             <select asp-for="Status" class="form-control" required>
-              <option value="1" selected="@(Model.Status == EquipmentStatus.InStock)">Trong kho</option>
-              <option value="2" selected="@(Model.Status == EquipmentStatus.Assigned)">Đã gán</option>
-              <option value="3" selected="@(Model.Status == EquipmentStatus.Installed)">Đã lắp đặt</option>
-              <option value="4" selected="@(Model.Status == EquipmentStatus.Sold)">Đã bán</option>
-              <option value="5" selected="@(Model.Status == EquipmentStatus.Returned)">Đã trả lại</option>
-              <option value="6" selected="@(Model.Status == EquipmentStatus.Maintenance)">Bảo trì</option>
+              <option value="1" selected="@(Model.Status == EquipmentStatus.InStock)">In Stock</option>
+              <option value="2" selected="@(Model.Status == EquipmentStatus.Assigned)">Assigned</option>
+              <option value="3" selected="@(Model.Status == EquipmentStatus.Installed)">Installed</option>
+              <option value="4" selected="@(Model.Status == EquipmentStatus.Sold)">Sold</option>
+              <option value="5" selected="@(Model.Status == EquipmentStatus.Returned)">Returned</option>
+              <option value="6" selected="@(Model.Status == EquipmentStatus.Maintenance)">Maintenance</option>
             </select>
             <span asp-validation-for="Status" class="text-danger"></span>
           </div>
@@ -168,36 +168,36 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
               <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
               <input type="hidden" asp-for="IsActive" value="false" />
               <label asp-for="IsActive" class="form-check-label">
-                <strong>Kích hoạt thiết bị</strong>
+                <strong>Activate Equipment</strong>
               </label>
             </div>
           </div>
 
           <div class="col-12">
             <label asp-for="Description" class="form-label">
-              <strong>Mô tả</strong>
+              <strong>Description</strong>
             </label>
-            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập mô tả thiết bị"></textarea>
+            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter equipment description"></textarea>
             <span asp-validation-for="Description" class="text-danger"></span>
           </div>
 
           @if (isEdit)
           {
           <div class="col-md-6">
-            <label class="form-label">Ngày tạo:</label>
+            <label class="form-label">Created Date:</label>
             <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Cập nhật cuối:</label>
+            <label class="form-label">Last Updated:</label>
             <p class="form-control-plaintext">@Model.UpdatedDate.ToString("dd/MM/yyyy HH:mm")</p>
           </div>
           }
 
           <div class="col-12">
             <button type="submit" class="btn btn-primary">
-              @(isEdit ? "Cập nhật thiết bị" : "Tạo thiết bị")
+              @(isEdit ? "Update Equipment" : "Create Equipment")
             </button>
-            <a asp-action="EquipmentList" class="btn btn-outline-secondary ms-2">Hủy</a>
+            <a asp-action="EquipmentList" class="btn btn-outline-secondary ms-2">Cancel</a>
           </div>
         </form>
       </div>
@@ -205,29 +205,29 @@ ViewData["Title"] = isEdit ? "Sửa Thiết bị" : "Thêm Thiết bị";
       <div class="col-lg-4">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">Hướng dẫn</h5>
+            <h5 class="card-title">Guidelines</h5>
           </div>
           <div class="card-body">
-            <h6 class="text-semibold">Thông tin bắt buộc:</h6>
+            <h6 class="text-semibold">Required Information:</h6>
             <ul class="list-unstyled">
-              <li><i class="icon-checkmark text-success"></i> Tên thiết bị</li>
-              <li><i class="icon-checkmark text-success"></i> Số serial</li>
-              <li><i class="icon-checkmark text-success"></i> Loại thiết bị</li>
-              <li><i class="icon-checkmark text-success"></i> Nhà cung cấp</li>
-              <li><i class="icon-checkmark text-success"></i> Giá</li>
+              <li><i class="icon-checkmark text-success"></i> Equipment Name</li>
+              <li><i class="icon-checkmark text-success"></i> Serial Number</li>
+              <li><i class="icon-checkmark text-success"></i> Equipment Type</li>
+              <li><i class="icon-checkmark text-success"></i> Vendor</li>
+              <li><i class="icon-checkmark text-success"></i> Price</li>
             </ul>
 
-            <h6 class="text-semibold mt-3">Thông tin tùy chọn:</h6>
+            <h6 class="text-semibold mt-3">Optional Information:</h6>
             <ul class="list-unstyled">
               <li><i class="icon-checkmark text-info"></i> Model</li>
-              <li><i class="icon-checkmark text-info"></i> Cửa hàng</li>
-              <li><i class="icon-checkmark text-info"></i> Bảo hành</li>
-              <li><i class="icon-checkmark text-info"></i> Mô tả</li>
+              <li><i class="icon-checkmark text-info"></i> Store</li>
+              <li><i class="icon-checkmark text-info"></i> Warranty Period</li>
+              <li><i class="icon-checkmark text-info"></i> Description</li>
             </ul>
 
-            <h6 class="text-semibold mt-3">Lưu ý:</h6>
+            <h6 class="text-semibold mt-3">Note:</h6>
             <p class="text-muted">
-              Số serial phải là duy nhất trong hệ thống.
+              Serial number must be unique in the system.
             </p>
           </div>
         </div>

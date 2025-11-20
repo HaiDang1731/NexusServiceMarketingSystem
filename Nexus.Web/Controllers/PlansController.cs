@@ -107,13 +107,13 @@ public class PlansController : Controller
         var plan = await _context.Plans.FirstOrDefaultAsync(p => p.Id == input.PlanId && p.IsActive);
         if (plan == null)
         {
-            ModelState.AddModelError(string.Empty, "Gói dịch vụ không hợp lệ.");
+            ModelState.AddModelError(string.Empty, "Invalid service plan.");
         }
 
         var store = await _context.Stores.FirstOrDefaultAsync(s => s.Id == input.StoreId && s.IsActive);
         if (store == null)
         {
-            ModelState.AddModelError(nameof(input.StoreId), "Cửa hàng không hợp lệ.");
+            ModelState.AddModelError(nameof(input.StoreId), "Invalid store.");
         }
 
         if (!ModelState.IsValid)
@@ -183,7 +183,7 @@ public class PlansController : Controller
         catch
         {
             await transaction.RollbackAsync();
-            ModelState.AddModelError(string.Empty, "Có lỗi xảy ra khi tạo đơn hàng. Vui lòng thử lại.");
+            ModelState.AddModelError(string.Empty, "An error occurred while creating the order. Please try again.");
 
             ViewBag.Plan = plan;
             ViewBag.Stores = await _context.Stores.Where(s => s.IsActive).OrderBy(s => s.Name).ToListAsync();

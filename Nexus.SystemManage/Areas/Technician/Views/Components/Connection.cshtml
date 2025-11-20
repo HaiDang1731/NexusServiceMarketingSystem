@@ -4,7 +4,7 @@
   @{
   var statusOptions = new List<SelectListItem>
     {
-    new("Tất cả", "", ViewBag.Status == null)
+    new("All", "", ViewBag.Status == null)
     };
     statusOptions.AddRange(Enum.GetValues(typeof(ConnectionStatus))
     .Cast<ConnectionStatus>()
@@ -14,8 +14,8 @@
       <div class="container page-inner">
         <div class="d-flex align-items-center justify-content-between flex-wrap mb-4">
           <div>
-            <h2 class="fw-bold mb-1">Kết nối dịch vụ</h2>
-            <p class="text-muted mb-0">Quản lý các đường truyền được gán cho kỹ thuật viên</p>
+            <h2 class="fw-bold mb-1">Service Connection</h2>
+            <p class="text-muted mb-0">Manage the connections assigned to the technician</p>
           </div>
         </div>
 
@@ -28,16 +28,16 @@
           <div class="card-body">
             <form method="get" class="row g-3">
               <div class="col-md-4">
-                <label class="form-label">Trạng thái</label>
+                <label class="form-label">Status</label>
                 @Html.DropDownList("status", statusOptions, new { @class = "form-select" })
               </div>
               <div class="col-md-4">
-                <label class="form-label">Từ khóa</label>
-                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tên dịch vụ / Connection Id" />
+                <label class="form-label">Keyword</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Service Name / Connection Id" />
               </div>
               <div class="col-md-4 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary me-2"><i class="fas fa-search me-1"></i>Lọc</button>
-                <a asp-area="Technician" asp-controller="Connection" asp-action="Index" class="btn btn-light">Đặt lại</a>
+                <button type="submit" class="btn btn-primary me-2"><i class="fas fa-search me-1"></i>Filter</button>
+                <a asp-area="Technician" asp-controller="Connection" asp-action="Index" class="btn btn-light">Reset</a>
               </div>
             </form>
           </div>
@@ -49,15 +49,15 @@
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Dịch vụ</th>
+                  <th>Service</th>
                   <th>Connection Id</th>
-                  <th>Khách hàng</th>
-                  <th>Địa chỉ</th>
-                  <th>Loại</th>
-                  <th>Phí/tháng</th>
-                  <th>Thời gian</th>
-                  <th>Trạng thái</th>
-                  <th class="text-end">Hành động</th>
+                  <th>Customer</th>
+                  <th>Address</th>
+                  <th>Type</th>
+                  <th>Monthly Fee</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -90,7 +90,7 @@
                   <td>
                     <div>@item.StartDate.ToString("dd/MM/yyyy")</div>
                     <small class="text-muted">
-                      @(item.EndDate?.ToString("dd/MM/yyyy") ?? "Đang hoạt động")
+                      @(item.EndDate?.ToString("dd/MM/yyyy") ?? "Active")
                     </small>
                   </td>
                   <td>
@@ -118,7 +118,7 @@
                       <input type="hidden" name="id" value="@item.Id" />
                       <input type="hidden" name="status" value="@((int)(item.Status == ConnectionStatus.Active ? ConnectionStatus.Suspended : ConnectionStatus.Active))" />
                       <button type="submit" class="btn btn-sm btn-success">
-                        @(item.Status == ConnectionStatus.Active ? "Tạm ngưng" : "Kích hoạt")
+                        @(item.Status == ConnectionStatus.Active ? "Suspend" : "Activate")
                       </button>
                     </form>
                   </td>
@@ -129,7 +129,7 @@
                 else
                 {
                 <tr>
-                  <td colspan="8" class="text-center py-4 text-muted">Chưa có kết nối nào.</td>
+                  <td colspan="8" class="text-center py-4 text-muted">No connections found.</td>
                 </tr>
                 }
               </tbody>

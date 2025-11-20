@@ -125,7 +125,7 @@ public class ConnectionController : Controller
         connection.UpdatedDate = DateTime.Now;
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Đã cập nhật trạng thái kết nối #{connection.ConnectionId}.";
+        TempData["SuccessMessage"] = $"Connection #{connection.ConnectionId} status has been updated.";
         return RedirectToAction(nameof(Index));
     }
 

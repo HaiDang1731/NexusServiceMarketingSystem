@@ -106,7 +106,7 @@ public class InvoiceController : Controller
     {
         if (amount <= 0)
         {
-            TempData["ErrorMessage"] = "Số tiền phải lớn hơn 0.";
+            TempData["ErrorMessage"] = "Amount must be greater than 0.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -118,7 +118,7 @@ public class InvoiceController : Controller
 
         if (amount > invoice.OutstandingAmount)
         {
-            TempData["ErrorMessage"] = "Số tiền vượt quá số dư còn lại.";
+            TempData["ErrorMessage"] = "Amount exceeds outstanding balance.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -152,10 +152,10 @@ public class InvoiceController : Controller
 
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Đã ghi nhận thanh toán.";
+        TempData["SuccessMessage"] = "Payment has been recorded.";
         if (isFullyPaid)
         {
-            TempData["SuccessMessage"] = "Hóa đơn đã thanh toán đủ.";
+            TempData["SuccessMessage"] = "Invoice has been fully paid.";
             return RedirectToAction(nameof(InvoiceList));
         }
 

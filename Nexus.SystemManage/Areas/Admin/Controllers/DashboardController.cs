@@ -46,7 +46,7 @@ public class DashboardController : Controller
             .GroupBy(o => o.Store.Name)
             .Select(g => new StoreOrderStat
             {
-                StoreName = g.Key ?? "Không xác định",
+                StoreName = g.Key ?? "Undefined",
                 OrderCount = g.Count()
             })
             .OrderByDescending(s => s.OrderCount)
@@ -58,7 +58,7 @@ public class DashboardController : Controller
             .GroupBy(o => o.Plans.Name)
             .Select(g => new PlanUsageStat
             {
-                PlanName = g.Key ?? "Gói chưa xác định",
+                PlanName = g.Key ?? "Undefined Plan",
                 OrderCount = g.Count()
             })
             .OrderByDescending(p => p.OrderCount)

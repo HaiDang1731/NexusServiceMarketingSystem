@@ -1,7 +1,7 @@
 @using System.Linq
 @model IEnumerable<Nexus.Core.Models.Order>
   @{
-  ViewData["Title"] = "Đơn hàng chờ xử lý";
+  ViewData["Title"] = "Pending Orders";
   var selectedStatus = ViewBag.SelectedStatus as OrderStatus? ?? OrderStatus.Pending;
   var statusCounts = ViewBag.StatusCounts as IDictionary<OrderStatus, int> ?? new Dictionary<OrderStatus, int>();
       var keyword = ViewBag.Keyword as string ?? string.Empty;
@@ -19,7 +19,7 @@
 
           <div class="page-inner">
             <div class="page-header">
-              <h3 class="fw-bold mb-3">Đơn hàng</h3>
+              <h3 class="fw-bold mb-3">Orders</h3>
               <ul class="breadcrumbs mb-3">
                 <li class="nav-home">
                   <a asp-area="StoreStaff" asp-controller="Dashboard" asp-action="Index">
@@ -30,13 +30,13 @@
                   <i class="fas fa-angle-right"></i>
                 </li>
                 <li class="nav-item">
-                  <a>Quản lý cửa hàng</a>
+                  <a>Store Management</a>
                 </li>
                 <li class="separator">
                   <i class="fas fa-angle-right"></i>
                 </li>
                 <li class="nav-item">
-                  <a>Đơn hàng</a>
+                  <a>Orders</a>
                 </li>
               </ul>
             </div>
@@ -45,13 +45,13 @@
               <div class="col">
                 <div class="btn-group" role="group">
                   <a class="btn btn-outline-primary @(selectedStatus == OrderStatus.Pending ? " active" : string.Empty)" asp-action="OrderList" asp-route-status="pending">
-                    Chờ tiếp nhận <span class="badge bg-light text-dark ms-1">@GetCount(OrderStatus.Pending)</span>
+                    Pending <span class="badge bg-light text-dark ms-1">@GetCount(OrderStatus.Pending)</span>
                   </a>
                   <a class="btn btn-outline-success @(selectedStatus == OrderStatus.Confirmed ? " active" : string.Empty)" asp-action="OrderList" asp-route-status="confirmed">
-                    Đã tiếp nhận <span class="badge bg-light text-dark ms-1">@GetCount(OrderStatus.Confirmed)</span>
+                    Accepted <span class="badge bg-light text-dark ms-1">@GetCount(OrderStatus.Confirmed)</span>
                   </a>
                   <a class="btn btn-outline-danger @(selectedStatus == OrderStatus.Cancelled ? " active" : string.Empty)" asp-action="OrderList" asp-route-status="cancelled">
-                    Đã từ chối <span class="badge bg-light text-dark ms-1">@GetCount(OrderStatus.Cancelled)</span>
+                    Rejected <span class="badge bg-light text-dark ms-1">@GetCount(OrderStatus.Cancelled)</span>
                   </a>
                 </div>
               </div>
@@ -62,11 +62,11 @@
                 <form method="get" class="row g-3 align-items-end">
                   <input type="hidden" name="status" value="@statusKey" />
                   <div class="col-md-4">
-                    <label class="form-label">Từ khóa</label>
-                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Mã đơn, tên hoặc số điện thoại" />
+                    <label class="form-label">Keyword</label>
+                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Order number, name or phone" />
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label">Cửa hàng</label>
+                    <label class="form-label">Store</label>
                     @if (lockStoreFilter)
                     {
                     var lockedOption = storeOptions.FirstOrDefault();
@@ -77,7 +77,7 @@
                       }
                       else
                       {
-                      <option selected>Cửa hàng của bạn</option>
+                      <option selected>Your Store</option>
                       }
                     </select>
                     <input type="hidden" name="storeId" value="@userStoreId" />
@@ -85,7 +85,7 @@
                     else
                     {
                     <select name="storeId" class="form-select">
-                      <option value="">Tất cả</option>
+                      <option value="">All</option>
                       @foreach (var option in storeOptions)
                       {
                       var isSelected = selectedStore.HasValue && option.Value == selectedStore.Value.ToString();
@@ -102,16 +102,16 @@
                     }
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label">Từ ngày</label>
+                    <label class="form-label">From Date</label>
                     <input type="date" name="fromDate" class="form-control" value="@FormatDate(fromDate)" />
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label">Đến ngày</label>
+                    <label class="form-label">To Date</label>
                     <input type="date" name="toDate" class="form-control" value="@FormatDate(toDate)" />
                   </div>
                   <div class="col-md-1 d-grid">
                     <button type="submit" class="btn btn-primary">
-                      <i class="fas fa-filter me-1"></i> Lọc
+                      <i class="fas fa-filter me-1"></i> Filter
                     </button>
                   </div>
                 </form>
@@ -120,9 +120,9 @@
 
             <div class="card">
               <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h4 class="card-title mb-0">Danh sách đơn hàng</h4>
+                <h4 class="card-title mb-0">Order List</h4>
                 <a class="btn btn-primary" asp-action="Create">
-                  <i class="fas fa-plus-circle me-1"></i> Tạo đơn trực tiếp
+                  <i class="fas fa-plus-circle me-1"></i> Create Order Directly
                 </a>
               </div>
               <div class="card-body">
@@ -132,15 +132,15 @@
                   <table class="table table-hover align-middle">
                     <thead>
                       <tr>
-                        <th>Mã đơn</th>
-                        <th>Khách hàng</th>
-                        <th>Gói dịch vụ</th>
-                        <th>Cửa hàng</th>
-                        <th>Ngày đặt</th>
-                        <th>Ngày lắp đặt</th>
-                        <th>Cập nhật cuối</th>
-                        <th>Trạng thái</th>
-                        <th class="text-end">Thao tác</th>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Service Plan</th>
+                        <th>Store</th>
+                        <th>Order Date</th>
+                        <th>Installation Date</th>
+                        <th>Last Updated</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -170,13 +170,13 @@
                           @switch (order.Status)
                           {
                           case OrderStatus.Pending:
-                          <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                          <span class="badge bg-warning text-dark">Pending</span>
                           break;
                           case OrderStatus.Confirmed:
-                          <span class="badge bg-success">Đã tiếp nhận</span>
+                          <span class="badge bg-success">Accepted</span>
                           break;
                           case OrderStatus.Cancelled:
-                          <span class="badge bg-danger">Đã từ chối</span>
+                          <span class="badge bg-danger">Rejected</span>
                           break;
                           default:
                           <span class="badge bg-secondary">@order.Status</span>
@@ -185,7 +185,7 @@
                         </td>
                         <td class="text-end">
                           <a class="btn btn-sm btn-primary" asp-action="Review" asp-route-id="@order.Id">
-                            <i class="fas fa-eye"></i> Chi tiết
+                            <i class="fas fa-eye"></i> Details
                           </a>
                         </td>
                       </tr>
@@ -197,7 +197,7 @@
                 else
                 {
                 <div class="alert alert-info mb-0">
-                  Hiện chưa có đơn hàng nào trong trạng thái này.
+                  No orders found in this status.
                 </div>
                 }
               </div>

@@ -1,16 +1,16 @@
 @model Nexus.SystemManage.Areas.Accountant.ViewModels.InvoiceDetailViewModel
 @{
 var invoice = Model.Invoice;
-ViewData["Title"] = $"Hóa đơn {invoice.InvoiceNumber}";
+ViewData["Title"] = $"Invoice {invoice.InvoiceNumber}";
 var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
     var equipmentItems = Model.EquipmentItems;
-    var planName = invoice.Order?.Plans?.Name ?? "Gói dịch vụ";
+    var planName = invoice.Order?.Plans?.Name ?? "Service Plan";
     var hasEquipment = equipmentItems.Any();
     }
 
     <div class="page-inner">
       <div class="page-header">
-        <h3 class="fw-bold mb-3">Chi tiết hóa đơn</h3>
+        <h3 class="fw-bold mb-3">Invoice Details</h3>
         <ul class="breadcrumbs mb-3">
           <li class="nav-home">
             <a asp-area="Accountant" asp-controller="Dashboard" asp-action="Index">
@@ -21,7 +21,7 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
             <i class="fas fa-angle-right"></i>
           </li>
           <li class="nav-item">
-            <a asp-action="InvoiceList">Hóa đơn</a>
+            <a asp-action="InvoiceList">Invoice List</a>
           </li>
           <li class="separator">
             <i class="fas fa-angle-right"></i>
@@ -34,7 +34,7 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
 
       @if (TempData["SuccessMessage"] != null)
       {
-      <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+      <div class="alert alert-success">@TempData["Success"]</div>
       }
 
       @if (TempData["ErrorMessage"] != null)
@@ -46,14 +46,14 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
         <div class="col-lg-8">
           <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
-              <h4 class="mb-0">Thông tin hóa đơn</h4>
+              <h4 class="mb-0">Invoice Information</h4>
               @switch (invoice.Status)
               {
               case InvoiceStatus.Paid:
-              <span class="badge bg-success">Đã thanh toán</span>
+              <span class="badge bg-success">Paid</span>
               break;
               case InvoiceStatus.Overdue:
-              <span class="badge bg-danger">Quá hạn</span>
+              <span class="badge bg-danger">Overdue</span>
               break;
               default:
               <span class="badge bg-warning text-dark">@invoice.Status</span>
@@ -63,18 +63,18 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
             <div class="card-body">
               <div class="row">
                 <div class="col-md-6">
-                  <p class="mb-1"><strong>Mã hóa đơn:</strong> @invoice.InvoiceNumber</p>
-                  <p class="mb-1"><strong>Mã đơn:</strong> @invoice.Order?.OrderNumber</p>
-                  <p class="mb-1"><strong>Ngày lập:</strong> @invoice.InvoiceDate.ToString("dd/MM/yyyy")</p>
+                  <p class="mb-1"><strong>Invoice Number:</strong> @invoice.InvoiceNumber</p>
+                  <p class="mb-1"><strong>Order Number:</strong> @invoice.Order?.OrderNumber</p>
+                  <p class="mb-1"><strong>Date:</strong> @invoice.InvoiceDate.ToString("dd/MM/yyyy")</p>
                 </div>
                 <div class="col-md-6">
-                  <p class="mb-1"><strong>Khách hàng:</strong> @invoice.Customer?.FullName</p>
-                  <p class="mb-1"><strong>Điện thoại:</strong> @invoice.Customer?.PhoneNumber</p>
-                  <p class="mb-1"><strong>Đến hạn:</strong> @invoice.DueDate.ToString("dd/MM/yyyy")</p>
+                  <p class="mb-1"><strong>Customer:</strong> @invoice.Customer?.FullName</p>
+                  <p class="mb-1"><strong>Phone:</strong> @invoice.Customer?.PhoneNumber</p>
+                  <p class="mb-1"><strong>Due Date:</strong> @invoice.DueDate.ToString("dd/MM/yyyy")</p>
                 </div>
               </div>
               <hr />
-              <h5 class="fw-semibold">Chi tiết chi phí</h5>
+              <h5 class="fw-semibold">Invoice Details</h5>
               <div class="table-responsive">
                 <table class="table table-sm">
                   <tbody>
@@ -85,7 +85,7 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
                     @if (hasEquipment)
                     {
                     <tr class="table-light">
-                      <td colspan="2" class="fw-semibold">Thiết bị / vật tư</td>
+                      <td colspan="2" class="fw-semibold">Equipment / Spare Parts</td>
                     </tr>
                     @foreach (var device in equipmentItems)
                     {
@@ -95,14 +95,14 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
                     </tr>
                     }
                     <tr>
-                      <td class="fw-semibold">Tổng thiết bị</td>
+                      <td class="fw-semibold">Total Equipment</td>
                       <td class="text-end fw-semibold">@Model.EquipmentTotal.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</td>
                     </tr>
                     }
                     else
                     {
                     <tr>
-                      <td>Thiết bị / vật tư</td>
+                      <td>Equipment / Spare Parts</td>
                       <td class="text-end">@Model.EquipmentTotal.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</td>
                     </tr>
                     }
@@ -111,11 +111,11 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
                       <td class="text-end">@invoice.SubTotal.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</td>
                     </tr>
                     <tr>
-                      <td>Thuế (@((Model.TaxRate * 100m).ToString("N2"))%)</td>
+                      <td>Tax (@((Model.TaxRate * 100m).ToString("N2"))%)</td>
                       <td class="text-end">@invoice.TaxAmount.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</td>
                     </tr>
                     <tr>
-                      <td>Đã thu đặt cọc</td>
+                      <td>Security Deposit</td>
                       <td class="text-end text-success">-@Model.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</td>
                     </tr>
                   </tbody>
@@ -123,15 +123,15 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
               </div>
               <hr />
               <div class="d-flex justify-content-between mb-1">
-                <span><strong>Tổng cộng:</strong></span>
+                <span><strong>Total:</strong></span>
                 <h4 class="text-primary mb-0">@invoice.TotalAmount.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</h4>
               </div>
               <div class="d-flex justify-content-between mb-1">
-                <span>Đã thanh toán:</span>
+                <span>Paid:</span>
                 <strong>@invoice.PaidAmount.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
               </div>
               <div class="d-flex justify-content-between">
-                <span>Còn lại:</span>
+                <span>Remaining:</span>
                 <strong class="text-danger">@invoice.OutstandingAmount.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
               </div>
             </div>
@@ -139,7 +139,7 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
 
           <div class="card">
             <div class="card-header">
-              <h4 class="mb-0">Lịch sử thanh toán</h4>
+              <h4 class="mb-0">Payment History</h4>
             </div>
             <div class="card-body">
               @if (invoice.Payments != null && invoice.Payments.Any())
@@ -148,11 +148,11 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
                 <table class="table table-sm">
                   <thead>
                     <tr>
-                      <th>Mã phiếu</th>
-                      <th>Ngày</th>
-                      <th>Số tiền</th>
-                      <th>Hình thức</th>
-                      <th>Ghi chú</th>
+                      <th>Payment Number</th>
+                      <th>Date</th>
+                      <th>Amount</th>
+                      <th>Payment Method</th>
+                      <th>Notes</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -173,7 +173,7 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
               else
               {
               <div class="alert alert-info mb-0">
-                Chưa có giao dịch nào.
+                No payments found.
               </div>
               }
             </div>
@@ -183,11 +183,11 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
         <div class="col-lg-4">
           <div class="card">
             <div class="card-header">
-              <h4 class="mb-0">Ghi nhận thanh toán</h4>
+              <h4 class="mb-0">Record Payment</h4>
             </div>
             <div class="card-body">
               @if (invoice.OutstandingAmount <= 0) { <div class="alert alert-success mb-0">
-                Hóa đơn đã được thanh toán đầy đủ.
+                Invoice has been paid in full.
             </div>
             }
             else
@@ -196,11 +196,11 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
               @Html.AntiForgeryToken()
               <input type="hidden" name="id" value="@invoice.Id" />
               <div class="mb-3">
-                <label class="form-label">Số tiền</label>
+                <label class="form-label">Amount</label>
                 <input type="number" step="1" min="1" name="amount" class="form-control" max="@invoice.OutstandingAmount" required />
               </div>
               <div class="mb-3">
-                <label class="form-label">Hình thức</label>
+                <label class="form-label">Payment Method</label>
                 <select name="paymentMethod" class="form-select">
                   @foreach (var method in paymentMethods)
                   {
@@ -209,15 +209,15 @@ var paymentMethods = ViewBag.PaymentMethods as IEnumerable<SelectListItem> ?? En
                 </select>
               </div>
               <div class="mb-3">
-                <label class="form-label">Mã tham chiếu</label>
-                <input type="text" name="referenceNumber" class="form-control" placeholder="Mã giao dịch / hóa đơn giấy" />
+                <label class="form-label">Reference Number</label>
+                <input type="text" name="referenceNumber" class="form-control" placeholder="Transaction Number / Receipt Number" />
               </div>
               <div class="mb-3">
-                <label class="form-label">Ghi chú</label>
+                <label class="form-label">Notes</label>
                 <textarea name="notes" class="form-control" rows="3"></textarea>
               </div>
               <button type="submit" class="btn btn-primary w-100">
-                <i class="fas fa-money-check-alt me-1"></i> Ghi nhận thanh toán
+                <i class="fas fa-money-check-alt me-1"></i> Record Payment
               </button>
             </form>
             }

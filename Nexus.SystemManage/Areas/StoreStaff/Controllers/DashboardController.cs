@@ -31,14 +31,14 @@ public class DashboardController : Controller
         var today = DateTime.Today;
         var todayEnd = today.AddDays(1);
 
-        // Lấy thông tin cửa hàng
+        // Get store information
         Store? currentStore = null;
         if (staffStoreId.HasValue)
         {
             currentStore = await _context.Stores.FirstOrDefaultAsync(s => s.Id == staffStoreId.Value);
         }
 
-        // Query đơn hàng
+        // Query orders
         var orderQuery = _context.Orders
             .Include(o => o.Customer)
             .Include(o => o.Plans)
@@ -50,14 +50,14 @@ public class DashboardController : Controller
             orderQuery = orderQuery.Where(o => o.StoreId == staffStoreId.Value);
         }
 
-        // Thống kê đơn hàng
+        // Order statistics
         var totalOrders = await orderQuery.CountAsync();
         var pendingOrders = await orderQuery.CountAsync(o => o.Status == OrderStatus.Pending);
         var confirmedOrders = await orderQuery.CountAsync(o => o.Status == OrderStatus.Confirmed);
         var activatedOrders = await orderQuery.CountAsync(o => o.Status == OrderStatus.Activated);
         var cancelledOrders = await orderQuery.CountAsync(o => o.Status == OrderStatus.Cancelled);
 
-        // Thống kê khách hàng
+        // Customer statistics
         var customerQuery = _context.Orders
             .Where(o => staffStoreId.HasValue ? o.StoreId == staffStoreId.Value : true)
             .Select(o => o.Customer)
@@ -68,30 +68,30 @@ public class DashboardController : Controller
         var newCustomersToday = await customerQuery
             .CountAsync(c => c.CreatedDate >= today && c.CreatedDate < todayEnd);
 
-        // Thống kê doanh thu
+        // Revenue statistics
         var totalRevenue = await orderQuery.SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
         var todayRevenue = await orderQuery
             .Where(o => o.OrderDate >= today && o.OrderDate < todayEnd)
             .SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
 
-        // Tính số tiền còn phải thu (từ hóa đơn)
+        // Calculate outstanding amount (from invoices)
         var outstandingAmount = await _context.Invoices
             .Where(i => staffStoreId.HasValue ? i.Order.StoreId == staffStoreId.Value : true)
             .SumAsync(i => (decimal?)i.OutstandingAmount) ?? 0m;
 
-        // Đơn hàng gần đây (10 đơn mới nhất)
+        // Recent orders (10 latest orders)
         var recentOrders = await orderQuery
             .OrderByDescending(o => o.OrderDate)
             .Take(10)
             .ToListAsync();
 
-        // Khách hàng mới (5 khách hàng mới nhất)
+        // New customers (5 latest customers)
         var newCustomers = await customerQuery
             .OrderByDescending(c => c.CreatedDate)
             .Take(5)
             .ToListAsync();
 
-        // Đơn hàng cần xử lý gấp (Pending và Confirmed, sắp xếp theo ngày đặt)
+        // Urgent orders (Pending and Confirmed, sorted by order date)
         var urgentOrders = await orderQuery
             .Where(o => o.Status == OrderStatus.Pending || o.Status == OrderStatus.Confirmed)
             .OrderBy(o => o.OrderDate)

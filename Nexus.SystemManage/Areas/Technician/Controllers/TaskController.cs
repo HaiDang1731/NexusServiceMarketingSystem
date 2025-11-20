@@ -37,7 +37,7 @@ public class TaskController : Controller
         var profile = await GetCurrentProfileAsync();
         if (profile == null)
         {
-            TempData["ErrorMessage"] = "Tài khoản kỹ thuật chưa được gán hồ sơ. Vui lòng liên hệ quản trị viên.";
+            TempData["ErrorMessage"] = "Technician account has no profile assigned. Please contact administrator.";
             return View("~/Areas/Technician/Views/Components/TechnicianProfileRequired.cshtml");
         }
 
@@ -123,7 +123,7 @@ public class TaskController : Controller
         var profile = await GetCurrentProfileAsync();
         if (profile == null)
         {
-            TempData["ErrorMessage"] = "Tài khoản kỹ thuật chưa được gán hồ sơ. Vui lòng liên hệ quản trị viên.";
+            TempData["ErrorMessage"] = "Technician account has no profile assigned. Please contact administrator.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -146,13 +146,13 @@ public class TaskController : Controller
         var profile = await GetCurrentProfileAsync();
         if (profile == null)
         {
-            TempData["ErrorMessage"] = "Tài khoản kỹ thuật chưa được gán hồ sơ. Vui lòng liên hệ quản trị viên.";
+            TempData["ErrorMessage"] = "Technician account has no profile assigned. Please contact administrator.";
             return RedirectToAction(nameof(Index));
         }
 
         if (!await _context.Orders.AnyAsync(o => o.Id == task.OrderId))
         {
-            ModelState.AddModelError("OrderId", "Đơn hàng không hợp lệ.");
+            ModelState.AddModelError("OrderId", "Invalid order.");
         }
 
         if (ModelState.IsValid)
@@ -164,7 +164,7 @@ public class TaskController : Controller
             _context.TechnicianTasks.Add(task);
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Đã tạo công việc mới.";
+            TempData["SuccessMessage"] = "New task has been created.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -210,7 +210,7 @@ public class TaskController : Controller
             existing.UpdatedDate = DateTime.Now;
 
             await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = "Đã cập nhật công việc.";
+            TempData["SuccessMessage"] = "Task has been updated.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -287,7 +287,7 @@ public class TaskController : Controller
 
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Đã cập nhật trạng thái công việc #{task.Id}.";
+        TempData["SuccessMessage"] = $"Task #{task.Id} status has been updated.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -313,7 +313,7 @@ public class TaskController : Controller
         equipment.UpdatedDate = DateTime.Now;
 
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Đã cập nhật thiết bị {equipment.Name}.";
+        TempData["SuccessMessage"] = $"Equipment {equipment.Name} has been updated.";
         return RedirectToAction(nameof(Details), new { id = taskId });
     }
 
@@ -330,7 +330,7 @@ public class TaskController : Controller
         _context.TechnicianTasks.Remove(task);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Đã xóa công việc.";
+        TempData["SuccessMessage"] = "Task has been deleted.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -562,7 +562,7 @@ public class TaskController : Controller
             MonthlyFee = order.Plans.Price,
             Status = ConnectionStatus.Active,
             StartDate = DateTime.Now,
-            Notes = $"Tạo từ đơn {order.OrderNumber}",
+            Notes = $"Created from order {order.OrderNumber}",
             UserId = order.TechnicianId,
             OrderId = order.Id,
             CreatedDate = DateTime.Now,
@@ -620,7 +620,7 @@ public class TaskController : Controller
             InvoiceDate = DateTime.Now,
             DueDate = DateTime.Now.AddDays(7),
             Status = outstanding <= 0 ? InvoiceStatus.Paid : InvoiceStatus.Pending,
-            Notes = $"Tạo tự động từ đơn {order.OrderNumber}"
+            Notes = $"Auto-generated from order {order.OrderNumber}"
         };
 
         _context.Invoices.Add(invoice);
@@ -635,7 +635,7 @@ public class TaskController : Controller
                 Amount = depositAmount,
                 PaymentMethod = PaymentMethod.Cash,
                 ReferenceNumber = $"DEPOSIT-{order.OrderNumber}",
-                Notes = "Đã thu tiền đặt cọc từ cửa hàng/khách hàng.",
+                Notes = "Collected deposit from store/customer.",   
                 PaymentDate = DateTime.Now,
                 CreatedDate = DateTime.Now,
                 UpdatedDate = DateTime.Now

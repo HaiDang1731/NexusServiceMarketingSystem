@@ -1,14 +1,14 @@
 @model FinanceReportViewModel
 @{
-ViewData["Title"] = "Báo cáo tài chính";
+ViewData["Title"] = "Financial Reports";
 }
 
 <div class="container">
   <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
       <div>
-        <h3 class="fw-bold mb-1">Báo cáo tài chính</h3>
-        <p class="text-muted mb-0">Theo dõi doanh thu, khoản thu và tình trạng hóa đơn theo thời gian.</p>
+        <h3 class="fw-bold mb-1">Financial Reports</h3>
+        <p class="text-muted mb-0">Track revenue, collections and invoice status over time.</p>
       </div>
     </div>
 
@@ -16,16 +16,16 @@ ViewData["Title"] = "Báo cáo tài chính";
       <div class="card-body">
         <form method="get" asp-action="ReportList" class="row g-3">
           <div class="col-md-4">
-            <label class="form-label fw-semibold">Từ ngày</label>
+            <label class="form-label fw-semibold">From Date</label>
             <input type="date" name="fromDate" class="form-control" value="@(Model.FilterFrom?.ToString(" yyyy-MM-dd"))" />
           </div>
           <div class="col-md-4">
-            <label class="form-label fw-semibold">Đến ngày</label>
+            <label class="form-label fw-semibold">To Date</label>
             <input type="date" name="toDate" class="form-control" value="@(Model.FilterTo?.ToString(" yyyy-MM-dd"))" />
           </div>
           <div class="col-md-4 d-flex align-items-end gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1">Lọc dữ liệu</button>
-            <a asp-action="ReportList" class="btn btn-outline-secondary">Bỏ lọc</a>
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter Data</button>
+            <a asp-action="ReportList" class="btn btn-outline-secondary">Clear Filter</a>
           </div>
         </form>
       </div>
@@ -35,7 +35,7 @@ ViewData["Title"] = "Báo cáo tài chính";
       <div class="col-lg-3 col-sm-6">
         <div class="card h-100">
           <div class="card-body">
-            <p class="text-muted mb-1">Tổng doanh thu</p>
+            <p class="text-muted mb-1">Total Revenue</p>
             <h3 class="mb-0">@CurrencyFormatter.Format(Model.TotalRevenue)</h3>
           </div>
         </div>
@@ -43,7 +43,7 @@ ViewData["Title"] = "Báo cáo tài chính";
       <div class="col-lg-3 col-sm-6">
         <div class="card h-100">
           <div class="card-body">
-            <p class="text-muted mb-1">Đã thu</p>
+            <p class="text-muted mb-1">Collected</p>
             <h3 class="text-success mb-0">@CurrencyFormatter.Format(Model.PaidRevenue)</h3>
           </div>
         </div>
@@ -51,7 +51,7 @@ ViewData["Title"] = "Báo cáo tài chính";
       <div class="col-lg-3 col-sm-6">
         <div class="card h-100">
           <div class="card-body">
-            <p class="text-muted mb-1">Còn phải thu</p>
+            <p class="text-muted mb-1">Outstanding</p>
             <h3 class="text-danger mb-0">@CurrencyFormatter.Format(Model.OutstandingRevenue)</h3>
           </div>
         </div>
@@ -59,7 +59,7 @@ ViewData["Title"] = "Báo cáo tài chính";
       <div class="col-lg-3 col-sm-6">
         <div class="card h-100">
           <div class="card-body">
-            <p class="text-muted mb-1">Số hóa đơn</p>
+            <p class="text-muted mb-1">Total Invoices</p>
             <h3 class="mb-0">@Model.TotalInvoices</h3>
           </div>
         </div>
@@ -70,7 +70,7 @@ ViewData["Title"] = "Báo cáo tài chính";
       <div class="col-xl-6">
         <div class="card h-100">
           <div class="card-header">
-            <h4 class="card-title mb-0">Doanh thu theo tháng</h4>
+            <h4 class="card-title mb-0">Revenue by Month</h4>
           </div>
           <div class="card-body">
             @if (Model.MonthlyRevenue.Any())
@@ -79,9 +79,9 @@ ViewData["Title"] = "Báo cáo tài chính";
               <table class="table table-striped align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>Tháng</th>
-                    <th>Tổng</th>
-                    <th>Đã thu</th>
+                    <th>Month</th>
+                    <th>Total</th>
+                    <th>Collected</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -99,7 +99,7 @@ ViewData["Title"] = "Báo cáo tài chính";
             }
             else
             {
-            <p class="text-muted mb-0">Không có dữ liệu trong khoảng thời gian đã chọn.</p>
+            <p class="text-muted mb-0">No data found for the selected time period.</p>
             }
           </div>
         </div>
@@ -107,7 +107,7 @@ ViewData["Title"] = "Báo cáo tài chính";
       <div class="col-xl-6">
         <div class="card h-100">
           <div class="card-header">
-            <h4 class="card-title mb-0">Doanh thu theo cửa hàng</h4>
+            <h4 class="card-title mb-0">Revenue by Store</h4>
           </div>
           <div class="card-body">
             @if (Model.StoreRevenues.Any())
@@ -116,9 +116,9 @@ ViewData["Title"] = "Báo cáo tài chính";
               <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>Cửa hàng</th>
-                    <th>Doanh thu</th>
-                    <th>Còn lại</th>
+                    <th>Store</th>
+                    <th>Revenue</th>
+                    <th>Outstanding</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -136,7 +136,7 @@ ViewData["Title"] = "Báo cáo tài chính";
             }
             else
             {
-            <p class="text-muted mb-0">Chưa có hóa đơn nào cho khoảng thời gian này.</p>
+            <p class="text-muted mb-0">No invoices found for the selected time period.</p>
             }
           </div>
         </div>
@@ -145,7 +145,7 @@ ViewData["Title"] = "Báo cáo tài chính";
 
     <div class="card mt-4">
       <div class="card-header">
-        <h4 class="card-title mb-0">Danh sách hóa đơn mới nhất</h4>
+        <h4 class="card-title mb-0">Latest Invoices</h4>
       </div>
       <div class="card-body">
         @if (Model.LatestInvoices.Any())
@@ -154,12 +154,12 @@ ViewData["Title"] = "Báo cáo tài chính";
           <table class="table table-bordered table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>Mã hóa đơn</th>
-                <th>Khách hàng</th>
-                <th>Ngày</th>
-                <th>Tổng tiền</th>
-                <th>Đã thu</th>
-                <th>Còn lại</th>
+                <th>Invoice Number</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total Amount</th>
+                <th>Collected</th>
+                <th>Outstanding</th>
               </tr>
             </thead>
             <tbody>
@@ -183,7 +183,7 @@ ViewData["Title"] = "Báo cáo tài chính";
         }
         else
         {
-        <p class="text-muted mb-0">Không có hóa đơn nào.</p>
+        <p class="text-muted mb-0">No invoices found.</p>
         }
       </div>
     </div>

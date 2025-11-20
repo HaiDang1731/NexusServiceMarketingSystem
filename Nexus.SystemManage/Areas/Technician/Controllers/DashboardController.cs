@@ -39,7 +39,7 @@ public class DashboardController : Controller
         
         if (profile == null)
         {
-            TempData["ErrorMessage"] = "Tài khoản kỹ thuật chưa được gán hồ sơ. Vui lòng liên hệ quản trị viên.";
+            TempData["ErrorMessage"] = "Technician account has not been assigned a profile. Please contact the administrator.";
             return View("~/Areas/Technician/Views/Components/TechnicianProfileRequired.cshtml");
         }
 
@@ -52,7 +52,7 @@ public class DashboardController : Controller
                 .ThenInclude(o => o.Store)
             .Where(t => t.TechnicianProfileId == profile.Id);
 
-        // Thống kê tổng quan
+        // Overall statistics
         var totalTasks = await baseQuery.CountAsync();
         var pendingTasks = await baseQuery.CountAsync(t => t.Status == TechnicianTaskStatus.Pending);
         var scheduledTasks = await baseQuery.CountAsync(t => t.Status == TechnicianTaskStatus.Scheduled);
@@ -61,18 +61,18 @@ public class DashboardController : Controller
         var failedTasks = await baseQuery.CountAsync(t => t.Status == TechnicianTaskStatus.Failed);
         var cancelledTasks = await baseQuery.CountAsync(t => t.Status == TechnicianTaskStatus.Cancelled);
 
-        // Thống kê theo loại
+        // Statistics by type
         var feasibilityTasks = await baseQuery.CountAsync(t => t.TaskType == TechnicianTaskType.FeasibilitySurvey && t.Status != TechnicianTaskStatus.Completed);
         var installationTasks = await baseQuery.CountAsync(t => t.TaskType == TechnicianTaskType.Installation && t.Status != TechnicianTaskStatus.Completed);
         var activeConnections = await _context.Connections.CountAsync(c => c.UserId == userId && c.Status == ConnectionStatus.Active);
 
-        // Công việc gần đây
+        // Recent tasks
         var recentTasks = await baseQuery
             .OrderByDescending(t => t.UpdatedDate)
             .Take(10)
             .ToListAsync();
 
-        // Công việc cần xử lý gấp (Pending, Scheduled, InProgress - sắp xếp theo priority và scheduled time)
+        // Urgent tasks (Pending, Scheduled, InProgress - sorted by priority and scheduled time)
         var urgentTasks = await baseQuery
             .Where(t => t.Status == TechnicianTaskStatus.Pending || 
                        t.Status == TechnicianTaskStatus.Scheduled || 
@@ -83,7 +83,7 @@ public class DashboardController : Controller
             .Take(5)
             .ToListAsync();
 
-        // Kết nối gần đây
+        // Recent connections
         var recentConnections = await _context.Connections
             .Include(c => c.Order)
                 .ThenInclude(o => o.Customer)

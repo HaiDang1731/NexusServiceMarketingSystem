@@ -1,13 +1,13 @@
 @model IEnumerable<Nexus.Core.Models.Plans>
   @{
-  ViewData["Title"] = "Gói dịch vụ";
+  ViewData["Title"] = "Service Plans";
   }
 
   <div class="container my-5">
     <div class="row">
       <div class="col-12 text-center mb-5">
-        <h1 class="fw-bold">Gói dịch vụ của chúng tôi</h1>
-        <p class="text-muted">Chọn gói dịch vụ phù hợp với nhu cầu của bạn</p>
+        <h1 class="fw-bold">Our Service Plans</h1>
+        <p class="text-muted">Choose a service plan that fits your needs</p>
       </div>
     </div>
 
@@ -18,9 +18,9 @@
           <div class="card-body">
             <form method="get" class="row g-3">
               <div class="col-md-4">
-                <label class="form-label">Phân loại:</label>
+                <label class="form-label">Category:</label>
                 <select name="category" class="form-select" onchange="this.form.submit()">
-                  <option value="">Tất cả</option>
+                  <option value="">All</option>
                   @if (ViewBag.Categories != null)
                   {
                   foreach (var cat in ViewBag.Categories)
@@ -38,9 +38,9 @@
                 </select>
               </div>
               <div class="col-md-4">
-                <label class="form-label">Loại dịch vụ:</label>
+                <label class="form-label">Service Type:</label>
                 <select name="type" class="form-select" onchange="this.form.submit()">
-                  <option value="">Tất cả</option>
+                  <option value="">All</option>
                   @{
                   var selectedType = ViewBag.SelectedType != null ? (int)ViewBag.SelectedType : (int?)null;
                   }
@@ -71,7 +71,7 @@
                 </select>
               </div>
               <div class="col-md-4 d-flex align-items-end">
-                <a asp-action="Index" class="btn btn-outline-secondary w-100">Xóa bộ lọc</a>
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">Clear Filter</a>
               </div>
             </form>
           </div>
@@ -117,7 +117,7 @@
 
           <div class="plan-price">
             @plan.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))
-            <small>/tháng</small>
+            <small>/month</small>
           </div>
 
           @if (!string.IsNullOrEmpty(plan.Description))
@@ -126,24 +126,24 @@
           }
 
           <ul class="feature-list text-start mt-3">
-            <li><i class="fas fa-check"></i> Thời hạn: @plan.DurationMonths tháng</li>
+            <li><i class="fas fa-check"></i> Duration: @plan.DurationMonths months</li>
             @if (plan.HoursLimit.HasValue)
             {
-            <li><i class="fas fa-check"></i> Giới hạn: @plan.HoursLimit giờ/tháng</li>
+            <li><i class="fas fa-check"></i> Limit: @plan.HoursLimit hours/month</li>
             }
             else
             {
-            <li><i class="fas fa-check"></i> Không giới hạn thời gian</li>
+            <li><i class="fas fa-check"></i> Unlimited time</li>
             }
-            <li><i class="fas fa-check"></i> Đặt cọc: @plan.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</li>
+            <li><i class="fas fa-check"></i> Security Deposit: @plan.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</li>
           </ul>
 
           <div class="mt-auto">
             <a asp-action="Details" asp-route-id="@plan.Id" class="btn btn-outline-primary w-100 mb-2">
-              <i class="fas fa-info-circle"></i> Xem chi tiết
+              <i class="fas fa-info-circle"></i> View Details
             </a>
             <a asp-action="OrderService" asp-route-id="@plan.Id" class="btn btn-primary w-100">
-              <i class="fas fa-check-circle"></i> Đăng ký ngay
+              <i class="fas fa-check-circle"></i> Register Now
             </a>
           </div>
         </div>
@@ -155,9 +155,9 @@
       <div class="col-12">
         <div class="alert alert-info text-center">
           <i class="fas fa-info-circle fa-3x mb-3"></i>
-          <h4>Chưa có gói dịch vụ nào</h4>
-          <p>Hiện tại chưa có gói dịch vụ phù hợp với bộ lọc của bạn.</p>
-          <a asp-action="Index" class="btn btn-primary">Xem tất cả gói dịch vụ</a>
+          <h4>No Service Plans Found</h4>
+          <p>Currently there are no service plans matching your filter criteria.</p>
+          <a asp-action="Index" class="btn btn-primary">View All Service Plans</a>
         </div>
       </div>
       }

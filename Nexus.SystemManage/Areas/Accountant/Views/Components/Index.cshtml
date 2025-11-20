@@ -6,8 +6,8 @@ ViewData["Title"] = "Accountant Dashboard";
   <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
       <div>
-        <h3 class="fw-bold mb-1">Chào mừng kế toán viên!</h3>
-        <p class="text-muted mb-0">Theo dõi dòng tiền, hóa đơn và các khoản cần thu.</p>
+        <h3 class="fw-bold mb-1">Welcome Accountant!</h3>
+        <p class="text-muted mb-0">Track cash flow, invoices and receivables.</p>
       </div>
     </div>
 
@@ -22,7 +22,7 @@ ViewData["Title"] = "Accountant Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Tổng hóa đơn</p>
+                <p class="card-category mb-1">Total Invoices</p>
                 <h4 class="card-title mb-0">@Model.TotalInvoices</h4>
               </div>
             </div>
@@ -39,7 +39,7 @@ ViewData["Title"] = "Accountant Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Đang chờ</p>
+                <p class="card-category mb-1">Pending</p>
                 <h4 class="card-title mb-0">@Model.PendingInvoices</h4>
               </div>
             </div>
@@ -56,7 +56,7 @@ ViewData["Title"] = "Accountant Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Đã thanh toán</p>
+                <p class="card-category mb-1">Paid</p>
                 <h4 class="card-title mb-0">@Model.PaidInvoices</h4>
               </div>
             </div>
@@ -73,7 +73,7 @@ ViewData["Title"] = "Accountant Dashboard";
                 </div>
               </div>
               <div class="col ms-3">
-                <p class="card-category mb-1">Quá hạn</p>
+                <p class="card-category mb-1">Overdue</p>
                 <h4 class="card-title mb-0">@Model.OverdueInvoices</h4>
               </div>
             </div>
@@ -86,17 +86,17 @@ ViewData["Title"] = "Accountant Dashboard";
       <div class="col-lg-4 col-sm-12">
         <div class="card h-100">
           <div class="card-body">
-            <p class="fw-semibold mb-1 text-muted">Tổng doanh thu</p>
+            <p class="fw-semibold mb-1 text-muted">Total Revenue</p>
             <h3 class="mb-0">@CurrencyFormatter.Format(Model.TotalRevenue)</h3>
-            <span class="text-muted small">Bao gồm tất cả hóa đơn tạo ra.</span>
+            <span class="text-muted small">Includes all invoices created.</span>
             <hr />
             <div class="d-flex justify-content-between">
               <div>
-                <p class="text-muted small mb-1">Đã thu</p>
+                <p class="text-muted small mb-1">Collected</p>
                 <h5 class="mb-0 text-success">@CurrencyFormatter.Format(Model.CollectedRevenue)</h5>
               </div>
               <div class="text-end">
-                <p class="text-muted small mb-1">Còn phải thu</p>
+                <p class="text-muted small mb-1">Outstanding</p>
                 <h5 class="mb-0 text-danger">@CurrencyFormatter.Format(Model.OutstandingRevenue)</h5>
               </div>
             </div>
@@ -106,7 +106,7 @@ ViewData["Title"] = "Accountant Dashboard";
       <div class="col-lg-8 col-sm-12">
         <div class="card h-100">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="card-title mb-0">Doanh thu 6 tháng gần nhất</h4>
+            <h4 class="card-title mb-0">Revenue - Last 6 Months</h4>
           </div>
           <div class="card-body">
             @if (Model.MonthlyRevenue.Any())
@@ -115,9 +115,9 @@ ViewData["Title"] = "Accountant Dashboard";
               <table class="table table-sm align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>Tháng</th>
-                    <th>Tổng hóa đơn</th>
-                    <th>Đã thu</th>
+                    <th>Month</th>
+                    <th>Total Invoices</th>
+                    <th>Collected</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -135,7 +135,7 @@ ViewData["Title"] = "Accountant Dashboard";
             }
             else
             {
-            <p class="text-muted mb-0">Chưa có dữ liệu doanh thu.</p>
+            <p class="text-muted mb-0">No revenue data available.</p>
             }
           </div>
         </div>
@@ -146,8 +146,8 @@ ViewData["Title"] = "Accountant Dashboard";
       <div class="col-lg-6">
         <div class="card h-100">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="card-title mb-0">Hóa đơn quá hạn</h4>
-            <a asp-area="Accountant" asp-controller="Invoice" asp-action="InvoiceList" class="btn btn-sm btn-outline-secondary">Xem tất cả</a>
+            <h4 class="card-title mb-0">Overdue Invoices</h4>
+            <a asp-area="Accountant" asp-controller="Invoice" asp-action="InvoiceList" class="btn btn-sm btn-outline-secondary">View All</a>
           </div>
           <div class="card-body">
             @if (Model.OverdueInvoiceSamples.Any())
@@ -156,10 +156,10 @@ ViewData["Title"] = "Accountant Dashboard";
               <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>Mã hóa đơn</th>
-                    <th>Khách hàng</th>
-                    <th>Còn lại</th>
-                    <th>Hạn thanh toán</th>
+                    <th>Invoice Number</th>
+                    <th>Customer</th>
+                    <th>Outstanding</th>
+                    <th>Due Date</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -181,7 +181,7 @@ ViewData["Title"] = "Accountant Dashboard";
             }
             else
             {
-            <p class="text-muted mb-0">Không có hóa đơn quá hạn.</p>
+            <p class="text-muted mb-0">No overdue invoices.</p>
             }
           </div>
         </div>
@@ -189,7 +189,7 @@ ViewData["Title"] = "Accountant Dashboard";
       <div class="col-lg-6">
         <div class="card h-100">
           <div class="card-header">
-            <h4 class="card-title mb-0">Thanh toán gần đây</h4>
+            <h4 class="card-title mb-0">Recent Payments</h4>
           </div>
           <div class="card-body">
             @if (Model.RecentPayments.Any())
@@ -198,10 +198,10 @@ ViewData["Title"] = "Accountant Dashboard";
               <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>Mã phiếu</th>
-                    <th>Khách hàng</th>
-                    <th>Số tiền</th>
-                    <th>Ngày</th>
+                    <th>Payment Number</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Date</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -223,7 +223,7 @@ ViewData["Title"] = "Accountant Dashboard";
             }
             else
             {
-            <p class="text-muted mb-0">Chưa ghi nhận thanh toán nào.</p>
+            <p class="text-muted mb-0">No payments recorded yet.</p>
             }
           </div>
         </div>

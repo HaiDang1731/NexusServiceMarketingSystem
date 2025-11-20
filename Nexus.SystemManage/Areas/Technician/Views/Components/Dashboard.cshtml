@@ -1,6 +1,6 @@
 @model TechnicianDashboardViewModel
 @{
-ViewData["Title"] = "Dashboard Kỹ Thuật";
+ViewData["Title"] = "Technician Dashboard";
 
 string GetStatusBadgeClass(TechnicianTaskStatus status) => status switch
 {
@@ -34,25 +34,25 @@ _ => "bg-secondary"
   <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
       <div>
-        <h3 class="fw-bold mb-1">Chào mừng kỹ thuật viên!</h3>
+        <h3 class="fw-bold mb-1">Welcome Technician!</h3>
         <p class="text-muted mb-0">
           @if (Model.Profile != null)
           {
           <span>
-            <strong>@(Model.Profile.User?.FullName ?? Model.Profile.User?.UserName ?? "Kỹ thuật viên")</strong>
+            <strong>@(Model.Profile.User?.FullName ?? Model.Profile.User?.UserName ?? "Technician")</strong>
             @if (!string.IsNullOrEmpty(Model.Profile.EmployeeCode))
             {
             <span class="text-muted">(@Model.Profile.EmployeeCode)</span>
             }
             @if (Model.PrimaryStore != null)
             {
-            <span class="ms-2">- Cửa hàng: <strong>@Model.PrimaryStore.Name</strong></span>
+            <span class="ms-2">- Store: <strong>@Model.PrimaryStore.Name</strong></span>
             }
           </span>
           }
           else
           {
-          <span>Tổng quan công việc kỹ thuật</span>
+          <span>Technical work overview</span>
           }
         </p>
       </div>
@@ -74,7 +74,7 @@ _ => "bg-secondary"
     </div>
     }
 
-    <!-- Thống kê trạng thái công việc -->
+    <!-- Task status statistics -->
     <div class="row g-3 mb-4">
       <div class="col-xl-2 col-sm-4 col-6">
         <div class="card card-stats card-round h-100">
@@ -86,7 +86,7 @@ _ => "bg-secondary"
                 </div>
               </div>
               <div class="col ms-2">
-                <p class="card-category mb-1 small">Tổng công việc</p>
+                <p class="card-category mb-1 small">Total Tasks</p>
                 <h4 class="card-title mb-0">@Model.TotalTasks</h4>
               </div>
             </div>
@@ -103,7 +103,7 @@ _ => "bg-secondary"
                 </div>
               </div>
               <div class="col ms-2">
-                <p class="card-category mb-1 small">Chờ xử lý</p>
+                <p class="card-category mb-1 small">Pending</p>
                 <h4 class="card-title mb-0">@Model.PendingTasks</h4>
               </div>
             </div>
@@ -120,7 +120,7 @@ _ => "bg-secondary"
                 </div>
               </div>
               <div class="col ms-2">
-                <p class="card-category mb-1 small">Đã lên lịch</p>
+                <p class="card-category mb-1 small">Scheduled</p>
                 <h4 class="card-title mb-0">@Model.ScheduledTasks</h4>
               </div>
             </div>
@@ -137,7 +137,7 @@ _ => "bg-secondary"
                 </div>
               </div>
               <div class="col ms-2">
-                <p class="card-category mb-1 small">Đang làm</p>
+                <p class="card-category mb-1 small">In Progress</p>
                 <h4 class="card-title mb-0">@Model.InProgressTasks</h4>
               </div>
             </div>
@@ -154,7 +154,7 @@ _ => "bg-secondary"
                 </div>
               </div>
               <div class="col ms-2">
-                <p class="card-category mb-1 small">Hoàn thành</p>
+                <p class="card-category mb-1 small">Completed</p>
                 <h4 class="card-title mb-0">@Model.CompletedTasks</h4>
               </div>
             </div>
@@ -171,7 +171,7 @@ _ => "bg-secondary"
                 </div>
               </div>
               <div class="col ms-2">
-                <p class="card-category mb-1 small">Thất bại</p>
+                <p class="card-category mb-1 small">Failed</p>
                 <h4 class="card-title mb-0">@Model.FailedTasks</h4>
               </div>
             </div>
@@ -180,7 +180,7 @@ _ => "bg-secondary"
       </div>
     </div>
 
-    <!-- Thống kê theo loại công việc -->
+    <!-- Statistics by task type -->
     <div class="row g-3 mb-4">
       <div class="col-lg-4 col-sm-6">
         <div class="card h-100">
@@ -190,14 +190,14 @@ _ => "bg-secondary"
                 <i class="fas fa-clipboard-check fa-2x"></i>
               </div>
               <div>
-                <p class="text-muted mb-1">Khảo sát</p>
+                <p class="text-muted mb-1">Feasibility Survey</p>
                 <h3 class="mb-0">@Model.FeasibilityTasks</h3>
-                <span class="text-muted small">Công việc chưa hoàn thành</span>
+                <span class="text-muted small">Incomplete tasks</span>
               </div>
             </div>
             <div class="mt-3">
               <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" asp-route-taskType="FeasibilitySurvey" class="btn btn-sm btn-outline-primary w-100">
-                <i class="fas fa-eye me-1"></i>Xem chi tiết
+                <i class="fas fa-eye me-1"></i>View Details
               </a>
             </div>
           </div>
@@ -211,14 +211,14 @@ _ => "bg-secondary"
                 <i class="fas fa-tools fa-2x"></i>
               </div>
               <div>
-                <p class="text-muted mb-1">Lắp đặt</p>
+                <p class="text-muted mb-1">Installation</p>
                 <h3 class="mb-0">@Model.InstallationTasks</h3>
-                <span class="text-muted small">Công việc chưa hoàn thành</span>
+                <span class="text-muted small">Incomplete tasks</span>
               </div>
             </div>
             <div class="mt-3">
               <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" asp-route-taskType="Installation" class="btn btn-sm btn-outline-success w-100">
-                <i class="fas fa-eye me-1"></i>Xem chi tiết
+                <i class="fas fa-eye me-1"></i>View Details
               </a>
             </div>
           </div>
@@ -232,14 +232,14 @@ _ => "bg-secondary"
                 <i class="fas fa-plug fa-2x"></i>
               </div>
               <div>
-                <p class="text-muted mb-1">Kết nối dịch vụ</p>
+                <p class="text-muted mb-1">Service Connection</p>
                 <h3 class="mb-0">@Model.ActiveConnections</h3>
-                <span class="text-muted small">Kết nối đang hoạt động</span>
+                <span class="text-muted small">Active connections</span>
               </div>
             </div>
             <div class="mt-3">
               <a asp-area="Technician" asp-controller="Connection" asp-action="ConnectionList" class="btn btn-sm btn-outline-info w-100">
-                <i class="fas fa-eye me-1"></i>Xem chi tiết
+                <i class="fas fa-eye me-1"></i>View Details
               </a>
             </div>
           </div>
@@ -248,15 +248,15 @@ _ => "bg-secondary"
     </div>
 
     <div class="row g-3">
-      <!-- Công việc cần xử lý gấp -->
+      <!-- Urgent tasks -->
       <div class="col-lg-6">
         <div class="card h-100">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h4 class="card-title mb-0">
-              <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Công việc cần xử lý
+              <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Urgent Tasks
             </h4>
             <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" class="btn btn-sm btn-outline-primary">
-              Xem tất cả
+              View All
             </a>
           </div>
           <div class="card-body">
@@ -266,13 +266,13 @@ _ => "bg-secondary"
               <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>Đơn hàng</th>
-                    <th>Khách hàng</th>
-                    <th>Loại</th>
-                    <th>Ưu tiên</th>
-                    <th>Thời gian</th>
-                    <th>Trạng thái</th>
-                    <th>Hành động</th>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Priority</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -305,7 +305,7 @@ _ => "bg-secondary"
                       }
                       else
                       {
-                      <span class="text-muted">Chưa lên lịch</span>
+                      <span class="text-muted">Not Scheduled</span>
                       }
                     </td>
                     <td>
@@ -315,7 +315,7 @@ _ => "bg-secondary"
                     </td>
                     <td>
                       <a asp-area="Technician" asp-controller="Task" asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-primary">
-                        <i class="fas fa-eye me-1"></i>Xem
+                        <i class="fas fa-eye me-1"></i>View
                       </a>
                     </td>
                   </tr>
@@ -328,22 +328,22 @@ _ => "bg-secondary"
             {
             <div class="text-center text-muted py-4">
               <i class="fas fa-check-circle fa-2x mb-2 text-success opacity-50"></i>
-              <p class="mb-0">Không có công việc cần xử lý gấp.</p>
+              <p class="mb-0">No urgent tasks to process.</p>
             </div>
             }
           </div>
         </div>
       </div>
 
-      <!-- Kết nối gần đây -->
+      <!-- Recent connections -->
       <div class="col-lg-6">
         <div class="card h-100">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h4 class="card-title mb-0">
-              <i class="fas fa-plug me-2 text-info"></i>Kết nối gần đây
+              <i class="fas fa-plug me-2 text-info"></i>Recent Connections
             </h4>
             <a asp-area="Technician" asp-controller="Connection" asp-action="ConnectionList" class="btn btn-sm btn-outline-primary">
-              Xem tất cả
+              View All
             </a>
           </div>
           <div class="card-body">
@@ -378,7 +378,7 @@ _ => "bg-secondary"
             {
             <div class="text-center text-muted py-4">
               <i class="fas fa-plug fa-2x mb-2 opacity-50"></i>
-              <p class="mb-0">Chưa có kết nối nào.</p>
+              <p class="mb-0">No connections yet.</p>
             </div>
             }
           </div>
@@ -386,16 +386,16 @@ _ => "bg-secondary"
       </div>
     </div>
 
-    <!-- Công việc gần đây -->
+    <!-- Recent tasks -->
     <div class="row g-3 mt-1">
       <div class="col-12">
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h4 class="card-title mb-0">
-              <i class="fas fa-clock me-2"></i>Công việc gần đây
+              <i class="fas fa-clock me-2"></i>Recent Tasks
             </h4>
             <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" class="btn btn-sm btn-outline-primary">
-              Xem tất cả
+              View All
             </a>
           </div>
           <div class="card-body">
@@ -406,14 +406,14 @@ _ => "bg-secondary"
                 <thead class="table-light">
                   <tr>
                     <th>#</th>
-                    <th>Đơn hàng</th>
-                    <th>Khách hàng</th>
-                    <th>Loại</th>
-                    <th>Địa chỉ</th>
-                    <th>Ưu tiên</th>
-                    <th>Thời gian</th>
-                    <th>Trạng thái</th>
-                    <th>Hành động</th>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Address</th>
+                    <th>Priority</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -453,7 +453,7 @@ _ => "bg-secondary"
                       }
                       else
                       {
-                      <span class="text-muted">Chưa lên lịch</span>
+                      <span class="text-muted">Not Scheduled</span>
                       }
                     </td>
                     <td>
@@ -463,7 +463,7 @@ _ => "bg-secondary"
                     </td>
                     <td>
                       <a asp-area="Technician" asp-controller="Task" asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-info">
-                        <i class="fas fa-eye me-1"></i>Xem
+                        <i class="fas fa-eye me-1"></i>View
                       </a>
                     </td>
                   </tr>
@@ -477,7 +477,7 @@ _ => "bg-secondary"
             {
             <div class="text-center text-muted py-4">
               <i class="fas fa-tasks fa-2x mb-2 opacity-50"></i>
-              <p class="mb-0">Chưa có công việc nào.</p>
+              <p class="mb-0">No tasks yet.</p>
             </div>
             }
           </div>

@@ -1,16 +1,16 @@
 @model IEnumerable<Nexus.Core.Models.Store>
   @{
-  ViewData["Title"] = "Quản lý chuỗi cửa hàng";
+  ViewData["Title"] = "Store Chain Management";
   }
 
   <div class="container">
     <div class="page-inner">
       <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-          <h3 class="fw-bold mb-3">Danh sách cửa hàng</h3>
+          <h3 class="fw-bold mb-3">Store List</h3>
         </div>
         <div class="ms-auto py-2 py-md-0">
-          <a asp-action="StoreCreate" class="btn btn-primary">Thêm cửa hàng</a>
+          <a asp-action="StoreCreate" class="btn btn-primary">Add Store</a>
         </div>
       </div>
 
@@ -37,15 +37,15 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Tên cửa hàng</th>
-              <th>Mã TP</th>
-              <th>Địa chỉ</th>
-              <th>Số điện thoại</th>
+              <th>Store Name</th>
+              <th>City Code</th>
+              <th>Address</th>
+              <th>Phone Number</th>
               <th>Email</th>
-              <th>Quản lý</th>
-              <th>Ngày tạo</th>
-              <th>Trạng thái</th>
-              <th>Hành động</th>
+              <th>Manager</th>
+              <th>Created Date</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -86,18 +86,18 @@
               <td>
                 @if (store.IsActive)
                 {
-                <span class="badge bg-success">Hoạt động</span>
+                <span class="badge bg-success">Active</span>
                 }
                 else
                 {
-                <span class="badge bg-danger">Ngừng hoạt động</span>
+                <span class="badge bg-danger">Inactive</span>
                 }
               </td>
               <td>
-                <a asp-action="StoreEdit" asp-route-id="@store.Id" class="btn btn-sm btn-warning">Sửa</a>
-                <form asp-action="StoreDelete" asp-route-id="@store.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa cửa hàng này?');">
+                <a asp-action="StoreEdit" asp-route-id="@store.Id" class="btn btn-sm btn-warning">Edit</a>
+                <form asp-action="StoreDelete" asp-route-id="@store.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this store?');">
                   @Html.AntiForgeryToken()
-                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                 </form>
               </td>
             </tr>
@@ -107,7 +107,7 @@
             else
             {
             <tr>
-              <td colspan="9" class="text-center">Chưa có cửa hàng</td>
+              <td colspan="9" class="text-center">No stores found</td>
             </tr>
             }
           </tbody>

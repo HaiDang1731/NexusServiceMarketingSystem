@@ -59,7 +59,7 @@ public class ReportController : Controller
             .ToList();
 
         var storeRevenue = invoices
-            .GroupBy(i => i.Order?.Store?.Name ?? "Không xác định")
+            .GroupBy(i => i.Order?.Store?.Name ?? "Undefined")
             .Select(g => new StoreRevenueStat
             {
                 StoreName = g.Key,

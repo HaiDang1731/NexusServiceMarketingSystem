@@ -73,7 +73,7 @@ public class AccountController : Controller
         catch (Exception ex)
         {
             // Log error and return view with empty data
-            ViewBag.ErrorMessage = $"Lỗi khi tải dữ liệu: {ex.Message}";
+            ViewBag.ErrorMessage = $"Error loading data: {ex.Message}";
             ViewBag.UsersWithRoles = new List<object>();
         return View("~/Areas/Admin/Views/Components/Account.cshtml");
         }
@@ -101,23 +101,23 @@ public class AccountController : Controller
     {
         if (string.IsNullOrWhiteSpace(role))
         {
-            ModelState.AddModelError("Role", "Vui lòng chọn vai trò.");
+            ModelState.AddModelError("Role", "Please select a role.");
         }
 
         if (string.Equals(role, "StoreStaff", StringComparison.OrdinalIgnoreCase) && !storeId.HasValue)
         {
-            ModelState.AddModelError("StoreId", "Vui lòng chọn cửa hàng phụ trách.");
+            ModelState.AddModelError("StoreId", "Please select a responsible store.");
         }
 
         if (string.Equals(role, "Technician", StringComparison.OrdinalIgnoreCase))
         {
             if (string.IsNullOrWhiteSpace(technicianEmployeeCode))
             {
-                ModelState.AddModelError("TechnicianEmployeeCode", "Vui lòng nhập mã nhân viên kỹ thuật.");
+                ModelState.AddModelError("TechnicianEmployeeCode", "Please enter technician employee code.");
             }
             if (!technicianStoreId.HasValue)
             {
-                ModelState.AddModelError("TechnicianStoreId", "Vui lòng chọn cửa hàng chính.");
+                ModelState.AddModelError("TechnicianStoreId", "Please select primary store.");
             }
             if (!string.IsNullOrWhiteSpace(technicianEmployeeCode))
             {
@@ -126,7 +126,7 @@ public class AccountController : Controller
                     .AnyAsync(tp => tp.EmployeeCode == technicianEmployeeCode);
                 if (duplicateCode)
                 {
-                    ModelState.AddModelError("TechnicianEmployeeCode", "Mã nhân viên đã được tạo, vui lòng chọn mã khác.");
+                    ModelState.AddModelError("TechnicianEmployeeCode", "Employee code already exists, please choose another code.");
                 }
             }
         }
@@ -135,11 +135,11 @@ public class AccountController : Controller
         {
             if (string.IsNullOrWhiteSpace(password))
             {
-                ModelState.AddModelError("Password", "Mật khẩu là bắt buộc.");
+                ModelState.AddModelError("Password", "Password is required.");
             }
             else if (password.Length < 6)
             {
-                ModelState.AddModelError("Password", "Mật khẩu phải có ít nhất 6 ký tự.");
+                ModelState.AddModelError("Password", "Password must be at least 6 characters long.");
             }
 
             if (ModelState.IsValid)
@@ -163,7 +163,7 @@ public class AccountController : Controller
                     }
                     await ApplyRoleMetadataAsync(user, role, storeId, technicianEmployeeCode, technicianStoreId);
 
-                    TempData["SuccessMessage"] = "Tài khoản đã được tạo thành công!";
+                    TempData["SuccessMessage"] = "Account has been created successfully!";
                     return RedirectToAction(nameof(AccountList));
                 }
                 else
@@ -239,23 +239,23 @@ public class AccountController : Controller
 
                 if (string.IsNullOrWhiteSpace(targetRole))
                 {
-                    ModelState.AddModelError("Role", "Vui lòng chọn vai trò.");
+                    ModelState.AddModelError("Role", "Please select a role.");
                 }
 
                 if (string.Equals(targetRole, "StoreStaff", StringComparison.OrdinalIgnoreCase) && !storeId.HasValue)
                 {
-                    ModelState.AddModelError("StoreId", "Vui lòng chọn cửa hàng phụ trách.");
+                    ModelState.AddModelError("StoreId", "Please select a responsible store.");
                 }
 
                 if (string.Equals(targetRole, "Technician", StringComparison.OrdinalIgnoreCase))
                 {
                     if (string.IsNullOrWhiteSpace(technicianEmployeeCode))
                     {
-                        ModelState.AddModelError("TechnicianEmployeeCode", "Vui lòng nhập mã nhân viên kỹ thuật.");
+                        ModelState.AddModelError("TechnicianEmployeeCode", "Please enter technician employee code.");
                     }
                     if (!technicianStoreId.HasValue)
                     {
-                        ModelState.AddModelError("TechnicianStoreId", "Vui lòng chọn cửa hàng chính.");
+                        ModelState.AddModelError("TechnicianStoreId", "Please select primary store.");
                     }
                     if (!string.IsNullOrWhiteSpace(technicianEmployeeCode))
                     {
@@ -264,7 +264,7 @@ public class AccountController : Controller
                             .AnyAsync(tp => tp.EmployeeCode == technicianEmployeeCode && tp.UserId != existingUser.Id);
                         if (duplicateCode)
                         {
-                            ModelState.AddModelError("TechnicianEmployeeCode", "Mã nhân viên đã được tạo, vui lòng chọn mã khác.");
+                            ModelState.AddModelError("TechnicianEmployeeCode", "Employee code already exists, please choose another code.");
                         }
                     }
                 }
@@ -288,7 +288,7 @@ public class AccountController : Controller
                 {
                     if (password.Length < 6)
                     {
-                        ModelState.AddModelError("Password", "Mật khẩu phải có ít nhất 6 ký tự.");
+                        ModelState.AddModelError("Password", "Password must be at least 6 characters long.");
                         ViewBag.CurrentRole = (await _userManager.GetRolesAsync(existingUser)).FirstOrDefault();
                         ViewBag.Roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
                         return View("~/Areas/Admin/Views/Components/AccountForm.cshtml", user);
@@ -328,7 +328,7 @@ public class AccountController : Controller
 
                     await ApplyRoleMetadataAsync(existingUser, role ?? targetRole, storeId, technicianEmployeeCode, technicianStoreId);
 
-                    TempData["SuccessMessage"] = "Tài khoản đã được cập nhật thành công!";
+                    TempData["SuccessMessage"] = "Account has been updated successfully!";
                     return RedirectToAction(nameof(AccountList));
                 }
                 else
@@ -341,7 +341,7 @@ public class AccountController : Controller
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError(string.Empty, $"Có lỗi xảy ra: {ex.Message}");
+                ModelState.AddModelError(string.Empty, $"An error occurred: {ex.Message}");
             }
         }
 
@@ -364,18 +364,18 @@ public class AccountController : Controller
             var currentUser = await _userManager.GetUserAsync(User);
             if (currentUser != null && currentUser.Id == user.Id)
             {
-                TempData["ErrorMessage"] = "Bạn không thể xóa tài khoản của chính mình!";
+                TempData["ErrorMessage"] = "You cannot delete your own account!";
                 return RedirectToAction(nameof(AccountList));
             }
 
             var result = await _userManager.DeleteAsync(user);
             if (result.Succeeded)
             {
-                TempData["SuccessMessage"] = "Tài khoản đã được xóa thành công!";
+                TempData["SuccessMessage"] = "Account has been deleted successfully!";
             }
             else
             {
-                TempData["ErrorMessage"] = "Có lỗi xảy ra khi xóa tài khoản: " + string.Join(", ", result.Errors.Select(e => e.Description));
+                TempData["ErrorMessage"] = "An error occurred while deleting account: " + string.Join(", ", result.Errors.Select(e => e.Description));
             }
         }
 
