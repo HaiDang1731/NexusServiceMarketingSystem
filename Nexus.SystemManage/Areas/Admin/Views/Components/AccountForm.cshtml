@@ -58,7 +58,7 @@ var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
 
         <div class="row">
           <div class="col-lg-8">
-            <form asp-action="@(isEdit ? " AccountEdit" : "AccountCreate" )" method="post" class="row g-3">
+            <form asp-action="@(isEdit ? "AccountEdit" : "AccountCreate" )" method="post" class="row g-3">
               @Html.AntiForgeryToken()
               @if (isEdit)
               {

@@ -38,7 +38,7 @@ ViewData["Title"] = isEdit ? "Edit Service Category" : "Add Service Category";
 
     <div class="row">
       <div class="col-lg-8">
-        <form asp-action="@(isEdit ? " ServiceEdit" : "ServiceCreate" )" method="post" class="row g-3">
+        <form asp-action="@(isEdit ? "ServiceEdit" : "ServiceCreate" )" method="post" class="row g-3">
           @Html.AntiForgeryToken()
           @if (isEdit)
           {

@@ -17,7 +17,7 @@ ViewData["Title"] = isEdit ? "Edit Vendor" : "Add Vendor";
 
     <div class="row">
       <div class="col-lg-8">
-        <form asp-action="@(isEdit ? " VendorEdit" : "VendorCreate" )" method="post" class="row g-3">
+        <form asp-action="@(isEdit ? "VendorEdit" : "VendorCreate" )" method="post" class="row g-3">
           @Html.AntiForgeryToken()
           @if (isEdit)
           {
