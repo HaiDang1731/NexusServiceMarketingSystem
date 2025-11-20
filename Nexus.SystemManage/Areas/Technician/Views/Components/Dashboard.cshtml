@@ -1,45 +1,485 @@
+@model TechnicianDashboardViewModel
 @{
 ViewData["Title"] = "Technician Dashboard";
+
+string GetStatusBadgeClass(TechnicianTaskStatus status) => status switch
+{
+TechnicianTaskStatus.Pending => "bg-warning text-dark",
+TechnicianTaskStatus.Scheduled => "bg-info text-dark",
+TechnicianTaskStatus.InProgress => "bg-primary",
+TechnicianTaskStatus.Completed => "bg-success",
+TechnicianTaskStatus.Failed => "bg-danger",
+TechnicianTaskStatus.Cancelled => "bg-secondary",
+_ => "bg-secondary"
+};
+
+string GetPriorityBadgeClass(TechnicianTaskPriority priority) => priority switch
+{
+TechnicianTaskPriority.High => "bg-danger",
+TechnicianTaskPriority.Critical => "bg-danger",
+TechnicianTaskPriority.Normal => "bg-warning text-dark",
+TechnicianTaskPriority.Low => "bg-info text-dark",
+_ => "bg-secondary"
+};
+
+string GetTaskTypeBadgeClass(TechnicianTaskType type) => type switch
+{
+TechnicianTaskType.FeasibilitySurvey => "bg-primary",
+TechnicianTaskType.Installation => "bg-success",
+_ => "bg-secondary"
+};
 }
+
 <div class="container">
   <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
-    </div>
-    <div class="row">
-      <div class="col-md-12">
-        <div class="card card-round text-center">
-          <div class="card-body">
-            <h4 class="card-title text-primary">Hello Nhân Viên Kỹ Thuật!</h4>
-            <h4 class="card-title text-primary">Welcome to the Nexus Service Technician Dashboard!!</h4>
-          </div>
-        </div>
+      <div>
+        <h3 class="fw-bold mb-1">Welcome Technician!</h3>
+        <p class="text-muted mb-0">
+          @if (Model.Profile != null)
+          {
+          <span>
+            <strong>@(Model.Profile.User?.FullName ?? Model.Profile.User?.UserName ?? "Technician")</strong>
+            @if (!string.IsNullOrEmpty(Model.Profile.EmployeeCode))
+            {
+            <span class="text-muted">(@Model.Profile.EmployeeCode)</span>
+            }
+            @if (Model.PrimaryStore != null)
+            {
+            <span class="ms-2">- Store: <strong>@Model.PrimaryStore.Name</strong></span>
+            }
+          </span>
+          }
+          else
+          {
+          <span>Technical work overview</span>
+          }
+        </p>
       </div>
     </div>
-    <div class="row">
-      <div class="col-md-4">
-        <div class="card card-round text-center">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    <!-- Task status statistics -->
+    <div class="row g-3 mb-4">
+      <div class="col-xl-2 col-sm-4 col-6">
+        <div class="card card-stats card-round h-100">
           <div class="card-body">
-            <h4 class="card-title text-primary">Tổng quan hệ thống</h4>
-            <p class="card-text">Chức năng đang phát triển</p>
-            <p class="card-text">Vui lòng quay lại sau!</p>
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-primary bubble-shadow-small">
+                  <i class="fas fa-tasks"></i>
+                </div>
+              </div>
+              <div class="col ms-2">
+                <p class="card-category mb-1 small">Total Tasks</p>
+                <h4 class="card-title mb-0">@Model.TotalTasks</h4>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="card card-round text-center">
+      <div class="col-xl-2 col-sm-4 col-6">
+        <div class="card card-stats card-round h-100">
           <div class="card-body">
-            <h4 class="card-title text-primary">Nhiệm vụ hôm nay</h4>
-            <p class="card-text">Chức năng đang phát triển</p>
-            <p class="card-text">Vui lòng quay lại sau!</p>
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-warning bubble-shadow-small">
+                  <i class="fas fa-hourglass-half"></i>
+                </div>
+              </div>
+              <div class="col ms-2">
+                <p class="card-category mb-1 small">Pending</p>
+                <h4 class="card-title mb-0">@Model.PendingTasks</h4>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="card card-round text-center">
+      <div class="col-xl-2 col-sm-4 col-6">
+        <div class="card card-stats card-round h-100">
           <div class="card-body">
-            <h4 class="card-title text-primary">Chức năng AI</h4>
-            <p class="card-text">Chức năng đang phát triển</p>
-            <p class="card-text">Vui lòng quay lại sau!</p>
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-info bubble-shadow-small">
+                  <i class="fas fa-calendar-check"></i>
+                </div>
+              </div>
+              <div class="col ms-2">
+                <p class="card-category mb-1 small">Scheduled</p>
+                <h4 class="card-title mb-0">@Model.ScheduledTasks</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-sm-4 col-6">
+        <div class="card card-stats card-round h-100">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-primary bubble-shadow-small">
+                  <i class="fas fa-spinner"></i>
+                </div>
+              </div>
+              <div class="col ms-2">
+                <p class="card-category mb-1 small">In Progress</p>
+                <h4 class="card-title mb-0">@Model.InProgressTasks</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-sm-4 col-6">
+        <div class="card card-stats card-round h-100">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-success bubble-shadow-small">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+              </div>
+              <div class="col ms-2">
+                <p class="card-category mb-1 small">Completed</p>
+                <h4 class="card-title mb-0">@Model.CompletedTasks</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-2 col-sm-4 col-6">
+        <div class="card card-stats card-round h-100">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-icon">
+                <div class="icon-big text-center icon-danger bubble-shadow-small">
+                  <i class="fas fa-times-circle"></i>
+                </div>
+              </div>
+              <div class="col ms-2">
+                <p class="card-category mb-1 small">Failed</p>
+                <h4 class="card-title mb-0">@Model.FailedTasks</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics by task type -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-4 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="icon-big text-center icon-primary me-3">
+                <i class="fas fa-clipboard-check fa-2x"></i>
+              </div>
+              <div>
+                <p class="text-muted mb-1">Feasibility Survey</p>
+                <h3 class="mb-0">@Model.FeasibilityTasks</h3>
+                <span class="text-muted small">Incomplete tasks</span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" asp-route-taskType="FeasibilitySurvey" class="btn btn-sm btn-outline-primary w-100">
+                <i class="fas fa-eye me-1"></i>View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="icon-big text-center icon-success me-3">
+                <i class="fas fa-tools fa-2x"></i>
+              </div>
+              <div>
+                <p class="text-muted mb-1">Installation</p>
+                <h3 class="mb-0">@Model.InstallationTasks</h3>
+                <span class="text-muted small">Incomplete tasks</span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" asp-route-taskType="Installation" class="btn btn-sm btn-outline-success w-100">
+                <i class="fas fa-eye me-1"></i>View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="icon-big text-center icon-info me-3">
+                <i class="fas fa-plug fa-2x"></i>
+              </div>
+              <div>
+                <p class="text-muted mb-1">Service Connection</p>
+                <h3 class="mb-0">@Model.ActiveConnections</h3>
+                <span class="text-muted small">Active connections</span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <a asp-area="Technician" asp-controller="Connection" asp-action="ConnectionList" class="btn btn-sm btn-outline-info w-100">
+                <i class="fas fa-eye me-1"></i>View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Urgent tasks -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">
+              <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Urgent Tasks
+            </h4>
+            <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" class="btn btn-sm btn-outline-primary">
+              View All
+            </a>
+          </div>
+          <div class="card-body">
+            @if (Model.UrgentTasks.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Priority</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var task in Model.UrgentTasks)
+                  {
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">@task.Order?.OrderNumber</div>
+                      <div class="text-muted small">@task.Order?.Plans?.Name</div>
+                    </td>
+                    <td>
+                      <div>@task.Order?.Customer?.FullName</div>
+                      <div class="text-muted small">@task.Location</div>
+                    </td>
+                    <td>
+                      <span class="badge @GetTaskTypeBadgeClass(task.TaskType)">
+                        @task.TaskType
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge @GetPriorityBadgeClass(task.Priority)">
+                        @task.Priority
+                      </span>
+                    </td>
+                    <td>
+                      @if (task.ScheduledStart != default(DateTime))
+                      {
+                      <div>@task.ScheduledStart.ToString("dd/MM/yyyy")</div>
+                      <div class="text-muted small">@task.ScheduledStart.ToString("HH:mm")</div>
+                      }
+                      else
+                      {
+                      <span class="text-muted">Not Scheduled</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="badge @GetStatusBadgeClass(task.Status)">
+                        @task.Status
+                      </span>
+                    </td>
+                    <td>
+                      <a asp-area="Technician" asp-controller="Task" asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-primary">
+                        <i class="fas fa-eye me-1"></i>View
+                      </a>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <div class="text-center text-muted py-4">
+              <i class="fas fa-check-circle fa-2x mb-2 text-success opacity-50"></i>
+              <p class="mb-0">No urgent tasks to process.</p>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent connections -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">
+              <i class="fas fa-plug me-2 text-info"></i>Recent Connections
+            </h4>
+            <a asp-area="Technician" asp-controller="Connection" asp-action="ConnectionList" class="btn btn-sm btn-outline-primary">
+              View All
+            </a>
+          </div>
+          <div class="card-body">
+            @if (Model.RecentConnections.Any())
+            {
+            <div class="list-group list-group-flush">
+              @foreach (var connection in Model.RecentConnections)
+              {
+              <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div>
+                  <div class="fw-semibold">@connection.ConnectionId</div>
+                  <div class="text-muted small">
+                    <i class="fas fa-user me-1"></i>@connection.Order?.Customer?.FullName
+                  </div>
+                  <div class="text-muted small">
+                    <i class="fas fa-map-marker-alt me-1"></i>@connection.Order?.Customer?.Address
+                  </div>
+                  <div class="text-muted small">
+                    <i class="fas fa-calendar me-1"></i>@connection.CreatedDate.ToString("dd/MM/yyyy HH:mm")
+                  </div>
+                </div>
+                <div>
+                  <span class="badge @(connection.Status == ConnectionStatus.Active ? " bg-success" : "bg-secondary" )">
+                    @connection.Status
+                  </span>
+                </div>
+              </div>
+              }
+            </div>
+            }
+            else
+            {
+            <div class="text-center text-muted py-4">
+              <i class="fas fa-plug fa-2x mb-2 opacity-50"></i>
+              <p class="mb-0">No connections yet.</p>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent tasks -->
+    <div class="row g-3 mt-1">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">
+              <i class="fas fa-clock me-2"></i>Recent Tasks
+            </h4>
+            <a asp-area="Technician" asp-controller="Task" asp-action="TaskList" class="btn btn-sm btn-outline-primary">
+              View All
+            </a>
+          </div>
+          <div class="card-body">
+            @if (Model.RecentTasks.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Address</th>
+                    <th>Priority</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @{
+                  var i = 1;
+                  }
+                  @foreach (var task in Model.RecentTasks)
+                  {
+                  <tr>
+                    <td>@i</td>
+                    <td>
+                      <div class="fw-semibold">@task.Order?.OrderNumber</div>
+                      <div class="text-muted small">@task.Order?.Plans?.Name</div>
+                    </td>
+                    <td>
+                      <div>@task.Order?.Customer?.FullName</div>
+                      <div class="text-muted small">@task.Order?.Customer?.PhoneNumber</div>
+                    </td>
+                    <td>
+                      <span class="badge @GetTaskTypeBadgeClass(task.TaskType)">
+                        @task.TaskType
+                      </span>
+                    </td>
+                    <td>
+                      <div class="text-muted small">@task.Location</div>
+                    </td>
+                    <td>
+                      <span class="badge @GetPriorityBadgeClass(task.Priority)">
+                        @task.Priority
+                      </span>
+                    </td>
+                    <td>
+                      @if (task.ScheduledStart != default(DateTime))
+                      {
+                      <div>@task.ScheduledStart.ToString("dd/MM/yyyy")</div>
+                      <div class="text-muted small">@task.ScheduledStart.ToString("HH:mm")</div>
+                      }
+                      else
+                      {
+                      <span class="text-muted">Not Scheduled</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="badge @GetStatusBadgeClass(task.Status)">
+                        @task.Status
+                      </span>
+                    </td>
+                    <td>
+                      <a asp-area="Technician" asp-controller="Task" asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye me-1"></i>View
+                      </a>
+                    </td>
+                  </tr>
+                  i++;
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <div class="text-center text-muted py-4">
+              <i class="fas fa-tasks fa-2x mb-2 opacity-50"></i>
+              <p class="mb-0">No tasks yet.</p>
+            </div>
+            }
           </div>
         </div>
       </div>

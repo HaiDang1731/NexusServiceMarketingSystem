@@ -1,0 +1,229 @@
+@using Nexus.Core.Models
+@using Nexus.SystemManage.Helpers
+@model Customer
+@{
+ViewData["Title"] = $"Customer Details - {Model.FullName}";
+var orders = ViewBag.Orders as IEnumerable<Order> ?? Enumerable.Empty<Order>();
+
+    string GetStatusBadgeClass(OrderStatus status) => status switch
+    {
+    OrderStatus.Pending => "bg-warning text-dark",
+    OrderStatus.Confirmed => "bg-info text-dark",
+    OrderStatus.Installation => "bg-primary",
+    OrderStatus.Activated => "bg-success",
+    OrderStatus.Cancelled => "bg-danger",
+    OrderStatus.Completed => "bg-secondary",
+    _ => "bg-secondary"
+    };
+    }
+
+    <div class="container">
+      <div class="page-inner">
+        <div class="page-header">
+          <h3 class="fw-bold mb-3">Customer Details</h3>
+          <ul class="breadcrumbs mb-3">
+            <li class="nav-home">
+              <a asp-area="StoreStaff" asp-controller="Dashboard" asp-action="Index">
+                <i class="fas fa-home"></i>
+              </a>
+            </li>
+            <li class="separator">
+              <i class="fas fa-angle-right"></i>
+            </li>
+            <li class="nav-item">
+              <a asp-area="StoreStaff" asp-controller="Customer" asp-action="CustomerList">Customer</a>
+            </li>
+            <li class="separator">
+              <i class="fas fa-angle-right"></i>
+            </li>
+            <li class="nav-item">
+              <a>@Model.FullName</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="row g-3">
+          <!-- Customer Information -->
+          <div class="col-lg-4">
+            <div class="card h-100">
+              <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0">
+                  <i class="fas fa-user me-2"></i>Customer Information
+                </h4>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="text-muted small">Full Name</label>
+                  <div class="fw-semibold">@Model.FullName</div>
+                </div>
+                <div class="mb-3">
+                  <label class="text-muted small">Phone Number</label>
+                  <div>
+                    <i class="fas fa-phone me-1 text-muted"></i>@Model.PhoneNumber
+                  </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Email))
+                {
+                <div class="mb-3">
+                  <label class="text-muted small">Email</label>
+                  <div>
+                    <i class="fas fa-envelope me-1 text-muted"></i>@Model.Email
+                  </div>
+                </div>
+                }
+                <div class="mb-3">
+                  <label class="text-muted small">Address</label>
+                  <div>@Model.Address</div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.NationalId))
+                {
+                <div class="mb-3">
+                  <label class="text-muted small">National ID</label>
+                  <div>@Model.NationalId</div>
+                </div>
+                }
+                @if (Model.DateOfBirth != default(DateTime))
+                {
+                <div class="mb-3">
+                  <label class="text-muted small">Date of Birth</label>
+                  <div>@Model.DateOfBirth.ToString("dd/MM/yyyy")</div>
+                </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.Gender))
+                {
+                <div class="mb-3">
+                  <label class="text-muted small">Gender</label>
+                  <div>@Model.Gender</div>
+                </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.Occupation))
+                {
+                <div class="mb-3">
+                  <label class="text-muted small">Occupation</label>
+                  <div>@Model.Occupation</div>
+                </div>
+                }
+                <div class="mb-3">
+                  <label class="text-muted small">Status</label>
+                  <div>
+                    @if (Model.IsActive)
+                    {
+                    <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                    <span class="badge bg-danger">Inactive</span>
+                    }
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="text-muted small">Registration Date</label>
+                  <div>@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order List -->
+          <div class="col-lg-8">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="card-title mb-0">
+                  <i class="fas fa-shopping-cart me-2"></i>Order List (@orders.Count())
+                </h4>
+                <a asp-area="StoreStaff" asp-controller="Customer" asp-action="CustomerList" class="btn btn-sm btn-outline-secondary">
+                  <i class="fas fa-arrow-left me-1"></i>Back
+                </a>
+              </div>
+              <div class="card-body">
+                @if (orders.Any())
+                {
+                <div class="table-responsive">
+                  <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Order ID</th>
+                        <th>Service Plan</th>
+                        <th>Order Date</th>
+                        <th>Total Amount</th>
+                        <th>Deposit</th>
+                        <th>Status</th>
+                        <th>Store</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @foreach (var order in orders)
+                      {
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">@order.OrderNumber</div>
+                          <div class="text-muted small">@order.Plans?.Type</div>
+                        </td>
+                        <td>
+                          <div>@order.Plans?.Name</div>
+                          @if (!string.IsNullOrEmpty(order.Plans?.Speed))
+                          {
+                          <div class="text-muted small">@order.Plans.Speed</div>
+                          }
+                        </td>
+                        <td>
+                          <div>@order.OrderDate.ToString("dd/MM/yyyy")</div>
+                          <div class="text-muted small">@order.OrderDate.ToString("HH:mm")</div>
+                        </td>
+                        <td>
+                          <div class="fw-semibold">@CurrencyFormatter.Format(order.TotalAmount)</div>
+                        </td>
+                        <td>
+                          <div>@CurrencyFormatter.Format(order.SecurityDeposit)</div>
+                        </td>
+                        <td>
+                          <span class="badge @GetStatusBadgeClass(order.Status)">
+                            @order.Status
+                          </span>
+                        </td>
+                        <td>
+                          <div>@order.Store?.Name</div>
+                          <div class="text-muted small">@order.Store?.CityCode</div>
+                        </td>
+                        <td>
+                          <a asp-area="StoreStaff" asp-controller="Order" asp-action="Review" asp-route-id="@order.Id" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye me-1"></i>View
+                          </a>
+                        </td>
+                      </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="mt-3 p-3 bg-light rounded">
+                  <div class="row text-center">
+                    <div class="col-md-4">
+                      <div class="text-muted small">Total Orders</div>
+                      <div class="fw-bold fs-5">@orders.Count()</div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="text-muted small">Total Expenses</div>
+                      <div class="fw-bold fs-5 text-success">@CurrencyFormatter.Format(orders.Sum(o => o.TotalAmount))</div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="text-muted small">Total Deposit</div>
+                      <div class="fw-bold fs-5">@CurrencyFormatter.Format(orders.Sum(o => o.SecurityDeposit))</div>
+                    </div>
+                  </div>
+                </div>
+                }
+                else
+                {
+                <div class="text-center text-muted py-5">
+                  <i class="fas fa-shopping-cart fa-3x mb-3 opacity-50"></i>
+                  <p>Customer has no orders at this store.</p>
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>

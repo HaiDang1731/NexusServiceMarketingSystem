@@ -1,0 +1,187 @@
+@model IEnumerable<Nexus.Core.Models.Equipment>
+  @{
+  ViewData["Title"] = "Equipment Management";
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Equipment List</h3>
+        </div>
+        <div class="ms-auto py-2 py-md-0 d-flex gap-2">
+          <a asp-action="EquipmentDistribute" class="btn btn-info">Distribute Equipment</a>
+          <a asp-action="EquipmentTransfer" class="btn btn-secondary">Transfer Equipment</a>
+          <a asp-action="EquipmentInventory" class="btn btn-success">Inventory</a>
+          <a asp-action="EquipmentCreate" class="btn btn-primary">Add Equipment</a>
+        </div>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <form method="get" class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Filter by Store:</label>
+              <select name="storeId" class="form-select" onchange="this.form.submit()">
+                <option value="">All Stores</option>
+                @if (ViewBag.Stores != null)
+                {
+                @foreach (var store in ViewBag.Stores)
+                {
+                <option value="@store.Id" selected="@(ViewBag.SelectedStoreId != null && ViewBag.SelectedStoreId == store.Id)">
+                  @store.Name
+                </option>
+                }
+                }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Filter by Status:</label>
+              <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Status</option>
+                <option value="1" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 1)">In Stock</option>
+                <option value="2" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 2)">Assigned</option>
+                <option value="3" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 3)">Installed</option>
+                <option value="4" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 4)">Sold</option>
+                <option value="5" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 5)">Returned</option>
+                <option value="6" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 6)">Maintenance</option>
+              </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <a asp-action="EquipmentList" class="btn btn-outline-secondary">Clear Filter</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @if (!ViewData.ModelState.IsValid)
+      {
+      <div class="alert alert-danger">
+        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+        <div>@err.ErrorMessage</div>
+        }
+      </div>
+      }
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Equipment Name</th>
+              <th>Serial Number</th>
+              <th>Type</th>
+              <th>Model</th>
+              <th>Vendor</th>
+              <th>Store</th>
+              <th>Price</th>
+              <th>Warranty</th>
+              <th>Created Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (Model != null && Model.Any())
+            {
+            var i = 1;
+            foreach (var device in Model)
+            {
+            <tr>
+              <td>@i</td>
+              <td>@device.Name</td>
+              <td>
+                <code>@device.SerialNumber</code>
+              </td>
+              <td>
+                <span class="badge bg-info">@device.Type.ToString()</span>
+              </td>
+              <td>
+                @if (!string.IsNullOrEmpty(device.Model))
+                {
+                @device.Model
+                }
+                else
+                {
+                <span class="text-muted">-</span>
+                }
+              </td>
+              <td>@device.Vendor?.Name</td>
+              <td>
+                @if (device.Store != null)
+                {
+                @device.Store.Name
+                }
+                else
+                {
+                <span class="text-muted">Not Assigned</span>
+                }
+              </td>
+              <td>
+                <strong>@device.Price.ToString("C")</strong>
+              </td>
+              <td>
+                @device.WarrantyPeriodMonths month(s)
+              </td>
+              <td>@device.CreatedDate.ToString("dd/MM/yyyy")</td>
+              <td>
+                @{
+                var statusBadgeClass = device.Status switch
+                {
+                Nexus.Core.Models.EquipmentStatus.InStock => "bg-primary",
+                Nexus.Core.Models.EquipmentStatus.Assigned => "bg-warning",
+                Nexus.Core.Models.EquipmentStatus.Installed => "bg-success",
+                Nexus.Core.Models.EquipmentStatus.Sold => "bg-info",
+                Nexus.Core.Models.EquipmentStatus.Returned => "bg-secondary",
+                Nexus.Core.Models.EquipmentStatus.Maintenance => "bg-danger",
+                _ => "bg-secondary"
+                };
+                var statusText = device.Status switch
+                {
+                Nexus.Core.Models.EquipmentStatus.InStock => "In Stock",
+                Nexus.Core.Models.EquipmentStatus.Assigned => "Assigned",
+                Nexus.Core.Models.EquipmentStatus.Installed => "Installed",
+                Nexus.Core.Models.EquipmentStatus.Sold => "Sold",
+                Nexus.Core.Models.EquipmentStatus.Returned => "Returned",
+                Nexus.Core.Models.EquipmentStatus.Maintenance => "Maintenance",
+                _ => device.Status.ToString()
+                };
+                }
+                <span class="badge @statusBadgeClass">@statusText</span>
+                @if (!device.IsActive)
+                {
+                <span class="badge bg-danger ms-1">Inactive</span>
+                }
+              </td>
+              <td>
+                <a asp-action="EquipmentEdit" asp-route-id="@device.Id" class="btn btn-sm btn-warning">Edit</a>
+                <form asp-action="EquipmentDelete" asp-route-id="@device.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this equipment?');">
+                  @Html.AntiForgeryToken()
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            i++;
+            }
+            }
+            else
+            {
+            <tr>
+              <td colspan="12" class="text-center">No equipment found</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>

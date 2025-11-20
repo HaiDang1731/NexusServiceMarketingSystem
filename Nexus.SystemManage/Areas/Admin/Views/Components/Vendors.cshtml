@@ -1,0 +1,113 @@
+@model IEnumerable<Nexus.Core.Models.Vendor>
+  @{
+  ViewData["Title"] = "Vendors";
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Vendor List</h3>
+        </div>
+        <div class="ms-auto py-2 py-md-0">
+          <a asp-action="VendorCreate" class="btn btn-primary">Add Vendor</a>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert" id="successAlert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @if (!ViewData.ModelState.IsValid)
+      {
+      <div class="alert alert-danger alert-dismissible fade show" role="alert" id="errorAlert">
+        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+        <div>@err.ErrorMessage</div>
+        }
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @section Scripts {
+      <script>
+        setTimeout(() => {
+          const alertList = document.querySelectorAll('.alert');
+          alertList.forEach(alert => {
+            const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+            bsAlert.close();
+          });
+        }, 3000);
+      </script>
+      }
+
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Vendor Name</th>
+              <th>Contact Person</th>
+              <th>Email</th>
+              <th>Phone Number</th>
+              <th>Address</th>
+              <th>Created Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (Model != null && Model.Any())
+            {
+            var i = 1;
+            foreach (var vendor in Model)
+            {
+            <tr>
+              <td>@i</td>
+              <td>@vendor.Name</td>
+              <td>@vendor.ContactPerson</td>
+              <td>
+                <a href="mailto:@vendor.Email">@vendor.Email</a>
+              </td>
+              <td>
+                <a href="tel:@vendor.PhoneNumber">@vendor.PhoneNumber</a>
+              </td>
+              <td>@vendor.Address</td>
+              <td>@vendor.CreatedDate.ToString("dd/MM/yyyy")</td>
+              <td>
+                @if (vendor.IsActive)
+                {
+                <span class="badge bg-success">Active</span>
+                }
+                else
+                {
+                <span class="badge bg-danger">Inactive</span>
+                }
+              </td>
+              <td>
+                <a asp-action="VendorEdit" asp-route-id="@vendor.Id" class="btn btn-sm btn-warning">Edit</a>
+                <form asp-action="VendorDelete" asp-route-id="@vendor.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this vendor?');">
+                  @Html.AntiForgeryToken()
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            i++;
+            }
+            }
+            else
+            {
+            <tr>
+              <td colspan="9" class="text-center">No vendors found</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>

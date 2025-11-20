@@ -1,0 +1,165 @@
+@model IEnumerable<Nexus.Core.Models.Plans>
+  @{
+  ViewData["Title"] = "Service Plans";
+  }
+
+  <div class="container my-5">
+    <div class="row">
+      <div class="col-12 text-center mb-5">
+        <h1 class="fw-bold">Our Service Plans</h1>
+        <p class="text-muted">Choose a service plan that fits your needs</p>
+      </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <form method="get" class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Category:</label>
+                <select name="category" class="form-select" onchange="this.form.submit()">
+                  <option value="">All</option>
+                  @if (ViewBag.Categories != null)
+                  {
+                  foreach (var cat in ViewBag.Categories)
+                  {
+                  if (ViewBag.SelectedCategory == cat)
+                  {
+                  @:<option value="@cat" selected>@cat</option>
+                  }
+                  else
+                  {
+                  @:<option value="@cat">@cat</option>
+                  }
+                  }
+                  }
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Service Type:</label>
+                <select name="type" class="form-select" onchange="this.form.submit()">
+                  <option value="">All</option>
+                  @{
+                  var selectedType = ViewBag.SelectedType != null ? (int)ViewBag.SelectedType : (int?)null;
+                  }
+                  @if (selectedType == 1)
+                  {
+                  @:<option value="1" selected>Dial-Up</option>
+                  }
+                  else
+                  {
+                  @:<option value="1">Dial-Up</option>
+                  }
+                  @if (selectedType == 2)
+                  {
+                  @:<option value="2" selected>Broadband</option>
+                  }
+                  else
+                  {
+                  @:<option value="2">Broadband</option>
+                  }
+                  @if (selectedType == 3)
+                  {
+                  @:<option value="3" selected>Landline</option>
+                  }
+                  else
+                  {
+                  @:<option value="3">Landline</option>
+                  }
+                </select>
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">Clear Filter</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plans Grid -->
+    <div class="row">
+      @if (Model != null && Model.Any())
+      {
+      @foreach (var plan in Model)
+      {
+      <div class="col-md-4 mb-4">
+        <div class="card plan-card h-100">
+          @if (plan.Service != null)
+          {
+          <span class="badge badge-type">@plan.Service.Category</span>
+          }
+          <span class="badge badge-speed mt-2">
+            @switch (plan.Type)
+            {
+            case Nexus.Core.Models.ServiceType.DialUp:
+            <span>Dial-Up</span>
+            break;
+            case Nexus.Core.Models.ServiceType.Broadband:
+            <span>Broadband</span>
+            break;
+            case Nexus.Core.Models.ServiceType.Landline:
+            <span>Landline</span>
+            break;
+            }
+          </span>
+
+          <h3 class="mt-3 mb-0">@plan.Name</h3>
+
+          @if (!string.IsNullOrEmpty(plan.Speed))
+          {
+          <p class="text-muted mb-2">
+            <i class="fas fa-tachometer-alt"></i> @plan.Speed
+          </p>
+          }
+
+          <div class="plan-price">
+            @plan.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))
+            <small>/month</small>
+          </div>
+
+          @if (!string.IsNullOrEmpty(plan.Description))
+          {
+          <p class="text-muted small mt-3">@plan.Description</p>
+          }
+
+          <ul class="feature-list text-start mt-3">
+            <li><i class="fas fa-check"></i> Duration: @plan.DurationMonths months</li>
+            @if (plan.HoursLimit.HasValue)
+            {
+            <li><i class="fas fa-check"></i> Limit: @plan.HoursLimit hours/month</li>
+            }
+            else
+            {
+            <li><i class="fas fa-check"></i> Unlimited time</li>
+            }
+            <li><i class="fas fa-check"></i> Security Deposit: @plan.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</li>
+          </ul>
+
+          <div class="mt-auto">
+            <a asp-action="Details" asp-route-id="@plan.Id" class="btn btn-outline-primary w-100 mb-2">
+              <i class="fas fa-info-circle"></i> View Details
+            </a>
+            <a asp-action="OrderService" asp-route-id="@plan.Id" class="btn btn-primary w-100">
+              <i class="fas fa-check-circle"></i> Register Now
+            </a>
+          </div>
+        </div>
+      </div>
+      }
+      }
+      else
+      {
+      <div class="col-12">
+        <div class="alert alert-info text-center">
+          <i class="fas fa-info-circle fa-3x mb-3"></i>
+          <h4>No Service Plans Found</h4>
+          <p>Currently there are no service plans matching your filter criteria.</p>
+          <a asp-action="Index" class="btn btn-primary">View All Service Plans</a>
+        </div>
+      </div>
+      }
+    </div>
+  </div>

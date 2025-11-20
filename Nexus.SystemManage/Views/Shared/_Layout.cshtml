@@ -91,93 +91,129 @@
                   <span class="sidebar-mini-icon">
                     <i class="fa fa-ellipsis-h"></i>
                   </span>
-                  <h4 class="text-section">Quản Lý Hệ Thống</h4>
+                  <h4 class="text-section">System Management</h4>
                 </li>
 
-                <!-- quản lý Nhà Cung Cấp -->
+                <!-- Vendor Management -->
                 <li class="nav-item">
                   <a data-bs-toggle="collapse" href="#vendor">
                     <i class="fas fa-map-marker-alt"></i>
-                    <p>Quản lý Nhà Cung Cấp</p>
+                    <p>Vendor Management</p>
                     <span class="caret"></span>
                   </a>
                   <div class="collapse" id="vendor">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Vendor" asp-action="Index">
-                          <span class="sub-item">Danh sách Nhà Cung Cấp</span>
+                        <a asp-area="Admin" asp-controller="Vendor" asp-action="VendorList">
+                          <span class="sub-item">Vendor List</span>
                         </a>
                       </li>
                     </ul>
                   </div>
                 </li>
 
-                <!-- quản lý thiết bị -->
-                <li class="nav-item">
-                  <a data-bs-toggle="collapse" href="#device">
-                    <i class="fas fa-laptop"></i>
-                    <p>Quản lý thiết bị</p>
-                    <span class="caret"></span>
-                  </a>
-                  <div class="collapse" id="device">
-                    <ul class="nav nav-collapse">
-                      <li>
-                        <a asp-area="Admin" asp-controller="Device" asp-action="Index">
-                          <span class="sub-item">Danh sách thiết bị</span>
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-                </li>
-
-                <!-- quản lý chuỗi cửa hàng -->
+                <!-- Store Chain Management -->
                 <li class="nav-item">
                   <a data-bs-toggle="collapse" href="#store">
                     <i class="fas fa-store"></i>
-                    <p>Quản lý cửa hàng</p>
+                    <p>Store Management</p>
                     <span class="caret"></span>
                   </a>
                   <div class="collapse" id="store">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Store" asp-action="Index">
-                          <span class="sub-item">Danh sách cửa hàng</span>
+                        <a asp-area="Admin" asp-controller="Store" asp-action="StoreList">
+                          <span class="sub-item">Store List</span>
                         </a>
                       </li>
                     </ul>
                   </div>
                 </li>
 
-                <!-- quản lý đơn hàng -->
+                <!-- Equipment Management -->
+                <li class="nav-item">
+                  <a data-bs-toggle="collapse" href="#equipment">
+                    <i class="fas fa-laptop"></i>
+                    <p>Equipment Management</p>
+                    <span class="caret"></span>
+                  </a>
+                  <div class="collapse" id="equipment">
+                    <ul class="nav nav-collapse">
+                      <li>
+                        <a asp-area="Admin" asp-controller="Equipment" asp-action="EquipmentList">
+                          <span class="sub-item">Equipment List</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- Service Category Management -->
+                <li class="nav-item">
+                  <a data-bs-toggle="collapse" href="#service">
+                    <i class="fas fa-list"></i>
+                    <p>Service Category Management</p>
+                    <span class="caret"></span>
+                  </a>
+                  <div class="collapse" id="service">
+                    <ul class="nav nav-collapse">
+                      <li>
+                        <a asp-area="Admin" asp-controller="Service" asp-action="ServiceList">
+                          <span class="sub-item">Service Category List</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- Service Plan Management -->
+                <li class="nav-item">
+                  <a data-bs-toggle="collapse" href="#plans">
+                    <i class="fas fa-box"></i>
+                    <p>Service Plan Management</p>
+                    <span class="caret"></span>
+                  </a>
+                  <div class="collapse" id="plans">
+                    <ul class="nav nav-collapse">
+                      <li>
+                        <a asp-area="Admin" asp-controller="Plans" asp-action="PlansList">
+                          <span class="sub-item">Service Plan List</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- Order Management -->
                 <li class="nav-item">
                   <a data-bs-toggle="collapse" href="#order">
                     <i class="fas fa-shopping-cart"></i>
-                    <p>Quản lý đơn hàng</p>
+                    <p>Order Management</p>
                     <span class="caret"></span>
                   </a>
                   <div class="collapse" id="order">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Order" asp-action="Index">
-                          <span class="sub-item">Danh sách đơn hàng</span>
+                        <a asp-area="Admin" asp-controller="Order" asp-action="OrderList">
+                          <span class="sub-item">Order List</span>
                         </a>
                       </li>
                     </ul>
                   </div>
                 </li>
 
-                <!-- quản lý tài khoản -->
+                <!-- Account Management -->
                 <li class="nav-item">
                   <a data-bs-toggle="collapse" href="#account">
                     <i class="fas fa-users"></i>
-                    <p>Quản lý tài khoản</p>
+                    <p>Account Management</p>
                     <span class="caret"></span>
                   </a>
                   <div class="collapse" id="account">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Account" asp-action="Index">
-                          <span class="sub-item">Danh sách tài khoản</span>
+                        <a asp-area="Admin" asp-controller="Account" asp-action="AccountList">
+                          <span class="sub-item">Account List</span>
                         </a>
                       </li>
                     </ul>
@@ -192,7 +228,7 @@
                 <li class="nav-item active">
                   <a asp-area="Technician" asp-controller="Dashboard" asp-action="Index">
                     <i class="fas fa-home"></i>
-                    <p>Dashboard Kỹ Thuật</p>
+                    <p>Dashboard Technician</p>
                   </a>
                 </li>
 
@@ -200,27 +236,20 @@
                   <span class="sidebar-mini-icon">
                     <i class="fa fa-ellipsis-h"></i>
                   </span>
-                  <h4 class="text-section">Công Việc Kỹ Thuật</h4>
+                  <h4 class="text-section">Technician Work</h4>
                 </li>
 
                 <li class="nav-item">
-                  <a asp-area="Technician" asp-controller="Feasibility" asp-action="Index">
-                    <i class="fas fa-clipboard-check"></i>
-                    <p>Khảo sát</p>
+                  <a asp-area="Technician" asp-controller="Task" asp-action="TaskList">
+                    <i class="fas fa-tasks"></i>
+                    <p>Task</p>
                   </a>
                 </li>
 
                 <li class="nav-item">
-                  <a asp-area="Technician" asp-controller="Installation" asp-action="Index">
-                    <i class="fas fa-tools"></i>
-                    <p>Lắp đặt</p>
-                  </a>
-                </li>
-
-                <li class="nav-item">
-                  <a asp-area="Technician" asp-controller="Connection" asp-action="Index">
+                  <a asp-area="Technician" asp-controller="Connection" asp-action="ConnectionList">
                     <i class="fas fa-plug"></i>
-                    <p>Kết nối dịch vụ</p>
+                    <p>Connection</p>
                   </a>
                 </li>
                 }
@@ -232,7 +261,7 @@
                 <li class="nav-item active">
                   <a asp-area="StoreStaff" asp-controller="Dashboard" asp-action="Index">
                     <i class="fas fa-home"></i>
-                    <p>Dashboard Cửa Hàng</p>
+                    <p>Dashboard Store</p>
                   </a>
                 </li>
 
@@ -240,27 +269,20 @@
                   <span class="sidebar-mini-icon">
                     <i class="fa fa-ellipsis-h"></i>
                   </span>
-                  <h4 class="text-section">Quản Lý Cửa Hàng</h4>
+                  <h4 class="text-section">Store Management</h4>
                 </li>
 
                 <li class="nav-item">
-                  <a asp-area="StoreStaff" asp-controller="Order" asp-action="Index">
+                  <a asp-area="StoreStaff" asp-controller="Order" asp-action="OrderList">
                     <i class="fas fa-shopping-cart"></i>
-                    <p>Đơn hàng</p>
+                    <p>Order</p>
                   </a>
                 </li>
 
                 <li class="nav-item">
-                  <a asp-area="StoreStaff" asp-controller="Payment" asp-action="Index">
-                    <i class="fas fa-credit-card"></i>
-                    <p>Thanh toán</p>
-                  </a>
-                </li>
-
-                <li class="nav-item">
-                  <a asp-area="StoreStaff" asp-controller="Customer" asp-action="Index">
+                  <a asp-area="StoreStaff" asp-controller="Customer" asp-action="CustomerList">
                     <i class="fas fa-users"></i>
-                    <p>Khách hàng</p>
+                    <p>Customer</p>
                   </a>
                 </li>
                 }
@@ -272,7 +294,7 @@
                 <li class="nav-item active">
                   <a asp-area="Accountant" asp-controller="Dashboard" asp-action="Index">
                     <i class="fas fa-home"></i>
-                    <p>Dashboard Kế Toán</p>
+                    <p>Dashboard Accountant</p>
                   </a>
                 </li>
 
@@ -280,34 +302,21 @@
                   <span class="sidebar-mini-icon">
                     <i class="fa fa-ellipsis-h"></i>
                   </span>
-                  <h4 class="text-section">Tài Chính - Kế Toán</h4>
+                  <h4 class="text-section">Financial - Accounting</h4>
                 </li>
 
-                <li class="nav-item">
-                  <a asp-area="Accountant" asp-controller="Billing" asp-action="Index">
-                    <i class="fas fa-file-invoice-dollar"></i>
-                    <p>Hóa đơn</p>
-                  </a>
-                </li>
 
                 <li class="nav-item">
-                  <a asp-area="Accountant" asp-controller="Invoice" asp-action="Index">
+                  <a asp-area="Accountant" asp-controller="Invoice" asp-action="InvoiceList">
                     <i class="fas fa-receipt"></i>
-                    <p>Phiếu thu chi</p>
+                    <p>Invoice</p>
                   </a>
                 </li>
 
                 <li class="nav-item">
-                  <a asp-area="Accountant" asp-controller="Discount" asp-action="Index">
-                    <i class="fas fa-percentage"></i>
-                    <p>Chiết khấu</p>
-                  </a>
-                </li>
-
-                <li class="nav-item">
-                  <a asp-area="Accountant" asp-controller="Report" asp-action="Index">
+                  <a asp-area="Accountant" asp-controller="Report" asp-action="ReportList">
                     <i class="fas fa-chart-line"></i>
-                    <p>Báo cáo</p>
+                    <p>Report</p>
                   </a>
                 </li>
                 }
@@ -368,18 +377,7 @@
                       </form>
                     </ul>
                   </li>
-                  <li class="nav-item topbar-icon dropdown hidden-caret">
-                    <a class="nav-link dropdown-toggle" href="#" id="messageDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                      <i class="fa fa-envelope"></i>
-                    </a>
-                  </li>
 
-                  <li class="nav-item topbar-icon dropdown hidden-caret">
-                    <a class="nav-link dropdown-toggle" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                      <i class="fa fa-bell"></i>
-                      <span class="notification">4</span>
-                    </a>
-                  </li>
 
                   @if (isLoggedIn)
                   {
@@ -403,17 +401,13 @@
                             <div class="u-text">
                               <h4>@fullName</h4>
                               <p class="text-muted">@username</p>
-                              <a href="#" class="btn btn-xs btn-secondary btn-sm">View Profile</a>
+
                             </div>
                           </div>
                         </li>
                         <li>
-                          <div class="dropdown-divider"></div>
-                          <a class="dropdown-item" href="#">My Profile</a>
-                          <div class="dropdown-divider"></div>
-                          <a class="dropdown-item" href="#">Account Setting</a>
-                          <div class="dropdown-divider"></div>
-                          <form asp-controller="Auth" asp-action="Logout" method="post" asp-antiforgery="true" style="display:inline;">
+
+                          <form asp-area="" asp-controller="Auth" asp-action="Logout" method="post" asp-antiforgery="true" style="display:inline;">
                             <button type="submit" class="dropdown-item" style="cursor:pointer; border:none; background:none; text-align:left; width:100%; padding: 0.25rem 1.5rem;">
                               <i class="fas fa-sign-out-alt"></i> Logout
                             </button>
@@ -431,6 +425,7 @@
 
           <!--Start Main-->
           @RenderBody()
+          @RenderSection("Scripts", required: false)
           <!--end Main-->
 
           <footer class="footer">
@@ -519,6 +514,7 @@
         </div>
         <!-- End Custom template -->
       </div>
+
       <!--   Core JS Files   -->
       <script src="/assets/js/core/jquery-3.7.1.min.js"></script>
       <script src="/assets/js/core/popper.min.js"></script>
@@ -555,6 +551,7 @@
       <!-- Kaiadmin DEMO methods, don't include it in your project! -->
       <script src="/assets/js/setting-demo.js"></script>
       <script src="/assets/js/demo.js"></script>
+
     </body>
 
     </html>

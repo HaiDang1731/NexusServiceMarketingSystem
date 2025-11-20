@@ -1,0 +1,206 @@
+@model Nexus.Core.Models.Plans
+
+@{
+var isEdit = Model != null && Model.Id > 0;
+ViewData["Title"] = isEdit ? "Edit Service Plan" : "Add Service Plan";
+}
+
+<div class="container">
+  <div class="page-inner">
+    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+      <div>
+        <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
+      </div>
+      <div class="ms-auto py-2 py-md-0">
+        <a asp-action="PlansList" class="btn btn-secondary">Back</a>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-8">
+        <form asp-action="@(isEdit ? "PlansEdit" : "PlansCreate" )" method="post" class="row g-3">
+          @Html.AntiForgeryToken()
+          @if (isEdit)
+          {
+          <input type="hidden" asp-for="Id" />
+          <input type="hidden" asp-for="CreatedDate" />
+          }
+
+          <div class="col-md-6">
+            <label asp-for="Name" class="form-label">
+              <strong>Service Plan Name <span class="text-danger">*</span></strong>
+            </label>
+            <input asp-for="Name" class="form-control" placeholder="Enter service plan name" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+          </div>
+          <div class="col-md-6">
+            <label asp-for="Type" class="form-label">
+              <strong>Service Type <span class="text-danger">*</span></strong>
+            </label>
+            <select asp-for="Type" class="form-control" required>
+              <option value="">-- Select Service Type --</option>
+              <option value="1">Dial-Up</option>
+              <option value="2">Broadband</option>
+              <option value="3">Landline</option>
+            </select>
+            <span asp-validation-for="Type" class="text-danger"></span>
+          </div>
+
+          <div class="col-md-6">
+            <label asp-for="Speed" class="form-label">
+              <strong>Speed</strong>
+            </label>
+            <input asp-for="Speed" class="form-control" placeholder="28Kbps, 56Kbps, 64Kbps, 128Kbps" />
+            <span asp-validation-for="Speed" class="text-danger"></span>
+          </div>
+          <div class="col-md-6">
+            <label asp-for="ServiceId" class="form-label">
+              <strong>Service Category <span class="text-danger">*</span></strong>
+            </label>
+            <select asp-for="ServiceId" class="form-control" required>
+              <option value="">-- Select Service Category --</option>
+              @if (ViewBag.Services != null)
+              {
+              @foreach (var service in ViewBag.Services)
+              {
+              <option value="@service.Id">@service.Name</option>
+              }
+              }
+            </select>
+            <span asp-validation-for="ServiceId" class="text-danger"></span>
+          </div>
+
+          <div class="col-md-6">
+            <label asp-for="Price" class="form-label">
+              <strong>Price <span class="text-danger">*</span></strong>
+            </label>
+            <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="0.00" required />
+            <span asp-validation-for="Price" class="text-danger"></span>
+          </div>
+          <div class="col-md-6">
+            <label asp-for="SecurityDeposit" class="form-label">
+              <strong>Security Deposit <span class="text-danger">*</span></strong>
+            </label>
+            <input asp-for="SecurityDeposit" type="number" step="0.01" class="form-control" placeholder="0.00" required />
+            <span asp-validation-for="SecurityDeposit" class="text-danger"></span>
+          </div>
+
+          <div class="col-md-6">
+            <label asp-for="DurationMonths" class="form-label">
+              <strong>Duration (months)</strong>
+            </label>
+            <input asp-for="DurationMonths" type="number" class="form-control" placeholder="1" />
+            <span asp-validation-for="DurationMonths" class="text-danger"></span>
+          </div>
+          <div class="col-md-6">
+            <label asp-for="HoursLimit" class="form-label">
+              <strong>Hours Limit</strong>
+            </label>
+            <input asp-for="HoursLimit" type="number" class="form-control" placeholder="Leave blank = unlimited" />
+            <span asp-validation-for="HoursLimit" class="text-danger"></span>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-check mt-4">
+              <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
+              <input type="hidden" asp-for="IsActive" value="false" />
+              <label asp-for="IsActive" class="form-check-label">
+                <strong>Activate Service Plan</strong>
+              </label>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label asp-for="Description" class="form-label">
+              <strong>Description</strong>
+            </label>
+            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter service plan description"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+          </div>
+
+          @if (isEdit)
+          {
+          <div class="col-md-6">
+            <label class="form-label">Created Date:</label>
+            <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last Updated:</label>
+            <p class="form-control-plaintext">@Model.UpdatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+          </div>
+          }
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary">
+              @(isEdit ? "Update Service Plan" : "Create Service Plan")
+            </button>
+            <a asp-action="PlansList" class="btn btn-outline-secondary ms-2">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Guidelines</h5>
+          </div>
+          <div class="card-body">
+            <h6 class="text-semibold">Required Information:</h6>
+            <ul class="list-unstyled">
+              <li><i class="icon-checkmark text-success"></i> Service Plan Name</li>
+              <li><i class="icon-checkmark text-success"></i> Service Type</li>
+              <li><i class="icon-checkmark text-success"></i> Service Category</li>
+              <li><i class="icon-checkmark text-success"></i> Price</li>
+              <li><i class="icon-checkmark text-success"></i> Security Deposit</li>
+            </ul>
+
+            <h6 class="text-semibold mt-3">Optional Information:</h6>
+            <ul class="list-unstyled">
+              <li><i class="icon-checkmark text-info"></i> Speed</li>
+              <li><i class="icon-checkmark text-info"></i> Duration</li>
+              <li><i class="icon-checkmark text-info"></i> Hours Limit</li>
+              <li><i class="icon-checkmark text-info"></i> Description</li>
+            </ul>
+
+            <h6 class="text-semibold mt-3">Note:</h6>
+            <p class="text-muted">
+              Leave "Hours Limit" blank = unlimited usage.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-label {
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .text-danger {
+    font-size: 12px;
+  }
+
+  .form-control-plaintext {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 0;
+  }
+
+  .card {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+  }
+
+  .list-unstyled li {
+    margin-bottom: 5px;
+  }
+
+  .icon-checkmark {
+    margin-right: 5px;
+  }
+</style>

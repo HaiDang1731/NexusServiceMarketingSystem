@@ -1,0 +1,150 @@
+@using Nexus.Core.Models
+@using Nexus.SystemManage.Helpers
+@using System.Globalization
+@using System.Linq
+@model IEnumerable<Order>
+
+  @{
+  ViewData["Title"] = "Order Management";
+  var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
+      var keyword = ViewBag.Keyword as string ?? string.Empty;
+      int? selectedStoreId = ViewBag.StoreId as int?;
+      OrderStatus? selectedStatus = ViewBag.StatusFilter != null ? (OrderStatus)ViewBag.StatusFilter : null;
+      var statusOptions = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>();
+
+        string GetStatusBadgeClass(OrderStatus status) => status switch
+        {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Confirmed => "bg-info text-dark",
+        OrderStatus.Activated => "bg-success",
+        OrderStatus.Cancelled => "bg-danger",
+        OrderStatus.Completed => "bg-primary",
+        _ => "bg-secondary"
+        };
+        }
+
+        <div class="container">
+          <div class="page-inner">
+            <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+              <div>
+                <h3 class="fw-bold mb-3">Order List</h3>
+                <p class="text-muted mb-0">Track all customers and registration orders across the entire system.</p>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-body">
+                <form method="get" asp-action="OrderList" class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Keyword</label>
+                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Search by order number, customer, email, phone" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Store</label>
+                    <select name="storeId" class="form-select">
+                      <option value="">-- All Stores --</option>
+                      @foreach (var store in stores)
+                      {
+                      <option value="@store.Id" selected="@(selectedStoreId.HasValue && selectedStoreId == store.Id)">
+                        @store.Name (@store.CityCode)
+                      </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                      <option value="">-- All Statuses --</option>
+                      @foreach (var status in statusOptions)
+                      {
+                      <option value="@(status)" selected="@(selectedStatus.HasValue && selectedStatus == status)">
+                        @status
+                      </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Contact Info</th>
+                        <th>Service Plan</th>
+                        <th>Store</th>
+                        <th>Status</th>
+                        <th>Total Amount</th>
+                        <th>Registration Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @if (Model != null && Model.Any())
+                      {
+                      foreach (var order in Model)
+                      {
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">@order.OrderNumber</div>
+                          <div class="text-muted small">@order.Plans?.Type</div>
+                        </td>
+                        <td>
+                          <div class="fw-semibold">@order.Customer.FullName</div>
+                          <div class="text-muted small">@order.InstallationAddress</div>
+                        </td>
+                        <td>
+                          <div><i class="fas fa-phone me-1 text-muted"></i>@order.Customer.PhoneNumber</div>
+                          <div class="text-muted small"><i class="fas fa-envelope me-1"></i>@order.Customer.Email</div>
+                        </td>
+                        <td>
+                          <div class="fw-semibold">@order.Plans?.Name</div>
+                          <div class="text-muted small">Security Deposit: @CurrencyFormatter.Format(order.SecurityDeposit)</div>
+                        </td>
+                        <td>
+                          <div class="fw-semibold">@order.Store?.Name</div>
+                          <div class="text-muted small">@order.Store?.CityCode</div>
+                        </td>
+                        <td>
+                          <span class="badge @GetStatusBadgeClass(order.Status)">
+                            @order.Status
+                          </span>
+                        </td>
+                        <td>
+                          <div class="fw-semibold">@CurrencyFormatter.Format(order.TotalAmount)</div>
+                          @{
+                          var outstanding = order.TotalAmount - order.SecurityDeposit;
+                          if (outstanding
+
+                          < 0) { outstanding=0; } } <div class="text-muted small">Outstanding: @CurrencyFormatter.Format(outstanding)
+                </div>
+                </td>
+                <td>
+                  <div>@order.CreatedDate.ToString("dd/MM/yyyy")</div>
+                  <div class="text-muted small">@order.CreatedDate.ToString("HH:mm")</div>
+                </td>
+                </tr>
+                }
+                }
+                else
+                {
+                <tr>
+                  <td colspan="8" class="text-center text-muted py-4">
+                    No orders found.
+                  </td>
+                </tr>
+                }
+                </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>

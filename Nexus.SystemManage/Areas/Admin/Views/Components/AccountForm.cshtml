@@ -1,0 +1,280 @@
+@using Nexus.Core.Models
+@using System.Linq
+@model Nexus.Core.Models.ApplicationUser
+
+@{
+var actionName = ViewContext.RouteData.Values["action"]?.ToString();
+var isEdit = actionName == "AccountEdit" || (Model != null && !string.IsNullOrEmpty(Model.Id) && ViewBag.CurrentRole != null);
+ViewData["Title"] = isEdit ? "Edit Account" : "Add Account";
+var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
+    var currentRole = ViewBag.CurrentRole as string ?? string.Empty;
+    var technicianProfile = ViewBag.TechnicianProfile as TechnicianProfile;
+    var technicianCode = technicianProfile?.EmployeeCode ?? string.Empty;
+    int? technicianStoreId = technicianProfile?.PrimaryStoreId;
+    int? selectedStoreId = Model?.StoreId;
+    var storeError = ViewData.ModelState["StoreId"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var technicianCodeError = ViewData.ModelState["TechnicianEmployeeCode"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var technicianStoreError = ViewData.ModelState["TechnicianStoreId"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    }
+
+    <div class="container">
+      <div class="page-inner">
+        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+          <div>
+            <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
+          </div>
+          <div class="ms-auto py-2 py-md-0">
+            <a asp-action="AccountList" class="btn btn-secondary">Back</a>
+          </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          @TempData["SuccessMessage"]
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          @TempData["ErrorMessage"]
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        }
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <h6>Errors occurred:</h6>
+          @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+          {
+          <div>• @err.ErrorMessage</div>
+          }
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        }
+
+        <div class="row">
+          <div class="col-lg-8">
+            <form asp-action="@(isEdit ? "AccountEdit" : "AccountCreate" )" method="post" class="row g-3">
+              @Html.AntiForgeryToken()
+              @if (isEdit)
+              {
+              <input type="hidden" asp-for="Id" />
+              <input type="hidden" asp-for="CreatedDate" />
+              }
+
+              <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">
+                  <strong>Full Name</strong>
+                </label>
+                <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+              </div>
+
+              <div class="col-md-6">
+                <label asp-for="Email" class="form-label">
+                  <strong>Email <span class="text-danger">*</span></strong>
+                </label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="Enter email" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+              </div>
+
+              <div class="col-md-6">
+                <label for="password" class="form-label">
+                  <strong>Password @(isEdit ? "(leave blank if not changing)" : "") <span class="text-danger">@(isEdit ? "" : "*")</span></strong>
+                </label>
+                <input type="password" name="password" id="password" class="form-control" placeholder="@(isEdit ? " Enter new password (minimum 6 characters)" : "Enter password (minimum 6 characters)" )" @(isEdit ? "" : "required" ) />
+                <span class="text-danger" id="password-error"></span>
+                @if (isEdit)
+                {
+                <small class="form-text text-muted">Leave blank if you don't want to change password</small>
+                }
+                else
+                {
+                <small class="form-text text-muted">Password must be at least 6 characters long, including uppercase, lowercase and numbers</small>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="role" class="form-label">
+                  <strong>Role <span class="text-danger">*</span></strong>
+                </label>
+                <select name="role" id="role" class="form-control" required>
+                  <option value="">-- Select Role --</option>
+                  @if (ViewBag.Roles != null)
+                  {
+                  @foreach (var role in ViewBag.Roles)
+                  {
+                  <option value="@role.Name" selected="@(isEdit && ViewBag.CurrentRole != null && ViewBag.CurrentRole == role.Name)">
+                    @role.Name
+                  </option>
+                  }
+                  }
+                </select>
+                <span class="text-danger" id="role-error"></span>
+              </div>
+
+              <div class="col-md-6 role-specific field-store" data-role-field="StoreStaff" style="display:none;">
+                <label class="form-label">
+                  <strong>Responsible Store <span class="text-danger">*</span></strong>
+                </label>
+                <select name="storeId" class="form-control">
+                  <option value="">-- Select Store --</option>
+                  @foreach (var store in stores)
+                  {
+                  var isSelectedStore = selectedStoreId.HasValue && selectedStoreId.Value == store.Id;
+                  <option value="@store.Id" selected="@(isSelectedStore)">
+                    @store.Name (@store.CityCode)
+                  </option>
+                  }
+                </select>
+                @if (!string.IsNullOrEmpty(storeError))
+                {
+                <span class="text-danger">@storeError</span>
+                }
+              </div>
+
+              <div class="col-md-6 role-specific field-tech" data-role-field="Technician" style="display:none;">
+                <label class="form-label">
+                  <strong>Technician Employee Code <span class="text-danger">*</span></strong>
+                </label>
+                <input type="text" name="technicianEmployeeCode" class="form-control" value="@technicianCode" placeholder="Enter employee code" />
+                @if (!string.IsNullOrEmpty(technicianCodeError))
+                {
+                <span class="text-danger">@technicianCodeError</span>
+                }
+              </div>
+
+              <div class="col-md-6 role-specific field-tech" data-role-field="Technician" style="display:none;">
+                <label class="form-label">
+                  <strong>Primary Store <span class="text-danger">*</span></strong>
+                </label>
+                <select name="technicianStoreId" class="form-control">
+                  <option value="">-- Select Store --</option>
+                  @foreach (var store in stores)
+                  {
+                  var isSelectedTechStore = technicianStoreId.HasValue && technicianStoreId.Value == store.Id;
+                  <option value="@store.Id" selected="@(isSelectedTechStore)">
+                    @store.Name (@store.CityCode)
+                  </option>
+                  }
+                </select>
+                @if (!string.IsNullOrEmpty(technicianStoreError))
+                {
+                <span class="text-danger">@technicianStoreError</span>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-check mt-4">
+                  <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
+                  <input type="hidden" asp-for="IsActive" value="false" />
+                  <label asp-for="IsActive" class="form-check-label">
+                    <strong>Activate Account</strong>
+                  </label>
+                </div>
+              </div>
+
+              @if (isEdit)
+              {
+              <div class="col-md-6">
+                <label class="form-label">Created Date:</label>
+                <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+              </div>
+              }
+
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                  @(isEdit ? "Update Account" : "Create Account")
+                </button>
+                <a asp-action="AccountList" class="btn btn-outline-secondary ms-2">Cancel</a>
+              </div>
+            </form>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title">Guidelines</h5>
+              </div>
+              <div class="card-body">
+                <h6 class="text-semibold">Required Information:</h6>
+                <ul class="list-unstyled">
+                  <li><i class="icon-checkmark text-success"></i> Email</li>
+                  <li><i class="icon-checkmark text-success"></i> Password @(isEdit ? "(when creating new)" : "")</li>
+                  <li><i class="icon-checkmark text-success"></i> Role</li>
+                </ul>
+
+                <h6 class="text-semibold mt-3">Optional Information:</h6>
+                <ul class="list-unstyled">
+                  <li><i class="icon-checkmark text-info"></i> Full Name</li>
+                  <li><i class="icon-checkmark text-info"></i> Activation Status</li>
+                </ul>
+
+                <h6 class="text-semibold mt-3">Note:</h6>
+                <p class="text-muted">
+                  - Email must be unique in the system.<br />
+                  - Password must be at least 6 characters long, including uppercase, lowercase and numbers.<br />
+                  - When editing, leave password blank if you don't want to change it.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .form-label {
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+
+      .text-danger {
+        font-size: 12px;
+      }
+
+      .form-control-plaintext {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        padding: 8px 12px;
+        margin-bottom: 0;
+      }
+
+      .card {
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+      }
+
+      .list-unstyled li {
+        margin-bottom: 5px;
+      }
+
+      .icon-checkmark {
+        margin-right: 5px;
+      }
+    </style>
+
+    <script>
+      (function() {
+        const roleSelect = document.getElementById('role');
+        const roleFields = document.querySelectorAll('[data-role-field]');
+
+        function toggleRoleFields() {
+          const role = roleSelect.value;
+          roleFields.forEach(field => {
+            const targetRole = field.getAttribute('data-role-field');
+            field.style.display = targetRole === role ? '' : 'none';
+          });
+        }
+
+        if (roleSelect) {
+          roleSelect.addEventListener('change', toggleRoleFields);
+          toggleRoleFields();
+        }
+      })();
+    </script>

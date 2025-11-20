@@ -1,4 +1,11 @@
+using Microsoft.EntityFrameworkCore;
+using Nexus.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Add DbContext
+builder.Services.AddDbContext<NexusDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection")));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

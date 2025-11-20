@@ -1,0 +1,146 @@
+@model IEnumerable<Nexus.Core.Models.Equipment>
+  @{
+  ViewData["Title"] = "Distribute Equipment";
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Distribute Equipment</h3>
+          <p class="text-muted">Select undistributed equipment and assign to store </p>
+        </div>
+        <div class="ms-auto py-2 py-md-0">
+          <a asp-action="EquipmentList" class="btn btn-secondary">Back</a>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @if (TempData["ErrorMessage"] != null)
+      {
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      <form method="post" asp-action="EquipmentDistribute" id="distributeForm">
+        @Html.AntiForgeryToken()
+
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label"><strong>Select Destination Store:</strong></label>
+                <select name="storeId" class="form-select" required>
+                  <option value="">-- Select Store --</option>
+                  @if (ViewBag.Stores != null)
+                  {
+                  @foreach (var store in ViewBag.Stores)
+                  {
+                  <option value="@store.Id">@store.Name</option>
+                  }
+                  }
+                </select>
+              </div>
+              <div class="col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary" id="btnDistribute" disabled>
+                  Distribute Selected Equipment
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>
+                  <input type="checkbox" id="selectAll" />
+                </th>
+                <th>#</th>
+                <th>Equipment Name</th>
+                <th>Serial Number</th>
+                <th>Equipment Type</th>
+                <th>Model</th>
+                <th>Vendor</th>
+                <th>Price</th>
+                <th>Warranty Period</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (Model != null && Model.Any())
+              {
+              var i = 1;
+              foreach (var device in Model)
+              {
+              <tr>
+                <td>
+                  <input type="checkbox" name="deviceIds" value="@device.Id" class="device-checkbox" />
+                </td>
+                <td>@i</td>
+                <td>@device.Name</td>
+                <td><code>@device.SerialNumber</code></td>
+                <td><span class="badge bg-info">@device.Type.ToString()</span></td>
+                <td>@(device.Model ?? "-")</td>
+                <td>@device.Vendor?.Name</td>
+                <td><strong>@device.Price.ToString("C")</strong></td>
+                <td>@device.WarrantyPeriodMonths months</td>
+              </tr>
+              i++;
+              }
+              }
+              else
+              {
+              <tr>
+                <td colspan="9" class="text-center text-muted">
+                  No undistributed equipment
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const selectAll = document.getElementById('selectAll');
+      const checkboxes = document.querySelectorAll('.device-checkbox');
+      const btnDistribute = document.getElementById('btnDistribute');
+      const storeSelect = document.querySelector('select[name="storeId"]');
+
+      // Select all functionality
+      selectAll.addEventListener('change', function() {
+        checkboxes.forEach(cb => cb.checked = this.checked);
+        updateButtonState();
+      });
+
+      // Individual checkbox change
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+          selectAll.checked = Array.from(checkboxes).every(cb => cb.checked);
+          updateButtonState();
+        });
+      });
+
+      // Store select change
+      storeSelect.addEventListener('change', updateButtonState);
+
+      function updateButtonState() {
+        const hasSelection = Array.from(checkboxes).some(cb => cb.checked);
+        const hasStore = storeSelect.value !== '';
+        btnDistribute.disabled = !(hasSelection && hasStore);
+      }
+    });
+  </script>

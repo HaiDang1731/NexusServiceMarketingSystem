@@ -1,0 +1,147 @@
+﻿@using Nexus.Core.Models
+@using Nexus.SystemManage.Helpers
+@model IEnumerable<CustomerWithOrderInfo>
+  @{
+  ViewData["Title"] = "Customer List";
+  var keyword = ViewBag.Keyword as string ?? string.Empty;
+
+  string GetStatusBadgeClass(OrderStatus status) => status switch
+  {
+  OrderStatus.Pending => "bg-warning text-dark",
+  OrderStatus.Confirmed => "bg-info text-dark",
+  OrderStatus.Installation => "bg-primary",
+  OrderStatus.Activated => "bg-success",
+  OrderStatus.Cancelled => "bg-danger",
+  OrderStatus.Completed => "bg-secondary",
+  _ => "bg-secondary"
+  };
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Customer List</h3>
+          <p class="text-muted mb-0">Manage customers who have registered services at the store.</p>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      <div class="card mb-4">
+        <div class="card-body">
+          <form method="get" asp-action="CustomerList" class="row g-3">
+            <div class="col-md-10">
+              <label class="form-label fw-semibold">Search</label>
+              <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Search by name, phone, email, address..." />
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-2">
+              <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+              <a asp-action="CustomerList" class="btn btn-outline-secondary">Clear</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th>
+                  <th>Customer</th>
+                  <th>Contact Info</th>
+                  <th>Address</th>
+                  <th>Orders</th>
+                  <th>Latest Order</th>
+                  <th>Total Spent</th>
+                  <th>Registration Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (Model != null && Model.Any())
+                {
+                var i = 1;
+                foreach (var item in Model)
+                {
+                <tr>
+                  <td>@i</td>
+                  <td>
+                    <div class="fw-semibold">@item.Customer.FullName</div>
+                    @if (!string.IsNullOrEmpty(item.Customer.NationalId))
+                    {
+                    <div class="text-muted small">CMND: @item.Customer.NationalId</div>
+                    }
+                  </td>
+                  <td>
+                    <div><i class="fas fa-phone me-1 text-muted"></i>@item.Customer.PhoneNumber</div>
+                    @if (!string.IsNullOrEmpty(item.Customer.Email))
+                    {
+                    <div class="text-muted small"><i class="fas fa-envelope me-1"></i>@item.Customer.Email</div>
+                    }
+                  </td>
+                  <td>
+                    <div class="text-muted small">@item.Customer.Address</div>
+                  </td>
+                  <td>
+                    <span class="badge bg-primary">@item.OrderCount</span>
+                  </td>
+                  <td>
+                    @if (item.LatestOrderNumber != null)
+                    {
+                    <div class="fw-semibold">@item.LatestOrderNumber</div>
+                    <div class="text-muted small">@item.LatestOrderDate?.ToString("dd/MM/yyyy")</div>
+                    @if (item.LatestOrderStatus.HasValue)
+                    {
+                    <span class="badge @GetStatusBadgeClass(item.LatestOrderStatus.Value)">@item.LatestOrderStatus.Value</span>
+                    }
+                    }
+                    else
+                    {
+                    <span class="text-muted">No orders</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="fw-semibold">@CurrencyFormatter.Format(item.TotalSpent)</div>
+                  </td>
+                  <td>
+                    <div>@item.Customer.CreatedDate.ToString("dd/MM/yyyy")</div>
+                    <div class="text-muted small">@item.Customer.CreatedDate.ToString("HH:mm")</div>
+                  </td>
+                  <td>
+                    <a asp-action="Details" asp-route-id="@item.Customer.Id" class="btn btn-sm btn-info">Details</a>
+                  </td>
+                </tr>
+                i++;
+                }
+                }
+                else
+                {
+                <tr>
+                  <td colspan="9" class="text-center text-muted py-4">
+                    @if (!string.IsNullOrEmpty(keyword))
+                    {
+                    <span>No customers found with keyword "@keyword".</span>
+                    }
+                    else
+                    {
+                    <span>No customers have registered at the store yet.</span>
+                    }
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

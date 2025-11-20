@@ -1,0 +1,240 @@
+@model Nexus.Core.Models.OrderLookupInput
+@{
+ViewData["Title"] = "Track Order";
+var orders = ViewBag.Results as IEnumerable<Nexus.Core.Models.Order> ?? Enumerable.Empty<Nexus.Core.Models.Order>();
+    var orderResults = orders.ToList();
+    bool hasSearched = ViewBag.HasSearched == true;
+    bool providedContact = !string.IsNullOrWhiteSpace(Model.Email) || !string.IsNullOrWhiteSpace(Model.Phone);
+    var currency = CultureInfo.GetCultureInfo("en-US");
+    }
+
+    <div class="container my-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+              <h2 class="fw-bold mb-2 text-primary">Track & Monitor Orders / Connections</h2>
+              <p class="text-muted mb-4">
+                Enter one or more criteria below to view order status, connections, and request cancellation if needed.
+              </p>
+
+              @if (TempData["Success"] != null)
+              {
+              <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+              </div>
+              }
+
+              @if (TempData["Error"] != null)
+              {
+              <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+              </div>
+              }
+
+              <form asp-action="TrackOrder" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label asp-for="OrderNumber" class="form-label">Order Number</label>
+                    <input asp-for="OrderNumber" class="form-control" placeholder="VD: B0000000001" />
+                    <span asp-validation-for="OrderNumber" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6">
+                    <label asp-for="ConnectionId" class="form-label">Connection Account ID</label>
+                    <input asp-for="ConnectionId" class="form-control" placeholder="VD: BHNXXX0000000001" />
+                    <span asp-validation-for="ConnectionId" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6">
+                    <label asp-for="CustomerName" class="form-label">Customer Name</label>
+                    <input asp-for="CustomerName" class="form-control" placeholder="Enter name or keyword" />
+                    <span asp-validation-for="CustomerName" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-3">
+                    <label asp-for="ServiceType" class="form-label">Connection Type</label>
+                    <select asp-for="ServiceType" class="form-select" asp-items="Html.GetEnumSelectList<ServiceType>()">
+                      <option value="">All</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label asp-for="RegistrationDate" class="form-label">Registration Date</label>
+                    <input asp-for="RegistrationDate" class="form-control" type="date" />
+                    <span asp-validation-for="RegistrationDate" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6">
+                    <label asp-for="Phone" class="form-label">Phone Number</label>
+                    <input asp-for="Phone" class="form-control" placeholder="0901234567" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" placeholder="example@nexus.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-column flex-md-row gap-3 mt-4">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-1"></i> Search
+                  </button>
+                  <a asp-action="TrackOrder" class="btn btn-outline-secondary">Reset</a>
+                  <a asp-controller="Plans" asp-action="Index" class="btn btn-outline-primary flex-grow-1">
+                    <i class="fas fa-layer-group me-1"></i> View Service Plans
+                  </a>
+                </div>
+              </form>
+
+              <div class="alert alert-info mt-4 mb-0 small">
+                <i class="fas fa-info-circle me-2"></i>
+                To cancel an order online, please provide the registered email or phone number for verification.
+              </div>
+            </div>
+          </div>
+
+          @if (hasSearched)
+          {
+          <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h4 class="mb-0">Search Results</h4>
+            <span class="text-muted">Found @orderResults.Count records</span>
+          </div>
+
+          @if (!orderResults.Any())
+          {
+          <div class="alert alert-warning">
+            <i class="fas fa-info-circle me-2"></i> No orders or connections found matching the entered criteria.
+          </div>
+          }
+          else
+          {
+          foreach (var result in orderResults)
+          {
+          <div class="card order-result-card mb-4">
+            <div class="card-body">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                  <h5 class="fw-bold mb-1">@result.OrderNumber</h5>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    @switch (result.Status)
+                    {
+                    case OrderStatus.Pending:
+                    <span class="badge bg-warning text-dark">Pending</span>
+                    break;
+                    case OrderStatus.Confirmed:
+                    <span class="badge bg-info text-dark">Confirmed</span>
+                    break;
+                    case OrderStatus.Installation:
+                    <span class="badge bg-primary">Installation</span>
+                    break;
+                    case OrderStatus.Activated:
+                    <span class="badge bg-success">Activated</span>
+                    break;
+                    case OrderStatus.Cancelled:
+                    <span class="badge bg-danger">Cancelled</span>
+                    break;
+                    default:
+                    <span class="badge bg-secondary">@result.Status</span>
+                    break;
+                    }
+                    <span class="badge bg-light text-dark border">@result.Plans.Type</span>
+                  </div>
+                </div>
+                <div class="text-md-end">
+                  <div class="small text-muted">Registration Date</div>
+                  <strong>@result.OrderDate.ToString("dd/MM/yyyy")</strong>
+                  <div class="small text-muted mt-2">Store</div>
+                  <span>@result.Store.Name</span>
+                </div>
+              </div>
+
+              <hr class="my-3" />
+
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div class="text-muted small">Service Plan</div>
+                  <strong>@result.Plans.Name</strong>
+                  @if (!string.IsNullOrWhiteSpace(result.Plans.Speed))
+                  {
+                  <div class="small">@result.Plans.Speed</div>
+                  }
+                </div>
+                <div class="col-md-4">
+                  <div class="text-muted small">Expected Installation Date</div>
+                  <strong>@(result.InstallationDate?.ToString("dd/MM/yyyy") ?? "Updating")</strong>
+                  @if (result.Status == OrderStatus.Cancelled && !string.IsNullOrWhiteSpace(result.CancellationReason))
+                  {
+                  <div class="small text-danger mt-1"><i class="fas fa-ban me-1"></i>@result.CancellationReason</div>
+                  }
+                </div>
+                <div class="col-md-4">
+                  @{
+                  var latestInvoice = result.Invoices?.OrderByDescending(i => i.InvoiceDate).FirstOrDefault();
+                  var outstanding = latestInvoice?.OutstandingAmount ?? result.TotalAmount;
+                  var paymentLabel = latestInvoice != null
+                  ? (outstanding <= 0 ? "Paid" : "Outstanding Balance" ) : "Expected Payment" ; var paymentClass=outstanding <=0 ? "text-success" : "text-warning" ; } <div class="text-muted small">@paymentLabel</div>
+                <strong class="@paymentClass">@outstanding.ToString("C0", currency)</strong>
+                @if (latestInvoice != null && outstanding > 0)
+                {
+                <div class="small text-muted mt-1">Latest Invoice: @latestInvoice.InvoiceNumber</div>
+                }
+              </div>
+            </div>
+
+            @if (result.Connections != null && result.Connections.Any())
+            {
+            <div class="connection-badges mt-3">
+              @foreach (var connection in result.Connections)
+              {
+              <div class="connection-pill">
+                <div class="small text-muted">Connection ID</div>
+                <strong>@connection.ConnectionId</strong>
+                <span class="badge bg-success ms-2">@connection.Status</span>
+                <div class="small mt-1">Activated: @connection.StartDate.ToString("dd/MM/yyyy")</div>
+              </div>
+              }
+            </div>
+            }
+
+            @if (result.Status == OrderStatus.Pending || result.Status == OrderStatus.Confirmed)
+            {
+            <div class="alert alert-danger mt-3 mb-0">
+              <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                  <h6 class="fw-bold mb-1"><i class="fas fa-exclamation-triangle me-1"></i> Cancel Order</h6>
+                  @if (!providedContact)
+                  {
+                  <p class="mb-0 small">To cancel an order online, please enter your email or phone number in the search form and try again.</p>
+                  }
+                  else
+                  {
+                  <p class="mb-0 small">After confirming cancellation, the order status will change to <strong>Cancelled</strong>.</p>
+                  }
+                </div>
+                <div class="d-flex gap-2">
+                  <a asp-controller="Plans" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-layer-group me-1"></i> Select Another Plan
+                  </a>
+                  <form asp-action="CancelOrder" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@result.Id" />
+                    <input type="hidden" name="email" value="@Model.Email" />
+                    <input type="hidden" name="phone" value="@Model.Phone" />
+                    <button type="submit" class="btn btn-danger btn-sm" @(providedContact ? "" : "disabled" )>
+                      <i class="fas fa-times-circle me-1"></i> Cancel Order
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+        }
+        }
+        }
+      </div>
+    </div>
+    </div>
+
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />

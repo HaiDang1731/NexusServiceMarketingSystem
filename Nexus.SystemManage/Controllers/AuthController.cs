@@ -42,14 +42,14 @@ public class AuthController : Controller
             var user = await _userManager.FindByEmailAsync(model.Email);
             if (user == null)
             {
-                ViewBag.ErrorMessage = "Email hoặc mật khẩu không đúng.";
+                ViewBag.ErrorMessage = "Invalid email or password.";
                 return View(model);
             }
 
             // Check if user is active
             if (!user.IsActive)
             {
-                ViewBag.ErrorMessage = "Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.";
+                ViewBag.ErrorMessage = "Your account has been disabled. Please contact administrator.";
                 return View(model);
             }
 
@@ -88,22 +88,18 @@ public class AuthController : Controller
             if (result.IsLockedOut)
             {
                 _logger.LogWarning("User account locked out.");
-                ViewBag.ErrorMessage = "Tài khoản đã bị khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau.";
+                ViewBag.ErrorMessage = "Account has been locked due to multiple failed login attempts. Please try again later.";
                 return View(model);
             }
             else
             {
-                ViewBag.ErrorMessage = "Email hoặc mật khẩu không đúng.";
+                ViewBag.ErrorMessage = "Invalid email or password.";
                 return View(model);
             }
         }
 
         return View(model);
     }
-
-
-
-
 
     [HttpPost]
     [ValidateAntiForgeryToken]

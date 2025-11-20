@@ -1,0 +1,119 @@
+@model IEnumerable<Nexus.Core.Models.Invoice>
+  @{
+  ViewData["Title"] = "Invoice List";
+  var selectedStatus = ViewBag.SelectedStatus as InvoiceStatus?;
+  var searchKeyword = ViewBag.SearchKeyword as string ?? string.Empty;
+  var statusOptions = new List<SelectListItem>
+    {
+    new("All", "", selectedStatus == null)
+    };
+    statusOptions.AddRange(Enum.GetValues(typeof(InvoiceStatus))
+    .Cast<InvoiceStatus>()
+      .Select(s => new SelectListItem(s.ToString(), ((int)s).ToString(), selectedStatus == s)));
+      }
+
+      <div class="page-inner">
+        <div class="page-header">
+          <h3 class="fw-bold mb-3">Invoice List</h3>
+          <ul class="breadcrumbs mb-3">
+            <li class="nav-home">
+              <a asp-area="Accountant" asp-controller="Dashboard" asp-action="Index">
+                <i class="fas fa-home"></i>
+              </a>
+            </li>
+            <li class="separator">
+              <i class="fas fa-angle-right"></i>
+            </li>
+            <li class="nav-item">
+              <span>Invoice List</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-body">
+            <form method="get" class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">Status</label>
+                @Html.DropDownList("status", statusOptions, new { @class = "form-select" })
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" value="@searchKeyword" class="form-control" placeholder="Invoice Number / Order Number / Customer" />
+              </div>
+              <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-search me-1"></i> Filter
+                </button>
+                <a asp-action="InvoiceList" class="btn btn-light">Clear Filter</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h4 class="card-title mb-0">Invoice List</h4>
+          </div>
+          <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Invoice Number</th>
+                    <th>Order Number</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var invoice in Model)
+                  {
+                  <tr>
+                    <td>@invoice.InvoiceNumber</td>
+                    <td>@invoice.Order?.OrderNumber</td>
+                    <td>
+                      <div>@invoice.Customer?.FullName</div>
+                      <small class="text-muted">@invoice.Customer?.PhoneNumber</small>
+                    </td>
+                    <td>@invoice.InvoiceDate.ToString("dd/MM/yyyy")</td>
+                    <td>@invoice.TotalAmount.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</td>
+                    <td>
+                      @switch (invoice.Status)
+                      {
+                      case InvoiceStatus.Paid:
+                      <span class="badge bg-success">Paid</span>
+                      break;
+                      case InvoiceStatus.Overdue:
+                      <span class="badge bg-danger">Overdue</span>
+                      break;
+                      default:
+                      <span class="badge bg-warning text-dark">@invoice.Status</span>
+                      break;
+                      }
+                    </td>
+                    <td class="text-end">
+                      <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@invoice.Id">
+                        <i class="fas fa-eye me-1"></i> Details
+                      </a>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            else
+            {
+            <div class="alert alert-info mb-0">
+              No invoices found.
+            </div>
+            }
+          </div>
+        </div>
+      </div>

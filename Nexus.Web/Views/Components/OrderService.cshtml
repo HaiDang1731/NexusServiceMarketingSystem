@@ -1,0 +1,173 @@
+@model PlanRegistrationInput
+@{
+var plan = ViewBag.Plan as Plans;
+var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
+    var minDate = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+    ViewData["Title"] = plan != null ? $"Register {plan.Name}" : "Register Service";
+    }
+
+    <div class="container my-5">
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-body p-4">
+              <h3 class="mb-4">
+                <i class="fas fa-file-signature"></i> Register Service
+              </h3>
+
+              @if (plan != null)
+              {
+              <div class="alert alert-info">
+                <strong>Selected Service Plan:</strong> @plan.Name - @plan.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))/month
+              </div>
+              }
+
+              <form asp-action="OrderService" method="post" class="order-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="PlanId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <h5 class="mt-4 mb-3">Customer Information</h5>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="CustomerName" class="form-label"></label>
+                    <input asp-for="CustomerName" class="form-control" placeholder="John Doe" />
+                    <span asp-validation-for="CustomerName" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" placeholder="0912345678" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="NationalId" class="form-label"></label>
+                    <input asp-for="NationalId" class="form-control" placeholder="0123456789" />
+                    <span asp-validation-for="NationalId" class="text-danger"></span>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label asp-for="Address" class="form-label"></label>
+                  <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter detailed address for service installation"></textarea>
+                  <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <h5 class="mt-4 mb-3">Service Information</h5>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="StoreId" class="form-label"></label>
+                    <select asp-for="StoreId" class="form-select">
+                      <option value="">-- Select Store --</option>
+                      @foreach (var store in stores)
+                      {
+                      <option value="@store.Id">@store.Name - @(string.IsNullOrEmpty(store.CityCode) ? "" : store.CityCode.ToUpper())</option>
+                      }
+                    </select>
+                    <span asp-validation-for="StoreId" class="text-danger"></span>
+                    <small class="text-muted">Select the nearest store for quick support</small>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label asp-for="PreferredDate" class="form-label"></label>
+                    <input asp-for="PreferredDate" class="form-control" min="@minDate" />
+                    <span asp-validation-for="PreferredDate" class="text-danger"></span>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label asp-for="Notes" class="form-label"></label>
+                  <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Special notes (if any)"></textarea>
+                </div>
+
+                <div class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+                  <label class="form-check-label" for="agreeTerms">
+                    I have read and agree to the <a href="#" class="text-primary">terms of service</a> and <a href="#" class="text-primary">privacy policy</a> <span class="text-danger">*</span>
+                  </label>
+                </div>
+
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-check-circle"></i> Confirm Registration
+                  </button>
+                  <a asp-action="Details" asp-route-id="@plan?.Id" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card order-summary sticky-top" style="top: 20px;">
+            <div class="card-body">
+              <h5 class="mb-3"><i class="fas fa-shopping-cart"></i> Your Order</h5>
+
+              @if (plan != null)
+              {
+              <div class="mb-3 pb-3 border-bottom">
+                <strong>@plan.Name</strong>
+                @if (!string.IsNullOrEmpty(plan.Speed))
+                {
+                <p class="text-muted small mb-0">@plan.Speed</p>
+                }
+              </div>
+
+              <div class="d-flex justify-content-between mb-2">
+                <span>Monthly Fee:</span>
+                <strong>@plan.Price.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Duration:</span>
+                <strong>@plan.DurationMonths months</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Security Deposit:</span>
+                <strong>@plan.SecurityDeposit.ToString("C0", CultureInfo.GetCultureInfo("en-US"))</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2 text-success">
+                <span>Installation Fee:</span>
+                <strong>Free</strong>
+              </div>
+
+              <hr />
+
+              <div class="d-flex justify-content-between mb-2">
+                <span><strong>First Payment:</strong></span>
+                <h5 class="text-primary mb-0">
+                  @((plan.Price + plan.SecurityDeposit).ToString("C0", CultureInfo.GetCultureInfo("en-US")))
+                </h5>
+              </div>
+              }
+
+              <small class="text-muted d-block mt-2">
+                * Includes first month fee + security deposit<br />
+                * Security deposit will be refunded when contract ends
+              </small>
+
+              <div class="mt-4 p-3 bg-light rounded">
+                <h6 class="mb-2"><i class="fas fa-gift"></i> Special Offers</h6>
+                <ul class="list-unstyled small mb-0">
+                  <li><i class="fas fa-check text-success"></i> Free WiFi Router</li>
+                  <li><i class="fas fa-check text-success"></i> Free Installation</li>
+                  <li><i class="fas fa-check text-success"></i> 24/7 Support</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />

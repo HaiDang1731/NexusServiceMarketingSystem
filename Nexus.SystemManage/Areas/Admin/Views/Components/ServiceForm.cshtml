@@ -1,0 +1,139 @@
+@model Nexus.Core.Models.Service
+
+@{
+var isEdit = Model != null && Model.Id > 0;
+ViewData["Title"] = isEdit ? "Edit Service Category" : "Add Service Category";
+}
+
+<div class="container">
+  <div class="page-inner">
+    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+      <div>
+        <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
+      </div>
+      <div class="ms-auto py-2 py-md-0">
+        <a asp-action="ServiceList" class="btn btn-secondary">Back</a>
+      </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      @TempData["ErrorMessage"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <h6>An error occurred:</h6>
+      @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+      {
+      <div>• @err.ErrorMessage</div>
+      }
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    <div class="row">
+      <div class="col-lg-8">
+        <form asp-action="@(isEdit ? "ServiceEdit" : "ServiceCreate" )" method="post" class="row g-3">
+          @Html.AntiForgeryToken()
+          @if (isEdit)
+          {
+          <input type="hidden" asp-for="Id" />
+          <input type="hidden" asp-for="CreatedDate" />
+          }
+
+          <div class="col-md-6">
+            <label asp-for="Name" class="form-label">
+              <strong>Category Name <span class="text-danger">*</span></strong>
+            </label>
+            <input asp-for="Name" class="form-control" placeholder="Enter service category name" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+          </div>
+          <div class="col-md-6">
+            <label asp-for="Category" class="form-label">
+              <strong>Classification <span class="text-danger">*</span></strong>
+            </label>
+            <select asp-for="Category" class="form-control" required>
+              <option value="">-- Select Classification --</option>
+              <option value="Internet">Internet</option>
+              <option value="TV">Television</option>
+              <option value="Phone">Phone</option>
+              <option value="Package">Combo Package</option>
+              <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="Category" class="text-danger"></span>
+          </div>
+
+          <div class="col-12">
+            <label asp-for="Description" class="form-label">
+              <strong>Description</strong>
+            </label>
+            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter service category description"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-check mt-3">
+              <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
+              <input type="hidden" asp-for="IsActive" value="false" />
+              <label asp-for="IsActive" class="form-check-label">
+                <strong>Activate Category</strong>
+              </label>
+            </div>
+          </div>
+
+          @if (isEdit)
+          {
+          <div class="col-md-6">
+            <label class="form-label">Created Date:</label>
+            <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last Updated:</label>
+            <p class="form-control-plaintext">@Model.UpdatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+          </div>
+          }
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary">
+              @(isEdit ? "Update Category" : "Create Category")
+            </button>
+            <a asp-action="ServiceList" class="btn btn-outline-secondary ms-2">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Guidelines</h5>
+          </div>
+          <div class="card-body">
+            <h6 class="text-semibold">Required Information:</h6>
+            <ul class="list-unstyled">
+              <li>• Category Name</li>
+              <li>• Classification</li>
+            </ul>
+
+            <h6 class="text-semibold mt-3">Note:</h6>
+            <p class="text-muted small mb-0">
+              Service categories are used to classify service plans (Plans).
+              Examples: Internet, TV, Phone...
+            </p>
+            <p class="text-muted small mt-2">
+              You need to create a service category before creating a service plan.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+}

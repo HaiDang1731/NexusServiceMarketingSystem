@@ -4,35 +4,35 @@ namespace Nexus.SystemManage.Models
 {
     public class RegisterViewModel
     {
-        [Required(ErrorMessage = "Họ và tên là bắt buộc")]
-        [Display(Name = "Họ và tên")]
-        [StringLength(100, ErrorMessage = "Họ và tên tối đa 100 ký tự")]
+        [Required(ErrorMessage = "Full name is required")]
+        [Display(Name = "Full Name")]
+        [StringLength(100, ErrorMessage = "Full name must not exceed 100 characters")]
         public string FullName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Email là bắt buộc")]
-        [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address")]
         [Display(Name = "Email")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Tên đăng nhập là bắt buộc")]
-        [Display(Name = "Tên đăng nhập")]
-        [RegularExpression(@"^[a-zA-Z0-9_.-]{3,50}$", ErrorMessage = "Tên đăng nhập chỉ gồm chữ, số, . _ - và từ 3-50 ký tự")]
+        [Required(ErrorMessage = "Username is required")]
+        [Display(Name = "Username")]
+        [RegularExpression(@"^[a-zA-Z0-9_.-]{3,50}$", ErrorMessage = "Username must contain only letters, numbers, . _ - and be 3-50 characters long")]
         public string UserName { get; set; } = string.Empty;
 
-        [Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
-        [Display(Name = "Số điện thoại")]
+        [Phone(ErrorMessage = "Invalid phone number")]
+        [Display(Name = "Phone Number")]
         public string? PhoneNumber { get; set; }
 
-        [Required(ErrorMessage = "Mật khẩu là bắt buộc")]
-        [StringLength(100, ErrorMessage = "{0} phải có ít nhất {2} ký tự.", MinimumLength = 6)]
+        [Required(ErrorMessage = "Password is required")]
+        [StringLength(100, ErrorMessage = "{0} must be at least {2} characters long.", MinimumLength = 6)]
         [DataType(DataType.Password)]
-        [Display(Name = "Mật khẩu")]
+        [Display(Name = "Password")]
         public string Password { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Xác nhận mật khẩu là bắt buộc")]
+        [Required(ErrorMessage = "Confirm password is required")]
         [DataType(DataType.Password)]
-        [Display(Name = "Xác nhận mật khẩu")]
-        [Compare("Password", ErrorMessage = "Mật khẩu và xác nhận mật khẩu không khớp.")]
+        [Display(Name = "Confirm Password")]
+        [Compare("Password", ErrorMessage = "Password and confirm password do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

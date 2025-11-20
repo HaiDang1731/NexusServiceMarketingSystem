@@ -1,0 +1,179 @@
+@model IEnumerable<Nexus.Core.Models.Equipment>
+  @{
+  ViewData["Title"] = "Transfer Equipment";
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Transfer Equipment Between Stores</h3>
+          <p class="text-muted">Transfer equipment from one store to another</p>
+        </div>
+        <div class="ms-auto py-2 py-md-0">
+          <a asp-action="EquipmentList" class="btn btn-secondary">Back</a>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @if (TempData["ErrorMessage"] != null)
+      {
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      <!-- Filter by store -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <form method="get" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label"><strong>Filter by Source Store:</strong></label>
+              <select name="fromStoreId" class="form-select" onchange="this.form.submit()">
+                <option value="">All Stores</option>
+                @if (ViewBag.Stores != null)
+                {
+                @foreach (var store in ViewBag.Stores)
+                {
+                <option value="@store.Id" selected="@(ViewBag.SelectedFromStoreId != null && ViewBag.SelectedFromStoreId == store.Id)">
+                  @store.Name
+                </option>
+                }
+                }
+              </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <a asp-action="EquipmentTransfer" class="btn btn-outline-secondary">Clear Filter</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <form method="post" asp-action="EquipmentTransfer" id="transferForm">
+        @Html.AntiForgeryToken()
+
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label"><strong>Select Destination Store:</strong></label>
+                <select name="toStoreId" class="form-select" required>
+                  <option value="">-- Select Destination Store --</option>
+                  @if (ViewBag.Stores != null)
+                  {
+                  @foreach (var store in ViewBag.Stores)
+                  {
+                  <option value="@store.Id">@store.Name</option>
+                  }
+                  }
+                </select>
+              </div>
+              <div class="col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary" id="btnTransfer" disabled>
+                  Transfer Selected Equipment
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>
+                  <input type="checkbox" id="selectAll" />
+                </th>
+                <th>#</th>
+                <th>Equipment Name</th>
+                <th>Serial Number</th>
+                <th>Type</th>
+                <th>Model</th>
+                <th>Current Store</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (Model != null && Model.Any())
+              {
+              var i = 1;
+              foreach (var device in Model)
+              {
+              <tr>
+                <td>
+                  <input type="checkbox" name="deviceIds" value="@device.Id" class="device-checkbox" />
+                </td>
+                <td>@i</td>
+                <td>@device.Name</td>
+                <td><code>@device.SerialNumber</code></td>
+                <td><span class="badge bg-info">@device.Type.ToString()</span></td>
+                <td>@(device.Model ?? "-")</td>
+                <td>
+                  @if (device.Store != null)
+                  {
+                  <span class="badge bg-primary">@device.Store.Name</span>
+                  }
+                  else
+                  {
+                  <span class="text-muted">Not Assigned</span>
+                  }
+                </td>
+                <td><strong>@device.Price.ToString("C")</strong></td>
+              </tr>
+              i++;
+              }
+              }
+              else
+              {
+              <tr>
+                <td colspan="8" class="text-center text-muted">
+                  No equipment in stock
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const selectAll = document.getElementById('selectAll');
+      const checkboxes = document.querySelectorAll('.device-checkbox');
+      const btnTransfer = document.getElementById('btnTransfer');
+      const storeSelect = document.querySelector('select[name="toStoreId"]');
+
+      // Select all functionality
+      selectAll.addEventListener('change', function() {
+        checkboxes.forEach(cb => cb.checked = this.checked);
+        updateButtonState();
+      });
+
+      // Individual checkbox change
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+          selectAll.checked = Array.from(checkboxes).every(cb => cb.checked);
+          updateButtonState();
+        });
+      });
+
+      // Store select change
+      storeSelect.addEventListener('change', updateButtonState);
+
+      function updateButtonState() {
+        const hasSelection = Array.from(checkboxes).some(cb => cb.checked);
+        const hasStore = storeSelect.value !== '';
+        btnTransfer.disabled = !(hasSelection && hasStore);
+      }
+    });
+  </script>

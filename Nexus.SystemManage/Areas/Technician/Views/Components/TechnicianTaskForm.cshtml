@@ -1,0 +1,93 @@
+@model Nexus.Core.Models.TechnicianTask
+@{
+var isEdit = Model.Id > 0;
+ViewData["Title"] = isEdit ? "Update Task" : "Create Task";
+}
+
+<div class="container page-inner">
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="mb-0">@ViewData["Title"]</h4>
+        <small class="text-muted">Manage tasks linked to orders and work schedule</small>
+      </div>
+      <a asp-area="Technician" asp-controller="Task" asp-action="Index" class="btn btn-light">
+        <i class="fas fa-arrow-left me-2"></i>Back to List
+      </a>
+    </div>
+    <div class="card-body">
+      <form asp-area="Technician" asp-controller="Task" asp-action="@(isEdit ? " Edit" : "Create" )" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        @if (isEdit)
+        {
+        <input type="hidden" asp-for="Id" />
+        }
+
+        <div class="col-md-6">
+          <label asp-for="OrderId" class="form-label">Order</label>
+          <select asp-for="OrderId" class="form-select" asp-items="ViewBag.Orders">
+            <option value="">-- Select Order --</option>
+          </select>
+          <span asp-validation-for="OrderId" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-3">
+          <label asp-for="TaskType" class="form-label">Task Type</label>
+          <select asp-for="TaskType" class="form-select" asp-items="ViewBag.TaskTypes"></select>
+        </div>
+
+        <div class="col-md-3">
+          <label asp-for="Priority" class="form-label">Priority</label>
+          <select asp-for="Priority" class="form-select" asp-items="ViewBag.Priorities"></select>
+        </div>
+
+        <div class="col-md-6">
+          <label asp-for="Status" class="form-label">Status</label>
+          <select asp-for="Status" class="form-select" asp-items="ViewBag.Statuses"></select>
+        </div>
+
+        <div class="col-md-3">
+          <label asp-for="ScheduledStart" class="form-label">Start Time</label>
+          <input asp-for="ScheduledStart" class="form-control" type="datetime-local" value="@(Model.ScheduledStart == default ? string.Empty : Model.ScheduledStart.ToString(" yyyy-MM-ddTHH:mm"))" />
+          <span asp-validation-for="ScheduledStart" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-3">
+          <label asp-for="ScheduledEnd" class="form-label">End Time (Expected)</label>
+          <input asp-for="ScheduledEnd" class="form-control" type="datetime-local" value="@(Model.ScheduledEnd.HasValue ? Model.ScheduledEnd.Value.ToString(" yyyy-MM-ddTHH:mm") : string.Empty)" />
+          <span asp-validation-for="ScheduledEnd" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+          <label asp-for="Location" class="form-label">Location</label>
+          <input asp-for="Location" class="form-control" placeholder="Installation / Survey Address" />
+        </div>
+
+        <div class="col-md-6">
+          <label asp-for="CustomerContact" class="form-label">Customer Contact</label>
+          <input asp-for="CustomerContact" class="form-control" placeholder="Phone Number / Contact Person" />
+        </div>
+
+        <div class="col-md-6">
+          <label asp-for="RequiredEquipment" class="form-label">Required Equipment / Materials</label>
+          <input asp-for="RequiredEquipment" class="form-control" />
+        </div>
+
+        <div class="col-12">
+          <label asp-for="Notes" class="form-label">Notes</label>
+          <textarea asp-for="Notes" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-3">
+          <a asp-area="Technician" asp-controller="Task" asp-action="Index" class="btn btn-light">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            @(isEdit ? "Save Changes" : "Create Task")
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<partial name="_ValidationScriptsPartial" />
