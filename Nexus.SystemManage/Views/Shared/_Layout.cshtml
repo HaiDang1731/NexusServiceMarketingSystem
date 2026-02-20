@@ -104,26 +104,8 @@
                   <div class="collapse" id="vendor">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Vendor" asp-action="Index">
+                        <a asp-area="Admin" asp-controller="Vendor" asp-action="VendorList">
                           <span class="sub-item">Danh sách Nhà Cung Cấp</span>
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-                </li>
-
-                <!-- quản lý thiết bị -->
-                <li class="nav-item">
-                  <a data-bs-toggle="collapse" href="#device">
-                    <i class="fas fa-laptop"></i>
-                    <p>Quản lý thiết bị</p>
-                    <span class="caret"></span>
-                  </a>
-                  <div class="collapse" id="device">
-                    <ul class="nav nav-collapse">
-                      <li>
-                        <a asp-area="Admin" asp-controller="Device" asp-action="Index">
-                          <span class="sub-item">Danh sách thiết bị</span>
                         </a>
                       </li>
                     </ul>
@@ -140,8 +122,62 @@
                   <div class="collapse" id="store">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Store" asp-action="Index">
+                        <a asp-area="Admin" asp-controller="Store" asp-action="StoreList">
                           <span class="sub-item">Danh sách cửa hàng</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- quản lý thiết bị -->
+                <li class="nav-item">
+                  <a data-bs-toggle="collapse" href="#equipment">
+                    <i class="fas fa-laptop"></i>
+                    <p>Quản lý thiết bị</p>
+                    <span class="caret"></span>
+                  </a>
+                  <div class="collapse" id="equipment">
+                    <ul class="nav nav-collapse">
+                      <li>
+                        <a asp-area="Admin" asp-controller="Equipment" asp-action="EquipmentList">
+                          <span class="sub-item">Danh sách thiết bị</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- quản lý danh mục dịch vụ -->
+                <li class="nav-item">
+                  <a data-bs-toggle="collapse" href="#service">
+                    <i class="fas fa-list"></i>
+                    <p>Quản lý danh mục dịch vụ</p>
+                    <span class="caret"></span>
+                  </a>
+                  <div class="collapse" id="service">
+                    <ul class="nav nav-collapse">
+                      <li>
+                        <a asp-area="Admin" asp-controller="Service" asp-action="ServiceList">
+                          <span class="sub-item">Danh sách danh mục</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- quản lý gói dịch vụ -->
+                <li class="nav-item">
+                  <a data-bs-toggle="collapse" href="#plans">
+                    <i class="fas fa-box"></i>
+                    <p>Quản lý gói dịch vụ</p>
+                    <span class="caret"></span>
+                  </a>
+                  <div class="collapse" id="plans">
+                    <ul class="nav nav-collapse">
+                      <li>
+                        <a asp-area="Admin" asp-controller="Plans" asp-action="PlansList">
+                          <span class="sub-item">Danh sách gói dịch vụ</span>
                         </a>
                       </li>
                     </ul>
@@ -158,7 +194,7 @@
                   <div class="collapse" id="order">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Order" asp-action="Index">
+                        <a asp-area="Admin" asp-controller="Order" asp-action="OrderList">
                           <span class="sub-item">Danh sách đơn hàng</span>
                         </a>
                       </li>
@@ -176,7 +212,7 @@
                   <div class="collapse" id="account">
                     <ul class="nav nav-collapse">
                       <li>
-                        <a asp-area="Admin" asp-controller="Account" asp-action="Index">
+                        <a asp-area="Admin" asp-controller="Account" asp-action="AccountList">
                           <span class="sub-item">Danh sách tài khoản</span>
                         </a>
                       </li>
@@ -413,7 +449,7 @@
                           <div class="dropdown-divider"></div>
                           <a class="dropdown-item" href="#">Account Setting</a>
                           <div class="dropdown-divider"></div>
-                          <form asp-controller="Auth" asp-action="Logout" method="post" asp-antiforgery="true" style="display:inline;">
+                          <form asp-area="" asp-controller="Auth" asp-action="Logout" method="post" asp-antiforgery="true" style="display:inline;">
                             <button type="submit" class="dropdown-item" style="cursor:pointer; border:none; background:none; text-align:left; width:100%; padding: 0.25rem 1.5rem;">
                               <i class="fas fa-sign-out-alt"></i> Logout
                             </button>
@@ -431,6 +467,7 @@
 
           <!--Start Main-->
           @RenderBody()
+          @RenderSection("Scripts", required: false)
           <!--end Main-->
 
           <footer class="footer">
@@ -519,6 +556,7 @@
         </div>
         <!-- End Custom template -->
       </div>
+
       <!--   Core JS Files   -->
       <script src="/assets/js/core/jquery-3.7.1.min.js"></script>
       <script src="/assets/js/core/popper.min.js"></script>
@@ -555,6 +593,7 @@
       <!-- Kaiadmin DEMO methods, don't include it in your project! -->
       <script src="/assets/js/setting-demo.js"></script>
       <script src="/assets/js/demo.js"></script>
+
     </body>
 
     </html>

@@ -13,6 +13,6 @@ public class Vendor
     public DateTime UpdatedDate { get; set; }
 
     // Navigation properties
-    public ICollection<Device> Devices { get; set; } = new List<Device>();
+    public ICollection<Equipment> Equipment { get; set; } = new List<Equipment>();
 }
 

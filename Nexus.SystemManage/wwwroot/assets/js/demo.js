@@ -192,8 +192,8 @@ Circles.create({
 //Notify
 $.notify({
 	icon: 'icon-bell',
-	title: 'NeoCinema',
-	message: 'Chào mừng đến trang quản trị NeoCinema',
+	title: 'Nexus System',
+	message: 'Welcome to Nexus Service Marketing System',
 },{
 	type: 'secondary',
 	placement: {

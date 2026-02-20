@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Phê duyệt khảo sát";
+    var id = ViewBag.TaskId ?? 0;
+}
+<link rel="stylesheet" href="~/css/technician.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<div class="survey-page">
+    <header class="survey-header mb-3">
+        <h1>@ViewData["Title"]</h1>
+        <p>Phê duyệt / cập nhật trạng thái khảo sát</p>
+    </header>
+
+    <form asp-area="Technician" asp-controller="Feasibility" asp-action="Approve" method="post" class="survey-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@id" />
+
+        <div class="form-group">
+            <label>Trạng thái</label>
+            <select name="status" class="form-select" required>
+                <option value="">-- Chọn --</option>
+                <option value="Đã phê duyệt">Đã phê duyệt</option>
+                <option value="Từ chối">Từ chối</option>
+                <option value="Cần bổ sung">Cần bổ sung</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Ghi chú phê duyệt</label>
+            <textarea name="approvalNotes" class="form-control" rows="3" placeholder="Ghi chú..."></textarea>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Cập nhật</button>
+            <a asp-area="Technician" asp-controller="Feasibility" asp-action="Index" class="btn btn-secondary ms-2">Quay lại</a>
+        </div>
+    </form>
+</div>

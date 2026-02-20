@@ -1,0 +1,198 @@
+@model Nexus.Core.Models.ApplicationUser
+
+@{
+var actionName = ViewContext.RouteData.Values["action"]?.ToString();
+var isEdit = actionName == "AccountEdit" || (Model != null && !string.IsNullOrEmpty(Model.Id) && ViewBag.CurrentRole != null);
+ViewData["Title"] = isEdit ? "Sửa Tài khoản" : "Thêm Tài khoản";
+}
+
+<div class="container">
+  <div class="page-inner">
+    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+      <div>
+        <h3 class="fw-bold mb-3">@ViewData["Title"]</h3>
+      </div>
+      <div class="ms-auto py-2 py-md-0">
+        <a asp-action="AccountList" class="btn btn-secondary">Quay lại</a>
+      </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      @TempData["SuccessMessage"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      @TempData["ErrorMessage"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <h6>Có lỗi xảy ra:</h6>
+      @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+      {
+      <div>• @err.ErrorMessage</div>
+      }
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    <div class="row">
+      <div class="col-lg-8">
+        <form asp-action="@(isEdit ? "AccountEdit" : "AccountCreate" )" method="post" class="row g-3">
+          @Html.AntiForgeryToken()
+          @if (isEdit)
+          {
+          <input type="hidden" asp-for="Id" />
+          <input type="hidden" asp-for="CreatedDate" />
+          }
+
+          <div class="col-md-6">
+            <label asp-for="FullName" class="form-label">
+              <strong>Họ và tên</strong>
+            </label>
+            <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+          </div>
+
+          <div class="col-md-6">
+            <label asp-for="Email" class="form-label">
+              <strong>Email <span class="text-danger">*</span></strong>
+            </label>
+            <input asp-for="Email" type="email" class="form-control" placeholder="Nhập email" required />
+            <span asp-validation-for="Email" class="text-danger"></span>
+          </div>
+
+          <div class="col-md-6">
+            <label for="password" class="form-label">
+              <strong>Mật khẩu @(isEdit ? "(để trống nếu không đổi)" : "") <span class="text-danger">@(isEdit ? "" : "*")</span></strong>
+            </label>
+            <input type="password" name="password" id="password" class="form-control" placeholder="@(isEdit ? " Nhập mật khẩu mới (tối thiểu 6 ký tự)" : "Nhập mật khẩu (tối thiểu 6 ký tự)" )" @(isEdit ? "" : "required" ) />
+            <span class="text-danger" id="password-error"></span>
+            @if (isEdit)
+            {
+            <small class="form-text text-muted">Để trống nếu không muốn thay đổi mật khẩu</small>
+            }
+            else
+            {
+            <small class="form-text text-muted">Mật khẩu phải có ít nhất 6 ký tự, bao gồm chữ hoa, chữ thường và số</small>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label for="role" class="form-label">
+              <strong>Vai trò <span class="text-danger">*</span></strong>
+            </label>
+            <select name="role" id="role" class="form-control" required>
+              <option value="">-- Chọn vai trò --</option>
+              @if (ViewBag.Roles != null)
+              {
+              @foreach (var role in ViewBag.Roles)
+              {
+              <option value="@role.Name" selected="@(isEdit && ViewBag.CurrentRole != null && ViewBag.CurrentRole == role.Name)">
+                @role.Name
+              </option>
+              }
+              }
+            </select>
+            <span class="text-danger" id="role-error"></span>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-check mt-4">
+              <input asp-for="IsActive" class="form-check-input" type="checkbox" value="true" />
+              <input type="hidden" asp-for="IsActive" value="false" />
+              <label asp-for="IsActive" class="form-check-label">
+                <strong>Kích hoạt tài khoản</strong>
+              </label>
+            </div>
+          </div>
+
+          @if (isEdit)
+          {
+          <div class="col-md-6">
+            <label class="form-label">Ngày tạo:</label>
+            <p class="form-control-plaintext">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+          </div>
+          }
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary">
+              @(isEdit ? "Cập nhật tài khoản" : "Tạo tài khoản")
+            </button>
+            <a asp-action="AccountList" class="btn btn-outline-secondary ms-2">Hủy</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Hướng dẫn</h5>
+          </div>
+          <div class="card-body">
+            <h6 class="text-semibold">Thông tin bắt buộc:</h6>
+            <ul class="list-unstyled">
+              <li><i class="icon-checkmark text-success"></i> Email</li>
+              <li><i class="icon-checkmark text-success"></i> Mật khẩu @(isEdit ? "(khi tạo mới)" : "")</li>
+              <li><i class="icon-checkmark text-success"></i> Vai trò</li>
+            </ul>
+
+            <h6 class="text-semibold mt-3">Thông tin tùy chọn:</h6>
+            <ul class="list-unstyled">
+              <li><i class="icon-checkmark text-info"></i> Họ và tên</li>
+              <li><i class="icon-checkmark text-info"></i> Trạng thái kích hoạt</li>
+            </ul>
+
+            <h6 class="text-semibold mt-3">Lưu ý:</h6>
+            <p class="text-muted">
+              - Email phải là duy nhất trong hệ thống.<br />
+              - Mật khẩu phải có ít nhất 6 ký tự, bao gồm chữ hoa, chữ thường và số.<br />
+              - Khi chỉnh sửa, để trống mật khẩu nếu không muốn thay đổi.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-label {
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .text-danger {
+    font-size: 12px;
+  }
+
+  .form-control-plaintext {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 0;
+  }
+
+  .card {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+  }
+
+  .list-unstyled li {
+    margin-bottom: 5px;
+  }
+
+  .icon-checkmark {
+    margin-right: 5px;
+  }
+</style>

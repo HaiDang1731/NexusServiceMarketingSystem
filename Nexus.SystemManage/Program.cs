@@ -81,18 +81,19 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 // Initialize Database with Seed Data
-using (var scope = app.Services.CreateScope())
+try
 {
-    var services = scope.ServiceProvider;
-    try
+    using (var scope = app.Services.CreateScope())
     {
+        var services = scope.ServiceProvider;
         await DbInitializer.Initialize(services);
     }
-    catch (Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred while seeding the database.");
-    }
+}
+catch (Exception ex)
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogError(ex, "An error occurred while seeding the database: {Message}", ex.Message);
+    // Don't stop the app if seeding fails
 }
 
 app.Run();

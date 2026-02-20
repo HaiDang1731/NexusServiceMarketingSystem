@@ -1,0 +1,187 @@
+@model IEnumerable<Nexus.Core.Models.Equipment>
+  @{
+  ViewData["Title"] = "Quản lý thiết bị";
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Danh sách thiết bị</h3>
+        </div>
+        <div class="ms-auto py-2 py-md-0 d-flex gap-2">
+          <a asp-action="EquipmentDistribute" class="btn btn-info">Phân phối thiết bị</a>
+          <a asp-action="EquipmentTransfer" class="btn btn-secondary">Chuyển thiết bị</a>
+          <a asp-action="EquipmentInventory" class="btn btn-success">Tồn kho</a>
+          <a asp-action="EquipmentCreate" class="btn btn-primary">Thêm thiết bị</a>
+        </div>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <form method="get" class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Lọc theo cửa hàng:</label>
+              <select name="storeId" class="form-select" onchange="this.form.submit()">
+                <option value="">Tất cả cửa hàng</option>
+                @if (ViewBag.Stores != null)
+                {
+                @foreach (var store in ViewBag.Stores)
+                {
+                <option value="@store.Id" selected="@(ViewBag.SelectedStoreId != null && ViewBag.SelectedStoreId == store.Id)">
+                  @store.Name
+                </option>
+                }
+                }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Lọc theo trạng thái:</label>
+              <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">Tất cả trạng thái</option>
+                <option value="1" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 1)">Trong kho</option>
+                <option value="2" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 2)">Đã gán</option>
+                <option value="3" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 3)">Đã lắp đặt</option>
+                <option value="4" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 4)">Đã bán</option>
+                <option value="5" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 5)">Đã trả lại</option>
+                <option value="6" selected="@(ViewBag.SelectedStatus != null && (int)ViewBag.SelectedStatus == 6)">Bảo trì</option>
+              </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <a asp-action="EquipmentList" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @if (!ViewData.ModelState.IsValid)
+      {
+      <div class="alert alert-danger">
+        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+        <div>@err.ErrorMessage</div>
+        }
+      </div>
+      }
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tên thiết bị</th>
+              <th>Số serial</th>
+              <th>Loại</th>
+              <th>Model</th>
+              <th>Nhà cung cấp</th>
+              <th>Cửa hàng</th>
+              <th>Giá</th>
+              <th>Bảo hành</th>
+              <th>Ngày tạo</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (Model != null && Model.Any())
+            {
+            var i = 1;
+            foreach (var device in Model)
+            {
+            <tr>
+              <td>@i</td>
+              <td>@device.Name</td>
+              <td>
+                <code>@device.SerialNumber</code>
+              </td>
+              <td>
+                <span class="badge bg-info">@device.Type.ToString()</span>
+              </td>
+              <td>
+                @if (!string.IsNullOrEmpty(device.Model))
+                {
+                @device.Model
+                }
+                else
+                {
+                <span class="text-muted">-</span>
+                }
+              </td>
+              <td>@device.Vendor?.Name</td>
+              <td>
+                @if (device.Store != null)
+                {
+                @device.Store.Name
+                }
+                else
+                {
+                <span class="text-muted">Chưa phân bổ</span>
+                }
+              </td>
+              <td>
+                <strong>@device.Price.ToString("C")</strong>
+              </td>
+              <td>
+                @device.WarrantyPeriodMonths tháng
+              </td>
+              <td>@device.CreatedDate.ToString("dd/MM/yyyy")</td>
+              <td>
+                @{
+                var statusBadgeClass = device.Status switch
+                {
+                Nexus.Core.Models.EquipmentStatus.InStock => "bg-primary",
+                Nexus.Core.Models.EquipmentStatus.Assigned => "bg-warning",
+                Nexus.Core.Models.EquipmentStatus.Installed => "bg-success",
+                Nexus.Core.Models.EquipmentStatus.Sold => "bg-info",
+                Nexus.Core.Models.EquipmentStatus.Returned => "bg-secondary",
+                Nexus.Core.Models.EquipmentStatus.Maintenance => "bg-danger",
+                _ => "bg-secondary"
+                };
+                var statusText = device.Status switch
+                {
+                Nexus.Core.Models.EquipmentStatus.InStock => "Trong kho",
+                Nexus.Core.Models.EquipmentStatus.Assigned => "Đã gán",
+                Nexus.Core.Models.EquipmentStatus.Installed => "Đã lắp đặt",
+                Nexus.Core.Models.EquipmentStatus.Sold => "Đã bán",
+                Nexus.Core.Models.EquipmentStatus.Returned => "Đã trả lại",
+                Nexus.Core.Models.EquipmentStatus.Maintenance => "Bảo trì",
+                _ => device.Status.ToString()
+                };
+                }
+                <span class="badge @statusBadgeClass">@statusText</span>
+                @if (!device.IsActive)
+                {
+                <span class="badge bg-danger ms-1">Ngừng hoạt động</span>
+                }
+              </td>
+              <td>
+                <a asp-action="EquipmentEdit" asp-route-id="@device.Id" class="btn btn-sm btn-warning">Sửa</a>
+                <form asp-action="EquipmentDelete" asp-route-id="@device.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa thiết bị này?');">
+                  @Html.AntiForgeryToken()
+                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                </form>
+              </td>
+            </tr>
+            i++;
+            }
+            }
+            else
+            {
+            <tr>
+              <td colspan="12" class="text-center">Chưa có thiết bị</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,129 @@
+@model IEnumerable<Nexus.Core.Models.Plans>
+  @{
+  ViewData["Title"] = "Quản lý gói dịch vụ";
+  }
+
+  <div class="container">
+    <div class="page-inner">
+      <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+          <h3 class="fw-bold mb-3">Danh sách gói dịch vụ</h3>
+        </div>
+        <div class="ms-auto py-2 py-md-0">
+          <a asp-action="PlansCreate" class="btn btn-primary">Thêm gói dịch vụ</a>
+        </div>
+      </div>
+
+      @if (TempData["SuccessMessage"] != null)
+      {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      }
+
+      @if (!ViewData.ModelState.IsValid)
+      {
+      <div class="alert alert-danger">
+        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+        <div>@err.ErrorMessage</div>
+        }
+      </div>
+      }
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tên gói</th>
+              <th>Loại dịch vụ</th>
+              <th>Tốc độ</th>
+              <th>Giá</th>
+              <th>Đặt cọc</th>
+              <th>Thời hạn</th>
+              <th>Giới hạn giờ</th>
+              <th>Danh mục</th>
+              <th>Ngày tạo</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (Model != null && Model.Any())
+            {
+            var i = 1;
+            foreach (var plan in Model)
+            {
+            <tr>
+              <td>@i</td>
+              <td>
+                <strong>@plan.Name</strong>
+              </td>
+              <td>
+                <span class="badge bg-primary">@plan.Type</span>
+              </td>
+              <td>
+                @if (!string.IsNullOrEmpty(plan.Speed))
+                {
+                <code>@plan.Speed</code>
+                }
+                else
+                {
+                <span class="text-muted">-</span>
+                }
+              </td>
+              <td>
+                <strong>@plan.Price.ToString("C")</strong>
+              </td>
+              <td>
+                <strong>@plan.SecurityDeposit.ToString("C")</strong>
+              </td>
+              <td>
+                @plan.DurationMonths tháng
+              </td>
+              <td>
+                @if (plan.HoursLimit.HasValue)
+                {
+                <text>@(plan.HoursLimit) giờ</text>
+                }
+                else
+                {
+                <span class="text-success">Không giới hạn</span>
+                }
+              </td>
+              <td>@plan.Service?.Name</td>
+              <td>@plan.CreatedDate.ToString("dd/MM/yyyy")</td>
+              <td>
+                @if (plan.IsActive)
+                {
+                <span class="badge bg-success">Hoạt động</span>
+                }
+                else
+                {
+                <span class="badge bg-danger">Ngừng hoạt động</span>
+                }
+              </td>
+              <td>
+                <a asp-action="PlansEdit" asp-route-id="@plan.Id" class="btn btn-sm btn-warning">Sửa</a>
+                <form asp-action="PlansDelete" asp-route-id="@plan.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa gói dịch vụ này?');">
+                  @Html.AntiForgeryToken()
+                  <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                </form>
+              </td>
+            </tr>
+            i++;
+            }
+            }
+            else
+            {
+            <tr>
+              <td colspan="12" class="text-center">Chưa có gói dịch vụ</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>

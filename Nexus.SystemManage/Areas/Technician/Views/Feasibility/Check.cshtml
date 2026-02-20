@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Kiểm tra khả thi";
+    var id = ViewBag.TaskId ?? 0;
+}
+<link rel="stylesheet" href="~/css/technician.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<div class="survey-page">
+    <header class="survey-header mb-3">
+        <h1>@ViewData["Title"]</h1>
+        <p>Nhập thông tin kiểm tra hạ tầng</p>
+    </header>
+
+    <form asp-area="Technician" asp-controller="Feasibility" asp-action="Check" method="post" class="survey-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@id" />
+
+        <div class="form-group">
+            <label for="customerName">Tên khách hàng</label>
+            <input type="text" id="customerName" class="form-control" value="(từ dữ liệu)" disabled />
+        </div>
+
+        <div class="form-group">
+            <label for="address">Địa chỉ</label>
+            <input type="text" id="address" class="form-control" value="(từ dữ liệu)" disabled />
+        </div>
+
+        <div class="form-group">
+            <label for="infrastructure">Tình trạng hạ tầng</label>
+            <textarea id="infrastructure" name="infrastructure" class="form-control" rows="5" placeholder="Mô tả hiện trạng hạ tầng..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Ghi chú thêm</label>
+            <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Nhập ghi chú..."></textarea>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Lưu kiểm tra</button>
+            <a asp-area="Technician" asp-controller="Feasibility" asp-action="Index" class="btn btn-secondary ms-2">Hủy</a>
+        </div>
+    </form>
+</div>
